@@ -152,3 +152,11 @@ def tmp_env(tmp_path):
     from cc_retrospect.core import Config
     cfg = Config(data_dir=data_dir, claude_dir=claude_dir, _env_file=None)
     return {"data_dir": data_dir, "claude_dir": claude_dir, "config": cfg}
+
+
+@pytest.fixture(autouse=True)
+def _no_real_notifications(monkeypatch):
+    """Never show desktop notifications or call `claude -p` from tests."""
+    monkeypatch.setenv("CC_RETROSPECT_NOTIFY__ENABLED", "false")
+    from cc_retrospect import notify
+    monkeypatch.setattr(notify, "deliver", lambda *a, **k: True)

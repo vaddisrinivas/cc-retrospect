@@ -133,6 +133,18 @@ class ScriptsConfig(BaseModel):
     timeout_seconds: int = 5
 
 
+class NotifyConfig(BaseModel):
+    """Desktop notifications. Wording by `claude -p` (subscription login), template fallback."""
+    enabled: bool = True
+    use_claude: bool = True
+    model: str = "haiku"
+    use_api_key: bool = False  # True = let claude -p bill ANTHROPIC_API_KEY instead of the subscription
+    cooldown_minutes: int = 60
+    budget: bool = True
+    waste: bool = True
+    waste_min_session_cost: float = 5.0
+
+
 class StyleConfig(BaseModel):
     enabled_rules: list[str] = ["core_style", "corrections", "approvals", "mega_paste", "frustration", "compression"]
     custom_rules: list[str] = []
@@ -165,6 +177,7 @@ class Config(BaseSettings):
     filter: FilterConfig = FilterConfig()
     budget: BudgetConfig = BudgetConfig()
     scripts: ScriptsConfig = ScriptsConfig()
+    notify: NotifyConfig = NotifyConfig()
     style: StyleConfig = StyleConfig()
     magic_create: MagicCreateConfig = MagicCreateConfig()
     project_overrides: dict[str, ProjectOverride] = {}

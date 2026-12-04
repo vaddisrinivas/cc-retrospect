@@ -28,6 +28,9 @@ import os
 import sys
 from pathlib import Path
 
+if os.environ.get("CC_NOTIFY_NESTED") and len(sys.argv) > 1 and sys.argv[1].endswith(("_hook", "_tool_use", "user_prompt", "_compact")):
+    sys.exit(0)  # inside our own `claude -p` notification call: stay silent
+
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 if str(PLUGIN_ROOT) not in sys.path:
     sys.path.insert(0, str(PLUGIN_ROOT))

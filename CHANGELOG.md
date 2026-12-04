@@ -2,6 +2,15 @@
 
 All notable changes to cc-retrospect.
 
+## 3.2.0 — 2026-12-04
+
+- Notifications: new `cc_retrospect/notify.py`. Budget-tier and waste (session ≥ $5) alerts are built in, worded by
+  `claude -p --model haiku` (no tools, no plugins, subscription login), template fallback, 1h backoff on failure,
+  per-key cooldown, detached so hooks never block. Log: `~/.cc-retrospect/notifications.jsonl`.
+  Config: `NOTIFY__ENABLED`, `NOTIFY__USE_CLAUDE`, `NOTIFY__MODEL`, `NOTIFY__USE_API_KEY`, `NOTIFY__COOLDOWN_MINUTES`,
+  `NOTIFY__BUDGET`, `NOTIFY__WASTE`, `NOTIFY__WASTE_MIN_SESSION_COST`.
+- `notify:` scripts go through the same notifier (cooldown + log).
+
 ## 3.1.0 — 2026-12-04
 
 - Fix: hooks ran under bare `python3`, which may lack deps (`pydantic_settings`) and fail silently. Hooks now run via `uv run --project "${CLAUDE_PLUGIN_ROOT}"`.

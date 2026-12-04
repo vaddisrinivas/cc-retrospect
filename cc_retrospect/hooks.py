@@ -18,6 +18,7 @@ from cc_retrospect.models import SessionSummary
 from cc_retrospect.parsers import iter_jsonl, analyze_session
 from cc_retrospect.utils import _fmt_cost, _fmt_duration
 from cc_retrospect.learn import analyze_user_messages, generate_style, generate_learnings
+from cc_retrospect import notify as _notify
 
 logger = logging.getLogger("cc_retrospect")
 
@@ -39,15 +40,30 @@ def _run_custom_scripts(config, event: str, env_vars: dict[str, str]) -> None:
             expanded = expanded.replace(f"${{{k}}}", v).replace(f"${k}", v)
         try:
             if expanded.startswith("notify:"):
-                msg = expanded[7:].strip()
-                msg = msg.replace('"', '\\"')
-                subprocess.run(["osascript", "-e", f'display notification "{msg}" with title "cc-retrospect"'], timeout=config.scripts.timeout_seconds, capture_output=True, text=True)
+                _send_notification(config, f"script-{event}", expanded[7:].strip(), env_vars, use_claude=False)
             else:
                 subprocess.run(shlex.split(expanded), shell=False, env=env, timeout=config.scripts.timeout_seconds, capture_output=True, text=True)
         except subprocess.TimeoutExpired:
             logger.warning("Custom script timed out: %s", cmd)
         except (OSError, subprocess.SubprocessError) as e:
             logger.debug("Custom script failed: %s: %s", cmd, e)
+
+
+def _send_notification(config, key: str, fallback: str, facts: dict, *, use_claude: bool | None = None, subtitle: str = "") -> None:
+    """Fire-and-forget desktop notification (worded by claude -p when enabled)."""
+    n = getattr(config, "notify", None)
+    if n is None or not n.enabled:
+        return
+    try:
+        _notify.send(
+            "cc-retrospect", "cc-retrospect", fallback,
+            state_dir=config.data_dir, key=key, facts=facts,
+            cooldown_minutes=n.cooldown_minutes,
+            use_claude=n.use_claude if use_claude is None else use_claude,
+            model=n.model, use_api_key=n.use_api_key, subtitle=subtitle,
+        )
+    except Exception as e:  # notifications must never break a hook
+        logger.debug("notify failed: %s", e)
 
 
 def _compactions_path(config: Config) -> Path:
@@ -342,12 +358,29 @@ def run_stop_hook(payload: dict, *, config: Config | None = None) -> int:
                     f.write(alert_entry)
             except OSError as e:
                 logger.debug("Failed to log budget alert: %s", e)
+            if config.notify.budget:
+                _send_notification(
+                    config, f"budget-{tier_name}-{today}",
+                    f"{tier_name.title()}: {_fmt_cost(today_cost)} today (limit {_fmt_cost(tier.threshold)}). Consider Sonnet or a fresh session.",
+                    {"event": "budget_alert", "tier": tier_name, "api_equivalent_cost_today_usd": round(today_cost, 2),
+                     "threshold_usd": tier.threshold, "project": summary.project,
+                     "note": "API-list-price equivalent, not an actual bill on a subscription"},
+                    subtitle=f"Budget {tier_name}",
+                )
             _run_custom_scripts(config, "on_budget_alert", {"CC_DAILY_COST": f"{today_cost:.2f}", "CC_BUDGET_TIER": tier_name, "CC_THRESHOLD": f"{tier.threshold:.2f}", "CC_PROJECT": summary.project})
     state["budget_alerts_today"] = list(alerted_today)
     # Update weekly trends
     try: _update_trends(config)
     except (OSError, ValueError) as e: logger.debug("Trend update failed: %s", e)
     # Custom scripts
+    if waste_flags and config.notify.waste and summary.total_cost >= config.notify.waste_min_session_cost:
+        _send_notification(
+            config, "waste",
+            f"{_fmt_cost(summary.total_cost)} session in {summary.project}: {'; '.join(waste_flags)[:90]}",
+            {"event": "waste_detected", "session_cost_usd": round(summary.total_cost, 2), "project": summary.project,
+             "duration_minutes": round(summary.duration_minutes), "waste_flags": waste_flags},
+            subtitle="Waste detected",
+        )
     if waste_flags:
         _run_custom_scripts(config, "on_waste_detected", {"CC_WASTE_FLAGS": "; ".join(waste_flags), "CC_PROJECT": summary.project})
     _run_custom_scripts(config, "on_session_end", {"CC_SESSION_COST": f"{summary.total_cost:.2f}", "CC_PROJECT": summary.project, "CC_DAILY_COST": f"{state.get('today_cost', 0):.2f}", "CC_SESSION_ID": summary.session_id, "CC_DURATION_MINUTES": f"{summary.duration_minutes:.1f}"})

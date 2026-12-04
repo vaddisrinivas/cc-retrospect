@@ -5,8 +5,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py stop_hook",
-            "timeout": 15000,
+            "command": "uv run --quiet --project \"${CLAUDE_PLUGIN_ROOT}\" python \"${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py\" stop_hook",
+            "timeout": 15,
             "suppressOutput": true
           }
         ]
@@ -17,8 +17,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py session_start_hook",
-            "timeout": 5000,
+            "command": "uv run --quiet --project \"${CLAUDE_PLUGIN_ROOT}\" python \"${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py\" session_start_hook",
+            "timeout": 30,
             "suppressOutput": true
           }
         ]
@@ -30,8 +30,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py pre_tool_use",
-            "timeout": 3000
+            "command": "uv run --quiet --project \"${CLAUDE_PLUGIN_ROOT}\" python \"${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py\" pre_tool_use",
+            "timeout": 3
           }
         ]
       }
@@ -41,8 +41,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py post_tool_use",
-            "timeout": 3000
+            "command": "uv run --quiet --project \"${CLAUDE_PLUGIN_ROOT}\" python \"${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py\" post_tool_use",
+            "timeout": 3
           }
         ]
       }
@@ -52,8 +52,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py user_prompt",
-            "timeout": 2000
+            "command": "uv run --quiet --project \"${CLAUDE_PLUGIN_ROOT}\" python \"${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py\" user_prompt",
+            "timeout": 2
           }
         ]
       }
@@ -63,8 +63,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py pre_compact",
-            "timeout": 3000,
+            "command": "uv run --quiet --project \"${CLAUDE_PLUGIN_ROOT}\" python \"${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py\" pre_compact",
+            "timeout": 3,
             "suppressOutput": true
           }
         ]
@@ -75,8 +75,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py post_compact",
-            "timeout": 3000,
+            "command": "uv run --quiet --project \"${CLAUDE_PLUGIN_ROOT}\" python \"${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py\" post_compact",
+            "timeout": 3,
             "suppressOutput": true
           }
         ]

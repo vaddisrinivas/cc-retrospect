@@ -150,3 +150,19 @@ class TestExceptions:
         from cc_retrospect.exceptions import CCRetroError, SessionParseError
         with pytest.raises(CCRetroError):
             raise SessionParseError("bad session")
+
+
+class TestEnvIsolation:
+    """Unprefixed shell env vars must not override config (regression)."""
+
+    def test_unprefixed_env_ignored(self, tmp_path, monkeypatch):
+        from cc_retrospect.config import Config
+        monkeypatch.setenv("PRICING__OPUS__INPUT_PER_MTOK", "15.0")
+        cfg = Config(_env_file=None)
+        assert cfg.pricing.opus.input_per_mtok == 5.0
+
+    def test_prefixed_env_applies(self, tmp_path, monkeypatch):
+        from cc_retrospect.config import Config
+        monkeypatch.setenv("CC_RETROSPECT_PRICING__OPUS__INPUT_PER_MTOK", "9.0")
+        cfg = Config(_env_file=None)
+        assert cfg.pricing.opus.input_per_mtok == 9.0

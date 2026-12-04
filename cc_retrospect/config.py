@@ -19,6 +19,18 @@ class ModelPricing(BaseModel):
     opus: PricingConfig = PricingConfig()
     sonnet: PricingConfig = PricingConfig(input_per_mtok=3.0, output_per_mtok=15.0, cache_create_per_mtok=3.75, cache_read_per_mtok=0.30)
     haiku: PricingConfig = PricingConfig(input_per_mtok=1.0, output_per_mtok=5.0, cache_create_per_mtok=1.25, cache_read_per_mtok=0.10)
+    # Per-model overrides for models priced differently from their family tier.
+    # Keys are model-id prefixes; longest match wins. Cache write = 1.25x input (5m TTL).
+    models: dict[str, PricingConfig] = {
+        "claude-fable-5-2": PricingConfig(input_per_mtok=8.0, output_per_mtok=40.0, cache_create_per_mtok=10.0, cache_read_per_mtok=0.20),
+        "claude-mythos-5-2": PricingConfig(input_per_mtok=8.0, output_per_mtok=40.0, cache_create_per_mtok=10.0, cache_read_per_mtok=0.20),
+        "claude-fable-5": PricingConfig(input_per_mtok=10.0, output_per_mtok=50.0, cache_create_per_mtok=12.5, cache_read_per_mtok=1.0),
+        "claude-mythos-5": PricingConfig(input_per_mtok=10.0, output_per_mtok=50.0, cache_create_per_mtok=12.5, cache_read_per_mtok=1.0),
+        "claude-opus-5-5": PricingConfig(input_per_mtok=4.0, output_per_mtok=20.0, cache_create_per_mtok=5.0, cache_read_per_mtok=0.20),
+        "claude-sonnet-5-5": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=2.5, cache_read_per_mtok=0.10),
+        "claude-sonnet-5": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=2.5, cache_read_per_mtok=0.20),
+        "claude-haiku-5-5": PricingConfig(input_per_mtok=0.10, output_per_mtok=0.50, cache_create_per_mtok=0.125, cache_read_per_mtok=0.01),
+    }
 
 
 class ThresholdsConfig(BaseModel):
@@ -158,6 +170,22 @@ class Config(BaseSettings):
     project_overrides: dict[str, ProjectOverride] = {}
     data_dir: Path = Path.home() / ".cc-retrospect"
     claude_dir: Path = Path.home() / ".claude"
+
+    @classmethod
+    def settings_customise_sources(cls, settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings):
+        """Sources: init kwargs > CC_RETROSPECT_-prefixed env vars > config.env.
+
+        Unprefixed process env vars (PRICING__*, HINTS__*) are ignored on purpose:
+        they leak in from shared shell env files and silently override pricing.
+        """
+        from pydantic_settings import EnvSettingsSource
+        prefixed_env = EnvSettingsSource(
+            settings_cls,
+            env_prefix="CC_RETROSPECT_",
+            env_nested_delimiter="__",
+            env_ignore_empty=True,
+        )
+        return (init_settings, prefixed_env, dotenv_settings)
 
     def get_threshold(self, project: str, field: str):
         """Return project-specific override if set, else global threshold."""

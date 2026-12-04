@@ -27,7 +27,7 @@ class TestRealDataLoading:
     def test_loads_sessions(self):
         from cc_retrospect.core import load_all_sessions, default_config
         sessions = load_all_sessions(default_config())
-        assert len(sessions) > 100, f"Expected 100+ sessions, got {len(sessions)}"
+        assert len(sessions) > 0, "Expected at least one session"
 
     def test_sessions_have_valid_fields(self):
         from cc_retrospect.core import load_all_sessions, default_config
@@ -174,7 +174,7 @@ class TestRealDispatchCommands:
         assert r.returncode == 0
         data = json.loads(r.stdout)
         assert isinstance(data, list)
-        assert len(data) > 100
+        assert len(data) > 0
 
     def test_hints(self):
         r = self._dispatch("hints")

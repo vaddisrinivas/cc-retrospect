@@ -83,7 +83,7 @@ class TestLoadConfig:
     def test_env_var_override(self, tmp_path):
         from cc_retrospect.core import load_config
         env = {k: v for k, v in os.environ.items()}
-        env["PRICING__OPUS__INPUT_PER_MTOK"] = "42.0"
+        env["CC_RETROSPECT_PRICING__OPUS__INPUT_PER_MTOK"] = "42.0"
         with patch.dict(os.environ, env, clear=True):
             cfg = load_config(tmp_path / "nonexistent.env")
         assert cfg.pricing.opus.input_per_mtok == 42.0

@@ -2,6 +2,15 @@
 
 All notable changes to cc-retrospect.
 
+## 3.1.0 — 2026-12-04
+
+- Fix: hooks ran under bare `python3`, which may lack deps (`pydantic_settings`) and fail silently. Hooks now run via `uv run --project "${CLAUDE_PLUGIN_ROOT}"`.
+- Fix: hook `timeout` is in seconds in current Claude Code; values were in ms (e.g. 15000 → ~4h). Converted.
+- Fix: unprefixed shell env vars (`PRICING__*`, `HINTS__*`) no longer override config; use `CC_RETROSPECT_` prefix for env overrides.
+- Pricing: per-model prices for Opus 5.5, Sonnet 5/5.5, Haiku 5.5, Fable/Mythos 5.x (`pricing.models`, longest prefix wins).
+- plugin.json: `engines.claude-code >= 2.1.300`; quoted `${CLAUDE_PLUGIN_ROOT}`.
+- Tests: real-data tests no longer assume 100+ local sessions.
+
 ## v3.0.0
 
 ### Added

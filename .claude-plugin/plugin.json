@@ -1,6 +1,6 @@
 {
   "name": "cc-retrospect",
-  "version": "3.0.0rc3",
+  "version": "3.1.0",
   "description": "Claude Code session retrospective: real-time waste interception, cost analytics, tool call browser, Magic Create script generator, and actionable tips.",
   "author": {
     "name": "vaddisrinivas",
@@ -17,5 +17,8 @@
     "magic-create"
   ],
   "commands": "./commands/",
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "engines": {
+    "claude-code": ">=2.1.300"
+  }
 }

@@ -508,7 +508,7 @@ class TestConfigOverrideChain:
         from cc_retrospect.core import load_config
         cfg_file = tmp_path / "config.env"
         cfg_file.write_text("PRICING__SONNET__INPUT_PER_MTOK=50.0\n")
-        with patch.dict(os.environ, {"PRICING__SONNET__INPUT_PER_MTOK": "77.0"}):
+        with patch.dict(os.environ, {"CC_RETROSPECT_PRICING__SONNET__INPUT_PER_MTOK": "77.0"}):
             cfg = load_config(cfg_file)
         assert cfg.pricing.sonnet.input_per_mtok == 77.0
 

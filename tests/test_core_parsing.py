@@ -1,6 +1,8 @@
 """Tests for JSONL parsing, token extraction, and cost calculation."""
 from __future__ import annotations
 
+import pytest
+
 import sys
 import tempfile
 from pathlib import Path
@@ -182,3 +184,20 @@ class TestDisplayProject:
     def test_passthrough_for_simple_names(self):
         from cc_retrospect.core import display_project
         assert display_project("myproject") == "myproject"
+
+
+class TestCurrentModelPricing:
+    @pytest.mark.parametrize("model,inp,out", [
+        ("claude-opus-5-5", 4.0, 20.0),
+        ("claude-sonnet-5-5", 2.0, 10.0),
+        ("claude-haiku-5-5", 0.10, 0.50),
+        ("claude-fable-5-2", 8.0, 40.0),
+        ("claude-fable-5-1", 10.0, 50.0),
+        ("claude-opus-4-8", 5.0, 25.0),
+        ("claude-sonnet-4-6", 3.0, 15.0),
+    ])
+    def test_model_prices(self, model, inp, out):
+        from cc_retrospect.config import ModelPricing
+        from cc_retrospect.parsers import _pricing_for_model
+        p = _pricing_for_model(model, ModelPricing())
+        assert (p.input_per_mtok, p.output_per_mtok) == (inp, out)

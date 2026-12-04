@@ -73,7 +73,11 @@ def extract_usage(entry: dict, project: str) -> UsageRecord | None:
 def _pricing_for_model(model_str: str, pricing: ModelPricing):
     """Get pricing config for a model, with support for full model names."""
     m = model_str.lower()
-    # Check full model names first
+    # Exact per-model prices first (longest prefix wins)
+    for key in sorted(pricing.models, key=len, reverse=True):
+        if m.startswith(key):
+            return pricing.models[key]
+    # Family tiers
     if "claude-opus" in m or "claude-3-opus" in m or "claude-4" in m:
         return pricing.opus
     if "claude-sonnet" in m or "claude-3-sonnet" in m:

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "source": "measured failure classes (generic): command verb + error pattern -> fix hint; no paths or user text",
+  "shapes": [
+    {"id": "no_such_file", "match": "No such file or directory|ENOENT|cannot open|can't open file", "hint": "Path missing: assert pwd and ls the parent before using the path; use absolute paths."},
+    {"id": "command_not_found", "match": "command not found|not found in PATH|ENOENT.*spawn", "hint": "Binary missing: check `command -v X` or use the repo-local/installed alternative (npx/uv run) instead of retrying."},
+    {"id": "edit_not_unique", "match": "(?i)old_string.*(not unique|not found|multiple)|found \\d+ matches|String to replace not found|verification failed", "hint": "Edit target not unique or stale: Read the file again and copy a unique old_string with indentation."},
+    {"id": "gnu_flag_on_macos", "match": "(?i)illegal option|invalid option|unknown option.*(-[iPdcf])\\b|usage: (sed|date|stat|readlink|grep)", "hint": "GNU-only flag on macOS: sed -i '', gtimeout, realpath, date -j/-v, stat -f."},
+    {"id": "missing_script", "match": "Missing script|npm error|ERR_PNPM_NO_SCRIPT", "hint": "Script not defined here: check package.json scripts and cwd (assert pwd) before another npm run."},
+    {"id": "timeout", "match": "(?i)timed out|timeout|Command did not complete", "hint": "Timed out: run long jobs in the background (pq run / run_in_background) and wait once; do not poll."},
+    {"id": "permission_denied", "match": "(?i)permission denied|EACCES|Operation not permitted", "hint": "Permission blocked: report it; do not route around it with another host, tool or encoding."},
+    {"id": "hook_block", "match": "(?i)blocked by hook|PreToolUse.*(denied|blocked)", "hint": "A hook blocked this: read its message and change the approach; do not rephrase to evade it."}
+  ]
+}

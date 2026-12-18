@@ -38,18 +38,24 @@ def dec(o):
     return o.get("permissionDecision")
 
 
-@pytest.mark.parametrize("c", ["sed -n '1,40p' foo.py", "nl foo.py", "cat foo.py"])
-def test_h1_warns(run, c):
-    assert warn(run(c), "h1")
+@pytest.mark.parametrize("c", ["sed -n '1,400p' foo.py", "sed -n '10,$p' foo.py", "nl foo.py", "cat foo.py",
+                               "sed -n '1,900p' foo.py | head -500"])
+def test_h1_denies_wide(run, c, tmp_path, monkeypatch):
+    (tmp_path / "foo.py").write_text("x\n" * 300)
+    monkeypatch.chdir(tmp_path)
+    assert dec(run(c)) == "deny" and "rg -n" in run(c, sid="s2")["permissionDecisionReason"]
 
 
-@pytest.mark.parametrize("c", ["cat foo.py | head", "cat <<EOF\nx\nEOF", "sed -n '1,4p' f > out", "cat a b"])
+@pytest.mark.parametrize("c", ["cat foo.py | head", "cat <<EOF\nx\nEOF", "sed -n '1,4p' f > out", "cat a b", "sed -n '1,40p' foo.py",
+     "sed -n '1,400p' foo.py | head -50", "cat missing.py"])
 def test_h1_negative(run, c):
     assert quiet(run(c), "h1")
 
 
-def test_h1_codex(run):
-    assert warn(run("cat foo.py", codex=True), "h1")
+def test_h1_codex(run, tmp_path, monkeypatch):
+    (tmp_path / "foo.py").write_text("x\n" * 300)
+    monkeypatch.chdir(tmp_path)
+    assert dec(run("cat foo.py", codex=True)) == "deny"
 
 
 @pytest.mark.parametrize("c", ["sleep 6", "sleep 5 && echo hi", "until test -f x; do sleep 1; done",

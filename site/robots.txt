@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vaddisrinivas.github.io/cc-retrospect/sitemap.xml
+Sitemap: https://cc-retrospect.thetechcruise.com/sitemap.xml

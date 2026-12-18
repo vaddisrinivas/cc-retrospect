@@ -37,7 +37,7 @@ test = ["pytest>=7.0", "pytest-cov>=4.0", "jsonschema>=4"]
 dev = ["ruff>=0.2.0", "pyright>=1.1.0", "pre-commit>=3.0"]
 
 [project.urls]
-Homepage = "https://vaddisrinivas.github.io/cc-retrospect/"
+Homepage = "https://cc-retrospect.thetechcruise.com/"
 Repository = "https://github.com/vaddisrinivas/cc-retrospect"
 Documentation = "https://github.com/vaddisrinivas/cc-retrospect/tree/main/docs"
 Issues = "https://github.com/vaddisrinivas/cc-retrospect/issues"

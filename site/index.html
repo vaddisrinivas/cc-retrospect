@@ -5,22 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>cc-retrospect: find and fix the waste in Claude Code and Codex sessions</title>
 <meta name="description" content="Free, local, MIT. Find the waiting, re-reads and bloated context in your Claude Code and Codex sessions, then apply fixes with a backup and undo. Install in two commands.">
-<link rel="canonical" href="https://vaddisrinivas.github.io/cc-retrospect/">
+<link rel="canonical" href="https://cc-retrospect.thetechcruise.com/">
 <meta name="theme-color" content="#4338ca">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cc-retrospect">
 <meta property="og:title" content="cc-retrospect: find and fix the waste in your AI coding agents">
 <meta property="og:description" content="Free and local. See where Claude Code and Codex wait, re-read and repeat, then fix it with backup and undo.">
-<meta property="og:url" content="https://vaddisrinivas.github.io/cc-retrospect/">
-<meta property="og:image" content="https://vaddisrinivas.github.io/cc-retrospect/img/og.png">
+<meta property="og:url" content="https://cc-retrospect.thetechcruise.com/">
+<meta property="og:image" content="https://cc-retrospect.thetechcruise.com/img/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="cc-retrospect share card showing avoidable agent hours, tokens and cost from demo data">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="cc-retrospect: find and fix the waste in your AI coding agents">
 <meta name="twitter:description" content="Free, local report for Claude Code and Codex, with apply and undo. Two-command install.">
-<meta name="twitter:image" content="https://vaddisrinivas.github.io/cc-retrospect/img/og.png">
+<meta name="twitter:image" content="https://cc-retrospect.thetechcruise.com/img/og.png">
 <link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "cc-retrospect", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Linux", "description": "A local retrospective report for Claude Code and Codex sessions: cost, waste and suggested fixes with verified backups and undo.", "url": "https://vaddisrinivas.github.io/cc-retrospect/", "installUrl": "https://github.com/vaddisrinivas/cc-retrospect#install", "downloadUrl": "https://github.com/vaddisrinivas/cc-retrospect", "codeRepository": "https://github.com/vaddisrinivas/cc-retrospect", "license": "https://opensource.org/licenses/MIT", "softwareVersion": "4.0.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://vaddisrinivas.github.io/cc-retrospect/img/og.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "cc-retrospect", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Linux", "description": "A local retrospective report for Claude Code and Codex sessions: cost, waste and suggested fixes with verified backups and undo.", "url": "https://cc-retrospect.thetechcruise.com/", "installUrl": "https://github.com/vaddisrinivas/cc-retrospect#install", "downloadUrl": "https://github.com/vaddisrinivas/cc-retrospect", "codeRepository": "https://github.com/vaddisrinivas/cc-retrospect", "license": "https://opensource.org/licenses/MIT", "softwareVersion": "4.0.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://cc-retrospect.thetechcruise.com/img/og.png"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does anything leave the machine?", "acceptedAnswer": {"@type": "Answer", "text": "No. cc-retrospect reads the session logs Claude Code and Codex already write, builds the report locally, and serves it on 127.0.0.1 with a per-run token. There is no telemetry and no external service."}}, {"@type": "Question", "name": "Which agents does it support?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code and Codex, including compressed Codex sessions (.jsonl.zst, read with Python 3.14+ or the zstd binary). Cover one or both with --harness. The Codex pre-tool hook is not yet proven in a live Codex run; the Claude Code hook is."}}, {"@type": "Question", "name": "Will it change files without asking?", "acceptedAnswer": {"@type": "Answer", "text": "No. Auto-apply is off by default. A change is applied only when you press Apply or run the apply command, and each one is backed up and verified first. Undo restores the backup."}}, {"@type": "Question", "name": "Are the hours and dollars exact?", "acceptedAnswer": {"@type": "Answer", "text": "No, they are estimates. Time uses the gap to the next call, which includes thinking and approval time. Dollars use list prices on observed tokens, not what you paid. The research page spells out each bias."}}, {"@type": "Question", "name": "How do you run it after installing?", "acceptedAnswer": {"@type": "Answer", "text": "In Claude Code run /cc-retrospect:report. From the plugin directory run: uv run python scripts/dispatch.py report, then open http://127.0.0.1:8737/. Choose a view with --ui inbox, editorial, command, cards or classic."}}]}</script>
 </head>
 <body>

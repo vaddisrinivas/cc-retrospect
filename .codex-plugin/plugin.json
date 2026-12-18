@@ -2,7 +2,7 @@
   "name": "cc-retrospect",
   "version": "4.0.0",
   "description": "Find waste in Claude Code and Codex sessions: token usage, cost, polling, repeated reads. One local report, one-click fixes with verified backups and undo.",
-  "homepage": "https://vaddisrinivas.github.io/cc-retrospect/",
+  "homepage": "https://cc-retrospect.thetechcruise.com/",
   "repository": "https://github.com/vaddisrinivas/cc-retrospect",
   "license": "MIT",
   "keywords": [

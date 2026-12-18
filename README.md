@@ -9,13 +9,13 @@
 
 cc-retrospect reads the session logs your AI coding agent already writes, finds waste (polling, whole-file reads, repeated commands, risky deletes, config drift, oversized startup context), and builds one local HTML report. Each suggested fix is backed up and verified before it is applied, and every fix can be undone. Nothing leaves your machine.
 
-[Site](https://vaddisrinivas.github.io/cc-retrospect/) · [Research: Hungry Harnesses](https://vaddisrinivas.github.io/cc-retrospect/research.html) · [Changelog](CHANGELOG.md)
+[Site](https://cc-retrospect.thetechcruise.com/) · [Research: Hungry Harnesses](https://cc-retrospect.thetechcruise.com/research.html) · [Changelog](CHANGELOG.md)
 
 ![The cc-retrospect inbox view: waste found, fixes ready to apply](site/img/view-inbox.png)
 
 ## Why
 
-In a study of 612,050 AI coding agent tool calls ([Hungry Harnesses: Claude Code vs Codex](https://vaddisrinivas.github.io/cc-retrospect/research.html)):
+In a study of 612,050 AI coding agent tool calls ([Hungry Harnesses: Claude Code vs Codex](https://cc-retrospect.thetechcruise.com/research.html)):
 
 - 612,050 tool calls analysed (measured).
 - Polling (`sleep`, empty checks, wait loops) is 13.7% of calls (measured).

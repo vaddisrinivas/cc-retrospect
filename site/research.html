@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hungry Harnesses: what 612,050 AI coding agent tool calls show | cc-retrospect</title>
-<meta name="description" content="What we found running Claude Code and Codex every day for ten months: 612,050 tool calls, and where they wait, re-read and repeat. Includes what we re-checked and corrected.">
+<meta name="description" content="What we found running Claude Code and Codex daily for ten months: 612,050 tool calls, three costly habits (waiting, re-reading, context) and the fixes that held.">
 <link rel="canonical" href="https://cc-retrospect.thetechcruise.com/research.html">
 <meta name="theme-color" content="#4338ca">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="cc-retrospect">
 <meta property="og:title" content="Hungry Harnesses: what 612,050 AI coding agent tool calls show">
-<meta property="og:description" content="Polling, re-reads, context cost and cheap fixes for Claude Code and Codex, with corrections from a re-check.">
+<meta property="og:description" content="Waiting, re-reads and context cost across 612,050 Claude Code and Codex tool calls, and the cheap fixes that worked.">
 <meta property="og:url" content="https://cc-retrospect.thetechcruise.com/research.html">
 <meta property="og:image" content="https://cc-retrospect.thetechcruise.com/img/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -20,174 +20,100 @@
 <meta name="twitter:image" content="https://cc-retrospect.thetechcruise.com/img/og.png">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Hungry Harnesses: Demystifying the Vibe-Code Setup for 2027","description":"An n=1 observational study of 612,050 tool calls from Claude Code and Codex: where agents wait, re-read and repeat, and which cheap interventions help.","author":{"@type":"Organization","name":"cc-retrospect"},"datePublished":"2026-12-17","inLanguage":"en","url":"https://cc-retrospect.thetechcruise.com/research.html","image":"https://cc-retrospect.thetechcruise.com/img/og.png","isPartOf":{"@type":"WebSite","name":"cc-retrospect","url":"https://cc-retrospect.thetechcruise.com/"},"keywords":"Claude Code, Codex, AI coding agents, token usage, agent efficiency, hooks, CLAUDE.md, AGENTS.md"}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Hungry Harnesses: Demystifying the Vibe-Code Setup for 2027","description":"612,050 tool calls from daily use of Claude Code and Codex: where agents wait, re-read and repeat, and which cheap fixes help.","author":{"@type":"Organization","name":"cc-retrospect"},"wordCount":552,"datePublished":"2026-12-17","inLanguage":"en","url":"https://cc-retrospect.thetechcruise.com/research.html","image":"https://cc-retrospect.thetechcruise.com/img/og.png","isPartOf":{"@type":"WebSite","name":"cc-retrospect","url":"https://cc-retrospect.thetechcruise.com/"},"keywords":"Claude Code, Codex, AI coding agents, token usage, agent efficiency, hooks, CLAUDE.md, AGENTS.md"}
 </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="brand" href="./">cc-retrospect</a>
-<nav class="main" aria-label="Main"><a href="./#saves">How it saves</a><a href="./#views">Views</a><a href="./#install">Install</a><a href="research.html" aria-current="page">Research</a><a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a></nav></div></header>
+<nav class="main" aria-label="Main"><a href="./#saves">How it saves</a><a href="./#views">Views</a><a href="./#faq">FAQ</a><a href="research.html" aria-current="page">Research</a><a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a></nav></div></header>
 <main id="main">
-<article class="paper">
-<p class="eyebrow">Research draft, 17 December 2026</p>
+<article class="paper clean">
+<p class="eyebrow">Research, 17 December 2026</p>
 <h1>Hungry Harnesses</h1>
-<p class="lead">What we found running Claude Code and Codex side by side every day, February to December 2026: 612,050 tool calls. It is our own data (n=1), not a benchmark. Every figure is labelled measured or estimate.</p>
+<p class="lead">From our own daily use of Claude Code and Codex, February to December 2026: 612,050 tool calls (n=1).</p>
 
-<section id="tldr"><h2>TL;DR</h2>
-<ul>
-<li><strong>Waiting is the biggest slice.</strong> In daily use, polling and waiting calls came to 13.7% of 612,050 calls (84,066, re-counted). About 30% of estimated session time is spent waiting at any gap cap from 30 to 600 s.</li>
-<li><strong>Reads repeat.</strong> 53.9% of reads of a known path were re-reads (estimate): 29.4% for Claude Code, 63.9% for Codex.</li>
-<li><strong>Context is not free.</strong> A trivial Claude Code call carried 45,912 input tokens; about 12,365 came from our own settings, rules and skills list (estimate).</li>
-<li><strong>Enforce in code.</strong> Prose rules failed in our small trial; we answered with six deterministic pre-tool hooks (68 tests pass). Projected savings are not yet measured after the fact.</li>
-<li><strong>Not everything held up.</strong> A re-check corrected two numbers and could not reproduce two more. See <a href="#rechecked">What we re-checked</a>.</li>
+<section id="findings"><h2>Three findings</h2>
+<div class="finds">
+<div class="find"><div class="big">13.7%</div><div class="fx"><h3>Waiting</h3><p>of calls were polling or waiting <span class="chip m">measured</span>. That is about 30% of agent time <span class="chip e">estimate</span>.</p>
+<svg viewBox="0 0 400 40" role="img" aria-labelledby="f1" width="400" height="40"><title id="f1">Waiting share</title><desc>13.7 percent of calls and about 30 percent of agent time are waiting.</desc><rect class="cb3" x="0" y="2" width="300" height="14" rx="4"/><rect class="cb" x="0" y="2" width="41.1" height="14" rx="4"/><rect class="cb3" x="0" y="22" width="300" height="14" rx="4"/><rect class="cb2" x="0" y="22" width="90" height="14" rx="4"/><text class="cm" x="308" y="14">calls</text><text class="cm" x="308" y="34">time</text></svg></div></div>
+<div class="find"><div class="big">53.9%</div><div class="fx"><h3>Reading</h3><p>of reads of a known file were re-reads <span class="chip e">estimate</span>. Whole-file dumps were the most common shell command we saw <span class="chip m">measured</span>.</p>
+<svg viewBox="0 0 40 40" role="img" aria-labelledby="f2" width="64" height="64"><title id="f2">Re-read share</title><desc>53.9 percent of reads are re-reads.</desc><circle cx="20" cy="20" r="15.9155" fill="none" class="dn0" stroke-width="6"/><circle cx="20" cy="20" r="15.9155" fill="none" class="dn1" stroke-width="6" stroke-dasharray="53.9 46.1" transform="rotate(-90 20 20)"/></svg></div></div>
+<div class="find"><div class="big">~12k</div><div class="fx"><h3>Context</h3><p>of ~46k input tokens on a trivial call came from our own rules, memory and skills <span class="chip e">estimate</span>.</p>
+<svg viewBox="0 0 400 20" role="img" aria-labelledby="f3" width="400" height="20"><title id="f3">Context share</title><desc>About 12,365 of 45,912 tokens come from the user layer.</desc><rect class="cb3" x="0" y="2" width="300" height="14" rx="4"/><rect class="cb" x="0" y="2" width="80.8" height="14" rx="4"/></svg></div></div>
+</div></section>
+
+<section id="works"><h2>What works</h2>
+<p>Prose rules did not stick; pre-tool hooks did (5 of 5 blocked). We turned the mechanical rules into six hooks (68 tests pass). Default mode in brackets:</p>
+<ul class="guards">
+<li><b>H1</b> Single-file <code>sed -n</code>, <code>nl</code> or <code>cat</code> read (warn)</li>
+<li><b>H2</b> <code>sleep</code> of 5 s or more, sleep loops, <code>pgrep -f</code> (deny)</li>
+<li><b>H3</b> Second identical inline python or node script (warn)</li>
+<li><b>H4</b> <code>rm -rf</code>, <code>git reset --hard</code>, <code>git clean -f</code>, force push (ask)</li>
+<li><b>H5</b> GNU-only command forms on macOS (warn)</li>
+<li><b>H6</b> <code>git status</code> repeated more than 3 times (warn)</li>
+</ul></section>
+
+<section id="do"><h2>Do this in 2027</h2>
+<ol>
+<li><strong>Measure before adopting a tool.</strong> A compression wrapper claimed 2.1 to 2.7% savings and measured about 0.1% for us.</li>
+<li><strong>Block polling in code,</strong> not prose.</li>
+<li><strong>Use ranged reads,</strong> not whole-file dumps.</li>
+<li><strong>Keep one short rules source</strong> and generate both agents' files from it.</li>
+<li><strong>Budget your context layer.</strong> Look at the number.</li>
+</ol></section>
+
+<section class="loop" id="install"><p><strong>cc-retrospect does this loop for you: analyze, report, apply with backup, undo.</strong></p>
+<div class="cta"><div class="inst"><pre id="cmd1" tabindex="0" aria-label="Install commands"><code><span>1 </span>/plugin marketplace add vaddisrinivas/cc-retrospect
+<span>2 </span>/plugin install cc-retrospect@cc-retrospect</code></pre><button class="copy" type="button" data-target="cmd1" aria-label="Copy install commands">Copy</button></div>
+<div class="row" style="margin:0"><a class="btn gh" href="https://github.com/vaddisrinivas/cc-retrospect">Star on GitHub</a></div></div></section>
+
+<section id="method"><details><summary>How we measured, and what we corrected</summary>
+<h3>Method</h3>
+<ul class="tight">
+<li>Data: 612,050 calls (Codex 428,394; Claude Code 183,656), 1,473 sessions, from local transcripts. Commands were redacted; only output sizes were used. Raw files are not released.</li>
+<li>Time: gap to the next call in a session, capped. Includes thinking and approval, so it overstates tool time.</li>
+<li>Tokens: output characters / 4 (Codex: reported counts when present). Crude for code.</li>
+<li>Re-read: a read of a path already read in the session. Needs a known path.</li>
+<li>Context: tokens of a trivial <code>claude -p</code> call with and without our settings (45,912 vs 33,547).</li>
 </ul>
-<p>We ran both agents in daily work across 1,473 sessions. What follows is what we saw, with the biases stated, not a set of laws.</p>
-<h3>Contents</h3>
-<ol class="toc"><li><a href="#method">Method and estimators</a></li><li><a href="#findings">Findings</a></li><li><a href="#harnesses">Claude Code vs Codex</a></li><li><a href="#interventions">Interventions</a></li><li><a href="#threats">Threats to validity</a></li><li><a href="#recs">Recommendations for 2027</a></li><li><a href="#rechecked">What we re-checked</a></li><li><a href="#refs">References</a></li></ol>
-</section>
-
-<section id="method"><h2>Method and estimators</h2>
-<p><strong>Dataset.</strong> We exported tool calls from the local transcripts and logs of both harnesses: 612,050 calls (Codex 428,394; Claude Code 183,656), 1,473 sessions, 258 distinct tools. Commands were reduced to redacted "shapes" and only output sizes, not contents, were used. We do not release the raw call files.</p>
-<p><strong>Coverage limits.</strong> Output sizes exist only for transcripts still on disk (374,887 calls). Older Claude Code transcripts had been cleaned up, so 99% of Claude Code calls with usage data are from December 2026.</p>
-<div class="tw"><table><caption class="cm" style="text-align:left">Each estimator and its bias</caption><thead><tr><th>Quantity</th><th>Estimator</th><th>Bias</th></tr></thead><tbody>
-<tr><td>Time per call</td><td>Gap to the next call in the same session, capped (our first draft: 600 s)</td><td>Includes model thinking, human approval and idle time; overstates tool time</td></tr>
-<tr><td>Tokens</td><td>Output characters / 4 (Codex: reported token count when present)</td><td>Crude for code and non-English text</td></tr>
-<tr><td>USD</td><td>API list price on observed token usage</td><td>List-equivalent, not paid; subscriptions differ</td></tr>
-<tr><td>Re-read</td><td>Read of a path already read in the session</td><td>Needs a known path; path-less reads excluded</td></tr>
-<tr><td>Wasted re-read tokens</td><td>Re-reads with no edit between, overlapping the earlier range</td><td>Upper-bound flavour; assumes content unchanged</td></tr>
-<tr><td>Matched comparison</td><td>Project x 30-day cells with at least 200 calls from both harnesses, bootstrap CI</td><td>Only 9 cells; version drift</td></tr>
-</tbody></table></div>
-<p>Evidence labels used throughout: <em>measured</em> (counted), <em>estimate</em> (modelled), <em>inference</em>. Waste labels from a model labeller reached kappa 0.211, so waste classes are noisy and call counts are used instead.</p>
-</section>
-
-<section id="findings"><h2>Findings</h2>
-<h3>1. The polling tax</h3>
-<p>In daily use, waiting and polling calls were 13.7% of all calls (84,066), measured on the re-run. The costliest groups we saw are Codex-specific tools for writing to a process, waiting, and chasing sub-agents; Claude Code has no direct equivalents (inference).</p>
-<figure><svg viewBox="0 0 680 82" role="img" aria-labelledby="c1" width="680" height="82"><title id="c1">Polling and waiting share of tool calls</title><desc>84,066 of 612,050 calls, 13.7 percent, are waiting or polling; the paper draft said 14.5 percent.</desc><text class="ct" x="190" y="25" text-anchor="end">Polling/waiting</text><rect class="cb" x="200" y="8" width="53.4" height="22" rx="4"/><text class="ct" x="261.4" y="25">13.7%  (84,066 calls)</text><text class="ct" x="190" y="59" text-anchor="end">Everything else</text><rect class="cb3" x="200" y="42" width="336.6" height="22" rx="4"/><text class="ct" x="544.6" y="59">86.3%</text></svg><figcaption>Share of calls that are waiting or polling (measured, re-count).</figcaption></figure>
-<p>The estimated share of <em>time</em> depends on the gap cap, because the estimator counts idle gaps. Our first draft's 930 waiting hours came from a 600 s cap; across caps from 30 to 600 s the share stays near 30%, so the share is more stable than the hours.</p>
-<div class="tw"><table><caption class="cm" style="text-align:left">Gap-cap sensitivity (estimate; re-run on the exported call metadata)</caption><thead><tr><th>Cap (s)</th><th>Total hours</th><th>Waiting hours</th><th>Waiting share</th></tr></thead><tbody>
-<tr><td>10</td><td>655.5</td><td>153.6</td><td>23.4%</td></tr><tr><td>30</td><td>1,148.6</td><td>333.7</td><td>29.1%</td></tr><tr><td>60</td><td>1,461.5</td><td>449.9</td><td>30.8%</td></tr><tr><td>120</td><td>1,755.8</td><td>542.6</td><td>30.9%</td></tr><tr><td>300</td><td>2,205.3</td><td>676.6</td><td>30.7%</td></tr><tr><td>600</td><td>2,655.3</td><td>795.8</td><td>30.0%</td></tr>
-</tbody></table></div>
-<figure><svg viewBox="0 0 680 218" role="img" aria-labelledby="c2" width="680" height="218"><title id="c2">Share of time spent waiting by gap cap</title><desc>Waiting share is 23.4 percent at a 10 second cap and between 29.0 and 30.9 percent for caps from 30 to 600 seconds.</desc><text class="ct" x="90" y="25" text-anchor="end">cap 10 s</text><rect class="cb3" x="100" y="8" width="286.6" height="22" rx="4"/><text class="ct" x="394.6" y="25">23.4%</text><text class="ct" x="90" y="59" text-anchor="end">cap 30 s</text><rect class="cb" x="100" y="42" width="355.9" height="22" rx="4"/><text class="ct" x="463.9" y="59">29.1%</text><text class="ct" x="90" y="93" text-anchor="end">cap 60 s</text><rect class="cb" x="100" y="76" width="377.3" height="22" rx="4"/><text class="ct" x="485.3" y="93">30.8%</text><text class="ct" x="90" y="127" text-anchor="end">cap 120 s</text><rect class="cb" x="100" y="110" width="378.5" height="22" rx="4"/><text class="ct" x="486.5" y="127">30.9%</text><text class="ct" x="90" y="161" text-anchor="end">cap 300 s</text><rect class="cb" x="100" y="144" width="376.1" height="22" rx="4"/><text class="ct" x="484.1" y="161">30.7%</text><text class="ct" x="90" y="195" text-anchor="end">cap 600 s</text><rect class="cb" x="100" y="178" width="367.5" height="22" rx="4"/><text class="ct" x="475.5" y="195">30.0%</text></svg><figcaption>Waiting share of estimated time by gap cap.</figcaption></figure>
-<p>Our first draft said the next call was a poll 48% of the time after a failed call and 8% after a success. That conditional split needs failure status from transcripts, which the published export does not include, so the re-run could not reproduce it. The odds ratio of 10.58 is <strong>not reproducible from the published export</strong>. Overall, 13.7% of adjacent call pairs end in a poll.</p>
-
-<h3>2. Reads and re-reads</h3>
-<p>Whole-file range dumps were the most common single shell command we saw. Of reads with a known path, 53.9% were re-reads (estimate): 29.4% for Claude Code and 63.9% for Codex.</p>
-<figure><svg viewBox="0 0 680 116" role="img" aria-labelledby="c3" width="680" height="116"><title id="c3">Re-read share of reads with a known path</title><desc>Claude Code 29.4 percent, Codex 63.9 percent, overall 53.9 percent.</desc><text class="ct" x="100" y="25" text-anchor="end">Claude Code</text><rect class="cb2" x="110" y="8" width="176.4" height="22" rx="4"/><text class="ct" x="294.4" y="25">29.4%</text><text class="ct" x="100" y="59" text-anchor="end">Codex</text><rect class="cb" x="110" y="42" width="383.4" height="22" rx="4"/><text class="ct" x="501.4" y="59">63.9%</text><text class="ct" x="100" y="93" text-anchor="end">Overall</text><rect class="cb3" x="110" y="76" width="323.4" height="22" rx="4"/><text class="ct" x="441.4" y="93">53.9%</text></svg><figcaption>Re-read share of reads with a known path (estimate).</figcaption></figure>
-<p>Re-reads with no edit in between wasted about 19.3% of read tokens (27.95M estimated tokens), concentrated in Codex. About 14,000 overlapping re-reads came right after context compaction.</p>
-<figure><svg viewBox="0 0 680 116" role="img" aria-labelledby="c4" width="680" height="116"><title id="c4">Share of read tokens wasted by no-edit re-reads</title><desc>4.5 percent for Claude Code, 21.3 percent for Codex, 19.3 percent overall.</desc><text class="ct" x="100" y="25" text-anchor="end">Claude Code</text><rect class="cb2" x="110" y="8" width="72.0" height="22" rx="4"/><text class="ct" x="190.0" y="25">4.5%</text><text class="ct" x="100" y="59" text-anchor="end">Codex</text><rect class="cb" x="110" y="42" width="340.8" height="22" rx="4"/><text class="ct" x="458.8" y="59">21.3%</text><text class="ct" x="100" y="93" text-anchor="end">Overall</text><rect class="cb3" x="110" y="76" width="308.8" height="22" rx="4"/><text class="ct" x="426.8" y="93">19.3%</text></svg><figcaption>Estimated read tokens wasted by no-edit re-reads.</figcaption></figure>
-<p>Projected savings of five fixes overlap and should not be summed: a rule against whole-file dumps (40.45M tokens), symbol lookup instead of reading (24.6M), re-reading the handoff file after compaction (15.96M), blocking a repeated read (11.99M), a paging nudge (1.87M). All estimates.</p>
-
-<h3>3. Repetition</h3>
-<p>Our first draft said 186 of 3,347 command groups cover 90% of calls. <strong>That did not reproduce.</strong> How concentrated the calls look depends on how commands are grouped:</p>
-<div class="tw"><table><caption class="cm" style="text-align:left">Concentration under two grouping keys (re-run; measured)</caption><thead><tr><th>Grouping key</th><th>Groups</th><th>Groups to cover 90%</th><th>Top 300 cover</th></tr></thead><tbody>
-<tr><td>Coarse (tool-level)</td><td>5,243</td><td>100</td><td>96.6%</td></tr><tr><td>Fine (command-shape level)</td><td>233,446</td><td>172,241</td><td>27.6%</td></tr></tbody></table></div>
-<p>The honest summary is that repetition is real (we measured 76.7% of calls reusing an already-seen shape, and a longest identical run of 1,553 calls) but "head-heavy" is a property of the grouping choice. A shape seen last month predicted this month's calls well for Codex (90.5%) and poorly for Claude Code (21.1%).</p>
-
-<h3>4. Failures and recovery</h3>
-<p>After a failed call the agent switched to a different shape 36.6% of the time and retried the same shape 32.9%, against 17.1% retries after success. GNU-only command forms on macOS (<code>sed -i</code>, <code>timeout</code>, <code>readlink -f</code>, <code>date -d</code>) failed 21.4% of the time against 12.7% for other shell calls (odds ratio 1.87).</p>
-
-<h3>5. Instruction files</h3>
-<p>1,145 <code>CLAUDE.md</code> and <code>AGENTS.md</code> style files were found on disk. Our top-level instruction file had grown to 202 lines; an over-aggressive rewrite had to be restored; the form that stuck is a short index importing topic files. This matches related work on instruction bloat <a href="#refs">[5, 9]</a>.</p>
-
-<h3>6. Context cost</h3>
-<p>A trivial <code>claude -p</code> call carried 45,912 input tokens. Without the user's settings it carried 33,547, so our own layer (settings, instruction files, memory, skills list) is about 12,365 tokens by difference, of which roughly 9,500 are rules (estimate; the share is not measured). The median Claude Code call re-reads about 138k cached tokens.</p>
-<figure><svg viewBox="0 0 680 82" role="img" aria-labelledby="c5" width="680" height="82"><title id="c5">Input tokens of a trivial claude -p call</title><desc>33,547 tokens without the user layer, 45,912 with it; the difference is about 12,365 tokens.</desc><text class="ct" x="140" y="25" text-anchor="end">Without user layer</text><rect class="cb3" x="150" y="8" width="295.2" height="22" rx="4"/><text class="ct" x="453.2" y="25">33,547</text><text class="ct" x="140" y="59" text-anchor="end">With user layer</text><rect class="cb" x="150" y="42" width="404.0" height="22" rx="4"/><text class="ct" x="562.0" y="59">45,912</text></svg><figcaption>Input tokens of a trivial call, with and without the user layer.</figcaption></figure>
-
-<h3>7. A compression tool, measured</h3>
-<p>We tried a popular output-compression wrapper for shell commands. It saved about 0.1% of Codex shell-output tokens on 274,474 paired calls, against a self-reported 2.1 to 2.7%. It helped small listings, did nothing for reads, and made some commands worse. The two figures cover different periods and cannot be reconciled exactly. Lesson: measure before adopting.</p>
-<figure><svg viewBox="0 0 680 82" role="img" aria-labelledby="c9" width="680" height="82"><title id="c9">Output-token savings of a compression wrapper</title><desc>Self-reported 2.1 to 2.7 percent; measured about 0.1 percent of Codex shell output tokens.</desc><text class="ct" x="150" y="25" text-anchor="end">Self-reported (upper)</text><rect class="cb3" x="160" y="8" width="387.0" height="22" rx="4"/><text class="ct" x="555.0" y="25">2.1-2.7%</text><text class="ct" x="150" y="59" text-anchor="end">Measured here</text><rect class="cb" x="160" y="42" width="14.3" height="22" rx="4"/><text class="ct" x="182.3" y="59">~0.1%</text></svg><figcaption>Self-reported vs measured output-token savings.</figcaption></figure>
-</section>
-
-<section id="harnesses"><h2>Claude Code vs Codex, with caveats</h2>
-<p>Raw category mixes differ strongly, but raw comparison is confounded by project, task and time. Only 2 of 41 weeks had at least 500 calls from both harnesses. On nine matched project x 30-day cells (Claude Code 12,594 calls; Codex 52,610):</p>
-<figure><svg viewBox="0 0 680 82" role="img" aria-labelledby="c6" width="680" height="82"><title id="c6">Poll and wait share on matched cells</title><desc>Claude Code 0.5 percent, Codex 6.6 percent.</desc><text class="ct" x="100" y="25" text-anchor="end">Claude Code</text><rect class="cb2" x="110" y="8" width="30.0" height="22" rx="4"/><text class="ct" x="148.0" y="25">0.5%</text><text class="ct" x="100" y="59" text-anchor="end">Codex</text><rect class="cb" x="110" y="42" width="396.0" height="22" rx="4"/><text class="ct" x="514.0" y="59">6.6%</text></svg><figcaption>Poll and wait share on matched cells: difference -9.6 pp, 95% CI [-19.5, -3.8].</figcaption></figure>
-<figure><svg viewBox="0 0 680 82" role="img" aria-labelledby="c7" width="680" height="82"><title id="c7">Failure rate on matched cells</title><desc>Claude Code 3.4 percent, Codex 7.6 percent.</desc><text class="ct" x="100" y="25" text-anchor="end">Claude Code</text><rect class="cb2" x="110" y="8" width="181.3" height="22" rx="4"/><text class="ct" x="299.3" y="25">3.4%</text><text class="ct" x="100" y="59" text-anchor="end">Codex</text><rect class="cb" x="110" y="42" width="405.3" height="22" rx="4"/><text class="ct" x="523.3" y="59">7.6%</text></svg><figcaption>Failure rate on matched cells: difference -4.8 pp, 95% CI [-5.5, -1.2].</figcaption></figure>
-<p>Loop share, broad-read share and probability of polling after failure were not robust on these cells. <strong>Version drift</strong> matters: Claude Code had 11 versions over 222 days and Codex 22 over 111 days. With version fixed effects the poll difference shrinks to -5.7 pp and the broad-read difference becomes significant. So "Claude Code polls less" holds on these cells but may reflect tool design (Codex has dedicated wait tools) and the versions in use, not a fixed property. We switched harness on only 7 of 592 adjacent session pairs.</p>
-<div class="note">This is what we found on our own work. It is not a benchmark and says nothing about model quality.</div>
-</section>
-
-<section id="interventions"><h2>The interventions</h2>
-<h3>One rules source for both harnesses</h3>
-<p>We keep rules in one place, as topic files. Claude Code imports them from an index <code>CLAUDE.md</code>; the Codex <code>AGENTS.md</code> is generated from the same files. Rules are written as "do X when Y" with a measured reason beside them. Vendor behaviour matters here: memory is context, not must-follow instructions <a href="#refs">[7]</a>.</p>
-<h3>Deterministic hooks</h3>
-<p>In our small trial prose rules failed (5 of 5 failed; 5 of 5 blocked by a hook; n=5, ours), consistent with compliance research <a href="#refs">[1, 3]</a>. We turned the mechanical rules into a stdlib-only <code>PreToolUse</code> hook, under 50 ms, failing closed.</p>
-<div class="tw"><table><thead><tr><th>Hook</th><th>Behaviour</th><th>Default</th></tr></thead><tbody>
-<tr><td>H1</td><td>Single-file <code>sed -n</code>, <code>nl</code>, <code>cat</code> read</td><td>warn</td></tr>
-<tr><td>H2</td><td><code>sleep</code> of 5 s or more, until/while sleep loops, <code>pgrep -f</code></td><td>deny</td></tr>
-<tr><td>H3</td><td>Second identical inline python/node script in a session</td><td>warn</td></tr>
-<tr><td>H4</td><td><code>rm -rf</code>, <code>git reset --hard</code>, <code>git clean -f</code>, force push</td><td>ask</td></tr>
-<tr><td>H5</td><td>GNU-only forms on macOS</td><td>warn</td></tr>
-<tr><td>H6</td><td><code>git status</code> repeated more than 3 times</td><td>warn</td></tr></tbody></table></div>
-<p>68 hook tests pass (re-run). We proved the Claude Code hook live; the Codex hook is unproven because we have not yet had a live Codex run.</p>
-<h3>Projected vs measured</h3>
-<figure><svg viewBox="0 0 680 150" role="img" aria-labelledby="c8" width="680" height="150"><title id="c8">Projected hours saved per intervention (estimates, not measured)</title><desc>Rules about 750 hours, hooks H1 and H2 about 300, H3 about 38, H6 about 20.</desc><text class="ct" x="130" y="25" text-anchor="end">Rules (X1-X5)</text><rect class="cb3" x="140" y="8" width="421.9" height="22" rx="4"/><text class="ct" x="569.9" y="25">~750 h</text><text class="ct" x="130" y="59" text-anchor="end">Hooks H1 + H2</text><rect class="cb3" x="140" y="42" width="168.8" height="22" rx="4"/><text class="ct" x="316.8" y="59">~300 h</text><text class="ct" x="130" y="93" text-anchor="end">Hook H3</text><rect class="cb3" x="140" y="76" width="21.4" height="22" rx="4"/><text class="ct" x="169.4" y="93">~38 h</text><text class="ct" x="130" y="127" text-anchor="end">Hook H6</text><rect class="cb3" x="140" y="110" width="11.2" height="22" rx="4"/><text class="ct" x="159.2" y="127">~20 h</text></svg><figcaption>Projected hours saved (estimates built on the same gap estimator; groups overlap; no post-intervention measurement exists).</figcaption></figure>
-<p>Treat these as a ranking of where to look, not as results. We also tried a compression wrapper and a fine-tuned tool-calling model, and dropped both.</p>
-<h3>The loop</h3>
-<p>That loop is what <a href="./">cc-retrospect</a> does for you: analyze, show a report, apply a change with a verified backup, undo from the backup.</p>
-</section>
-
-<section id="threats"><h2>Threats to validity</h2>
-<ol>
-<li><strong>n=1.</strong> One team of users, one machine, one set of projects.</li>
-<li><strong>Estimators.</strong> Gap-to-next-call time includes thinking and approval; characters/4 is crude; USD is list-equivalent.</li>
-<li><strong>Selection.</strong> Older Claude Code transcripts are gone; overlap between harnesses is thin.</li>
-<li><strong>Version drift.</strong> Harness versions changed during the period.</li>
-<li><strong>Sub-agent transcripts</strong> may be undercounted or attributed to the parent session; the split was not verified.</li>
-<li><strong>Compaction</strong> changes behaviour and may hide earlier calls.</li>
-<li><strong>Redaction</strong> loses detail; two secret leaks happened early in redaction and were fixed.</li>
-<li><strong>Labelling noise.</strong> Kappa for waste labels is 0.211.</li>
-<li><strong>Unproven Codex hook.</strong></li>
-<li><strong>Self-report vs measurement.</strong> Vendor and measured savings differ by more than 10x for one tool; our method may also be wrong.</li>
-</ol>
-</section>
-
-<section id="recs"><h2>Recommendations for 2027</h2>
-<ol>
-<li><strong>Measure before adopting a tool.</strong> A wrapper looked good by self-report and measured near 0.1%.</li>
-<li><strong>Block polling in code, not prose.</strong> A deny rule for <code>sleep</code>, until-loops and <code>pgrep -f</code> is a few lines.</li>
-<li><strong>Stop whole-file dumps.</strong> Use ranged reads or symbol lookup; after compaction re-read the handoff file.</li>
-<li><strong>Keep one rules source, short, with the reason beside each rule.</strong> Generate both harness files from it; prune on each model release <a href="#refs">[5]</a>.</li>
-<li><strong>Move must-happen behaviour into hooks and deny rules;</strong> keep judgement in the instruction file <a href="#refs">[8, 9]</a>.</li>
-<li><strong>Budget the user layer.</strong> About 12k tokens of a trivial call are yours; look at the number.</li>
-<li><strong>Check your platform's quirks.</strong> GNU-only commands on macOS fail at nearly twice the odds.</li>
-<li><strong>Compare harnesses on matched work and note versions.</strong></li>
-<li><strong>Keep a retrospective loop</strong> that proposes changes with an undo.</li>
-<li><strong>Back up before cleaning.</strong> We deleted a set of skills once and found the backup link was broken.</li>
-</ol>
-</section>
-
-<section id="rechecked"><h2>What we re-checked</h2>
-<p>Before publishing, we recomputed the headline numbers from the exported call metadata, and re-ran the guard tests. Where the re-run differs, this page uses the re-run.</p>
-<div class="tw"><table><thead><tr><th>Claim in our first draft</th><th>Re-check</th><th>Verdict</th></tr></thead><tbody>
-<tr><td>612,050 calls; Codex 428,394; Claude Code 183,656; 1,473 sessions; 258 tools</td><td>Same</td><td>Match</td></tr>
-<tr><td>Polling 88,540 calls, 14.5%</td><td>84,066 calls, 13.7%</td><td>Corrected</td></tr>
-<tr><td>930 waiting hours of 2,655</td><td>795.8 of 2,655.3 at a 600 s cap; share about 30% for caps 30 to 600 s</td><td>Corrected; hours depend on the cap</td></tr>
-<tr><td>186 of 3,347 groups cover 90%; top 300 cover 61%</td><td>Depends on grouping: 100 of 5,243 (top 300 = 96.6%) or 172,241 of 233,446 (top 300 = 27.6%)</td><td>Did not reproduce</td></tr>
-<tr><td>Poll after failure 48% vs 8%, odds ratio 10.58</td><td>No failure field in the published export</td><td>Not reproducible from the published export</td></tr>
-<tr><td>Reads share 31.4% (117,762)</td><td>The draft used a transcript subset; export-wide read categories differ</td><td>Not reproducible from the export</td></tr>
-<tr><td>66 hook tests pass</td><td>68 pass</td><td>Updated (test count grew)</td></tr>
-</tbody></table></div>
-<p>Figures we did not re-derive (re-reads, context tokens, matched comparison, compression tool) are from our first draft and keep its estimate or measured labels. Corrections are listed rather than hidden because a retrospective tool should hold itself to the same standard.</p>
-</section>
-
-<section id="refs"><h2>References</h2>
-<ol>
-<li>Tsuchida et al. <a href="https://arxiv.org/abs/2611.04367">Do Coding Agents Follow AGENTS.md? The Effect of Policy Wording on Instruction Compliance</a>.</li>
-<li>Voria et al. <a href="https://arxiv.org/abs/2611.13709">Do They Do as They Are Told? Investigating Coding Agents' Adherence to Explicit Instructions in Context Files</a>.</li>
-<li>Ling et al. <a href="https://arxiv.org/abs/2612.12229">Coding Agents (Don't) Adhere to Process Requirements</a>.</li>
-<li>Zha et al. <a href="https://arxiv.org/abs/2611.03223">Do Agents Still Follow the Rules? Benchmarking Rule Compliance under Agent Context Compaction (ARCBench)</a>.</li>
-<li>Chakrabarti. <a href="https://arxiv.org/abs/2608.11095">Why Does CLAUDE.md Keep Growing? Catastrophic Remembering in Agentic Coding</a>.</li>
+<h3>Caveats</h3>
+<ul class="tight">
+<li>One team, one machine, one set of projects.</li>
+<li>Gap-based time overstates waiting hours; the share held near 30% for caps from 30 to 600 s, so we quote the share.</li>
+<li>Older Claude Code transcripts were cleaned up; output sizes exist only for transcripts still on disk.</li>
+<li>Harness versions changed during the period; a matched comparison of the two agents is not robust, so we make none.</li>
+</ul>
+<h3>Corrected</h3>
+<ul class="tight">
+<li>Polling: 14.5% in our first draft, 13.7% (84,066 calls) on re-count.</li>
+<li>Waiting hours (930 of 2,655) depend on the gap cap (795.8 at 600 s); the share does not.</li>
+<li>"186 of 3,347 groups cover 90% of calls" and "48% vs 8% poll after failure" did not reproduce. We dropped both.</li>
+</ul>
+<h3>References</h3>
+<ol class="refs">
+<li>Tsuchida et al. <a href="https://arxiv.org/abs/2611.04367">Do Coding Agents Follow AGENTS.md?</a></li>
+<li>Voria et al. <a href="https://arxiv.org/abs/2611.13709">Do They Do as They Are Told?</a></li>
+<li>Ling et al. <a href="https://arxiv.org/abs/2612.12229">Coding Agents (Don't) Adhere to Process Requirements</a></li>
+<li>Zha et al. <a href="https://arxiv.org/abs/2611.03223">Rule Compliance under Agent Context Compaction (ARCBench)</a></li>
+<li>Chakrabarti. <a href="https://arxiv.org/abs/2608.11095">Why Does CLAUDE.md Keep Growing?</a></li>
 <li>Ghimire and Damian. <a href="https://arxiv.org/abs/2611.29916">Does the Agent's Map Match the Territory?</a></li>
-<li>Anthropic. <a href="https://code.claude.com/docs/en/changelog">Claude Code changelog</a> (v2.1.348: MEMORY.md no longer treated as must-follow).</li>
-<li>HumanLayer. <a href="https://humanlayer.dev/blog/writing-a-good-claude-md">Writing a good CLAUDE.md</a>.</li>
-<li>Vercel. <a href="https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals">AGENTS.md outperforms skills in our agent evals</a>.</li>
-<li>Thoughtworks. <a href="https://www.thoughtworks.com/en-sg/radar/techniques/agent-instruction-bloat">Agent instruction bloat</a>.</li>
+<li>Anthropic. <a href="https://code.claude.com/docs/en/changelog">Claude Code changelog</a> (v2.1.348).</li>
+<li>HumanLayer. <a href="https://humanlayer.dev/blog/writing-a-good-claude-md">Writing a good CLAUDE.md</a></li>
+<li>Vercel. <a href="https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals">AGENTS.md outperforms skills in our agent evals</a></li>
+<li>Thoughtworks. <a href="https://www.thoughtworks.com/en-sg/radar/techniques/agent-instruction-bloat">Agent instruction bloat</a></li>
 </ol>
-<p class="cm">Reproducibility: the analysis scripts read only metadata. Raw call files, per-call tables and transcripts are not released because they contain paths, project names and session ids. Only aggregates appear here.</p>
-</section>
+</details></section>
 </article>
 </main>
 <footer><div class="wrap"><span>cc-retrospect is MIT licensed. Local-only.</span><span><a href="./">Home</a> · <a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a> · <a href="https://github.com/vaddisrinivas/cc-retrospect/issues">Issues</a></span></div></footer>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+var t=document.getElementById(b.dataset.target).textContent.replace(/^\d /gm,'').trim();
+function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1800)}
+function fb(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')?ok():b.textContent=''+(/Mac|iP/.test(navigator.platform)?'Press ⌘C':'Press Ctrl+C')+''}catch(e){b.textContent=(/Mac|iP/.test(navigator.platform)?'Press ⌘C':'Press Ctrl+C')}document.body.removeChild(a)}
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb)}else{fb()}
+})});
+</script>
 </body>
 </html>

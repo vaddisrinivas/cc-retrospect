@@ -173,6 +173,10 @@ print(f"Recovered {len(valid_lines)} valid lines. Backup: {backup_path}")
 EOF
 ```
 
+## Codex shows almost no sessions
+
+Codex compresses older rollouts to `rollout-*.jsonl.zst`. cc-retrospect reads them with Python 3.14+ (`compression.zstd`) or the `zstd` binary (`brew install zstd`). With neither, they are skipped and the log shows `Skipped N compressed Codex rollouts`. If both `.jsonl` and `.jsonl.zst` exist for a rollout, the `.jsonl` is used.
+
 ## Still stuck?
 
 - Check logs: `CC_RETROSPECT_LOG_LEVEL=DEBUG /cc-retrospect:status 2>&1 | head -20`

@@ -152,6 +152,34 @@ def _short_project(name: str) -> str:
     return _HOME_PREFIX.sub("", name or "") or "home"
 
 
+def _hours(fnd: dict, fid: str, harnesses: list[str]) -> float:
+    return sum(fnd.get(fid, {}).get(h, {}).get("hours", 0.0) for h in harnesses)
+
+
+def _escalations(rows: list, fnd: dict) -> list:
+    """Drop escalation entries (those with `when`) whose condition is unmet; narrow shown ones to the harnesses their base covers.
+
+    when = {applied: [ids], finding: id, min_hours: N}: some base change is applied and the finding still costs
+    >= N hours on the harnesses that base covers. An escalation already applied stays visible so it can be undone.
+    Its saves are the extra fraction on top of the base, so the per-(finding, harness) cover sum stays <= 1: no double counting.
+    """
+    covered = {c["id"]: set(c["harness"]) for c, st, _r, _u in rows if st == "applied"}
+    out = []
+    for row in rows:
+        c, st = row[0], row[1]
+        w = c.get("when")
+        if not w:
+            out.append(row)
+            continue
+        bases = [w["applied"]] if isinstance(w["applied"], str) else w["applied"]
+        eff = [h for h in c["harness"] if any(h in covered.get(b, ()) for b in bases)]
+        if eff and _hours(fnd, w["finding"], eff) >= w["min_hours"]:
+            out.append(({**c, "harness": eff}, *row[1:]))
+        elif st == "applied":
+            out.append(row)
+    return out
+
+
 def build_diary_days(sessions: list, config: Config) -> dict:
     """extras.diary.days from sessions. cost is null when no session that day has a known model price
     (never $0 for unknown); unpriced_sessions counts the rest. Prose fields are left to the consumer."""
@@ -321,6 +349,7 @@ def build_report_dict(
         if st not in ("failed", "manual", "conflict"):
             st = "applied" if (detect_fn and detect_fn(c)) else ("reverted" if st == "reverted" else "proposed")
         rows.append((c, st, info.get("reason"), bool(st == "applied" and info.get("backup"))))
+    rows = _escalations(rows, fnd)
     cover: dict[tuple[str, str], float] = defaultdict(float)
     for c, st, _r, _u in rows:
         if st in ("applied", "proposed", "reverted"):
@@ -349,6 +378,7 @@ def build_report_dict(
             "finding_ids": list(c.get("saves", {})), "targets": list(c.get("targets", [])),
             "saving": {"hours": round(sv["hours"], 2), "tokens": round(sv["tokens"]), "usd": round(sv["usd"], 2), "actions": round(sv["actions"])},
             "risk": c.get("risk", "low"), "status": st, "undoable": undoable, "evidence": c.get("evidence", "estimate"),
+            **({"why": c["why"].format(hours=f"{_hours(fnd, c['when']['finding'], c['harness']):.0f}")} if c.get("why") and c.get("when") else {}),
             **({"reason": str(reason)[:500]} if reason and st in ("failed", "manual", "conflict") else {}),
         })
 

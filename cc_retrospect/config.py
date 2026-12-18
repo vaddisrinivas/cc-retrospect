@@ -1,7 +1,7 @@
 """cc-retrospect configuration models."""
 from __future__ import annotations
 
-from typing import Any, cast
+from typing import Any, Literal, cast
 from pathlib import Path
 
 from pydantic import BaseModel, model_validator
@@ -184,11 +184,15 @@ class MagicCreateConfig(BaseModel):
     max_calls: int = 60
 
 
+GuardMode = bool | Literal["warn", "ask", "deny", "off"]
+
+
 class GuardConfig(BaseModel):
-    """Opt-in PreToolUse guard (GUARD__ENABLED). Rules h1..h6 each toggle on/off."""
+    """Opt-in PreToolUse guard (GUARD__ENABLED). Each rule h1..h6 is a bool (true = its default mode, false = off)
+    or a mode: warn | ask | deny | off."""
     enabled: bool = False
-    h1: bool = True; h2: bool = True; h3: bool = True
-    h4: bool = True; h5: bool = True; h6: bool = True
+    h1: GuardMode = True; h2: GuardMode = True; h3: GuardMode = True
+    h4: GuardMode = True; h5: GuardMode = True; h6: GuardMode = True
 
 
 class ApplyConfig(BaseModel):
@@ -209,6 +213,7 @@ class HarnessConfig(BaseModel):
 
 class ReportConfig(BaseModel):
     ui: str = "inbox"  # inbox | editorial | command | cards | classic
+    port: int = 8737  # fixed so the report URL stays the same; 0 = any free port
 
 
 class Config(BaseSettings):

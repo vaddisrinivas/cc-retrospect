@@ -97,6 +97,8 @@ def test_top_level_help_and_version(home, tmp_path):
     ["report", "--no-serve", "--ui", "bogus"],
     ["report", "--no-serve", "--days", "abc"],
     ["report", "--no-serve", "--days", "0"],
+    ["report", "--no-serve", "--port", "abc"],
+    ["report", "--no-serve", "--port", "70000"],
     ["cost", "--bogus"],
     ["cost", "--days"],
 ])
@@ -109,6 +111,7 @@ def test_bad_flags_exit_2_and_run_nothing(args, home, tmp_path):
 def test_parse_flags_values():
     p = dispatch._parse_cli_flags(["--days", "7", "--ui", "cards", "--harness", "codex", "--tool", "Bash", "--errors", "x", "--no-serve"])
     assert p == {"days": 7, "ui": "cards", "harness": "codex", "tool": "Bash", "errors_only": True, "args": ["x"], "no_serve": True}
+    assert dispatch._parse_cli_flags(["--port", "9001"]) == {"port": 9001}
 
 
 # --- every command, synthetic HOME, nothing outside it ---------------------------------------

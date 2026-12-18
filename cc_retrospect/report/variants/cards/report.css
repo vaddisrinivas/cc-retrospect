@@ -93,6 +93,7 @@ h1{font-size:clamp(1.55rem,6.4vw,2rem);line-height:1.15;letter-spacing:-.025em;f
 .cmain{display:flex;flex-direction:column;gap:16px}
 .big{font-size:clamp(4rem,22vw,6.2rem);line-height:.95;font-weight:780;letter-spacing:-.05em;background:linear-gradient(135deg,var(--ink) 40%,var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
 .big small{font-size:.38em;font-weight:620;letter-spacing:0;margin-left:4px}
+.wy{margin:6px 0 0;color:var(--mute);font-size:.9rem;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .subs{margin-top:8px;color:var(--mute);font-size:.9rem}
 h2{font-size:1.3rem;letter-spacing:-.02em;font-weight:700}
 .what{display:grid;gap:8px;margin:10px 0 14px}

@@ -116,13 +116,16 @@ def _page(report: dict, ui: str, blob: str) -> str:
         i = html.rindex("</body>")
         html = html[:i] + tail + html[i:]
     # Lazy parts: a template without a marker never loads (or ships) that asset.
-    makers = {
+    return _expand(html, {
         "/*CSS*/": lambda: _read("report.css", ui),
         "/*ECHARTS*/": lambda: _read("echarts.min.js", ui),
         "/*JS*/": lambda: _read("report.js", ui) + "\n" + _read("extras.js", ui),
         "/*DATA*/": lambda: blob,
-    }
-    # Single pass over the template so substituted content is never rescanned.
+    })
+
+
+def _expand(html: str, makers: dict) -> str:
+    """Single pass over the template so substituted content is never rescanned."""
     out, i = [], 0
     while i < len(html):
         hit = next((m for m in _MARKS if html.startswith(m, i)), None)
@@ -136,8 +139,62 @@ def _page(report: dict, ui: str, blob: str) -> str:
     return "".join(out)
 
 
+def _wrapped_data(report: dict) -> dict:
+    """Allowlist copy of the report for the year-in-review story: totals, tool and model names only.
+
+    Projects, paths, notes, session lists and finding targets never reach wrapped.html.
+    """
+    def pick(d, keys):
+        return {k: d[k] for k in keys if isinstance(d, dict) and k in d}
+
+    def rows(v):
+        return [x for x in v if isinstance(x, dict)] if isinstance(v, list) else []
+
+    def pairs(v):
+        return [p[:2] for p in v if isinstance(p, list) and len(p) >= 2] if isinstance(v, list) else []
+
+    harnesses = [
+        dict(pick(h, ("id", "calls", "sessions", "est_hours", "est_tokens", "est_usd")),
+             daily=[pick(d, ("date", "calls", "est_hours", "est_tokens")) for d in rows(h.get("daily"))])
+        for h in rows(report.get("harnesses"))
+    ]
+    changes = [dict(pick(c, ("status",)), saving=pick(c.get("saving"), ("hours", "tokens", "usd", "actions"))) for c in rows(report.get("changes"))]
+    days_in = (((report.get("extras") or {}).get("diary") or {}).get("days")) or {}
+    days = {
+        str(k): dict(pick(v, ("cost", "session_count", "duration_minutes")),
+                     top_tools=pairs(v.get("top_tools")), top_models=pairs(v.get("top_models")))
+        for k, v in days_in.items() if isinstance(v, dict)
+    } if isinstance(days_in, dict) else {}
+    return {
+        "window": pick(report.get("window"), ("from", "to")),
+        "harnesses": harnesses,
+        "findings": [pick(f, ("id", "label", "category", "calls", "est_hours")) for f in rows(report.get("findings"))],
+        "changes": changes,
+        "metrics": report.get("metrics") if isinstance(report.get("metrics"), dict) else {},
+        "extras": {"diary": {"days": days}},
+    }
+
+
+def _wrapped_page(report: dict) -> str:
+    html = _shared("wrapped.html")
+    vals = {
+        "OG_TITLE": "My year with AI coding agents \u00b7 cc-retrospect",
+        "OG_DESC": "Tool calls, estimated agent hours, top tools and an agent personality from my Claude Code and Codex logs. " + TAGLINE,
+        "REPO": REPO, "UI": "wrapped", "UIS": ",".join(UIS), "OG_IMAGE": OG_IMAGE,
+    }
+    head = _fill(_shared("head.html"), vals)
+    if head and "</head>" in html:
+        i = html.index("</head>")
+        html = html[:i] + head + html[i:]
+    return _expand(html, {
+        "/*CSS*/": lambda: _shared("wrapped.css"),
+        "/*JS*/": lambda: _shared("wrapped.js"),
+        "/*DATA*/": lambda: _blob(_wrapped_data(report)),
+    })
+
+
 def render(report: dict, out_dir: Path, ui: str = DEFAULT_UI) -> Path:
-    """Write index.html (chosen ui), ui-<name>.html for every ui, report.json and VENDOR.md; return index.html.
+    """Write index.html (chosen ui), ui-<name>.html for every ui, wrapped.html (year in review), report.json and VENDOR.md; return index.html.
 
     The `{{TOKEN}}` placeholder is left in the meta tag; the server fills it per run.
     """
@@ -151,6 +208,7 @@ def render(report: dict, out_dir: Path, ui: str = DEFAULT_UI) -> Path:
         _atomic_write(out_dir / f"ui-{name}.html", text)
     index = out_dir / "index.html"
     _atomic_write(index, pages[ui])
+    _atomic_write(out_dir / "wrapped.html", _wrapped_page(report))
     _atomic_write(out_dir / "report.json", json.dumps(report, indent=2, ensure_ascii=False))
     _atomic_write(out_dir / "VENDOR.md", _read("VENDOR.md", "classic"))
     return index

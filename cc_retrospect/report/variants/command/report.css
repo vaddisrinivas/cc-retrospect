@@ -95,6 +95,7 @@ kbd{font-size:11px;padding:1px 6px;border:1px solid var(--line);border-bottom-wi
 .nm{display:flex;flex-direction:column;min-width:0}
 .nm b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{font-size:11px;color:var(--dim)}
+.nm .wy{font-size:11.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{font-size:11px;color:var(--dim)}.st-applied{color:var(--ok)}.st-reverted{color:var(--cl)}.st-failed,.st-conflict{color:var(--bad)}
 .why{font-size:11.5px;color:var(--bad)}
 .rk{display:inline-flex;align-items:center;gap:5px;font-size:11.5px}
@@ -170,7 +171,7 @@ dialog::backdrop{background:rgba(5,6,8,.6);backdrop-filter:blur(3px)}
   .big{font-size:44px}
   .mini b{font-size:17px}
   .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-  .row>.nm{order:1;flex:1 1 calc(100% - 96px)}.row>.ac{order:2;flex:none}
+  .nm .wy{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}.row>.nm{order:1;flex:1 1 calc(100% - 96px)}.row>.ac{order:2;flex:none}
   .row>.rk,.row>.ev,.row>.n{order:3;flex:none;text-align:left}
   .row>.n::before{content:attr(data-l)" ";color:var(--dim);font-size:10px}
   .sorts{flex-wrap:wrap}

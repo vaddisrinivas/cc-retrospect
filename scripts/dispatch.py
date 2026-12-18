@@ -116,7 +116,7 @@ _UIS = ("inbox", "editorial", "command", "cards", "classic")
 _BOOL = {"--json": "json", "--backfill": "backfill", "--verbose": "verbose", "--errors": "errors_only",
          "--no-serve": "no_serve", "--notify": "notify", "--markdown": "markdown", "--write": "write",
          "--yes": "yes", "--open": "open"}
-_VALUE = ("--project", "--days", "--exclude", "--tool", "--harness", "--source", "--target", "--ui")
+_VALUE = ("--project", "--days", "--exclude", "--tool", "--harness", "--source", "--target", "--ui", "--port")
 FLAGS_HELP = (
     "Flags: --help, --json, --project NAME, --days N, --verbose, --exclude PATTERN, --backfill (trends), "
     "--tool NAME and --errors (toolcalls), report: --harness claude|codex|all --ui inbox|editorial|command|cards|classic "
@@ -148,6 +148,10 @@ def _parse_cli_flags(args: list[str] | None = None) -> dict:
                 if not v.isdigit() or int(v) < 1:
                     raise FlagError(f"--days needs a positive integer, got {v!r}")
                 payload["days"] = int(v)
+            elif a == "--port":
+                if not v.isdigit() or int(v) > 65535:
+                    raise FlagError(f"--port needs 0-65535, got {v!r}")
+                payload["port"] = int(v)
             elif a == "--harness" and v not in _HARNESSES:
                 raise FlagError(f"--harness must be one of {'|'.join(_HARNESSES)}, got {v!r}")
             elif a == "--ui" and v not in _UIS:

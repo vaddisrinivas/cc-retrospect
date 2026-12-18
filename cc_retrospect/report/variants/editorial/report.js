@@ -69,7 +69,7 @@ function row(c,done){
   const targets=(c.targets||[]).join(", ");
   return `<li class="fix${done?" done":""}" title="${esc(targets)}"><span class="n" aria-hidden="true"></span>
   <div class="b"><h3>${label}${tag}</h3>
-  <p class="why">${why?`${esc(why.label)}: ${fN(why.calls)} calls, ${fH(why.est_hours)} observed`:"No linked finding"}</p>
+  <p class="why">${c.why?esc(c.why):why?`${esc(why.label)}: ${fN(why.calls)} calls, ${fH(why.est_hours)} observed`:"No linked finding"}</p>
   <p class="meta">${esc(MECH[c.mechanism]||c.mechanism||"A change")} for ${esc(join((c.harness||[]).map(hn))||UNK)} &middot; <span class="risk-${esc(risk)}">risk ${esc(risk)}</span></p>${note}</div>
   <div class="sv"><strong>${neg(c)?"Setup":fH(sv(c,"hours"))}</strong><small>${evMark(c.evidence)} &middot; ${neg(c)?"No measured saving":`${fU(sv(c,"usd"))} &middot; ${fT(sv(c,"tokens"))} tokens`}</small></div>
   <div class="act">${act}</div></li>`;
@@ -77,7 +77,7 @@ function row(c,done){
 
 function figure(t){
   const h=t.hours,tot=h.before;
-  if(quiet())return `<p class="cap">Nothing measurable to reclaim yet.</p>`;
+  if(quiet())return `<p class="cap">Nothing measurable to fix yet.</p>`;
   if(tot===null||tot<=0)return `<p class="cap">Total hours: ${UNK}.</p>`;
   const rem=h.after!==null?h.after:Math.max(0,tot-h.all);
   const sum=h.app+h.wait+rem||1,pc=v=>(v/sum*100).toFixed(2);
@@ -87,7 +87,7 @@ function figure(t){
   <span class="lab top" style="left:0"><b>${fH(h.app)}</b>applied</span>
   <span class="lab bot" style="left:${wStart}%"><b>${fH(h.wait)}</b>waiting</span>
   <span class="lab bot end" style="right:0"><b>${fH(rem)}</b>remaining</span></figure>
-  <p class="cap">${fH(tot)} in total = ${fH(h.app)} applied + ${fH(h.wait)} waiting + ${fH(rem)} remaining. The first two are the sum of the savings listed below, which is also the drop from ${fH(tot)} to ${fH(h.after)}.${h.bad?` <strong>These do not reconcile: savings sum to ${fH(h.all)} but the metrics say ${fH(tot-h.after)}.</strong>`:""}${h.unk?` ${h.unk} change(s) have unknown hour savings and are left out.`:""}</p>`;
+  <p class="cap">${fH(tot)} in total = ${fH(h.app)} applied + ${fH(h.wait)} waiting + ${fH(rem)} remaining. The first two are the sum of the estimated savings listed below, which is also the projected drop from ${fH(tot)} to ${fH(h.after)}.${h.bad?` <strong>These do not reconcile: savings sum to ${fH(h.all)} but the metrics say ${fH(tot-h.after)}.</strong>`:""}${h.unk?` ${h.unk} change(s) have unknown hour savings and are left out.`:""}</p>`;
 }
 
 function spark(f){
@@ -142,13 +142,13 @@ function render(){
   const applied=ch.filter(c=>c.status==="applied").sort(rank());
   const next=todo.find(canApply)||todo[0];
   const w=D.window||{};
-  const verdict=quiet()?`No big waste found in this window. ${todo.length?`${todo.length} setup ${todo.length===1?"fix is":"fixes are"} ready to review.`:"Setup fixes are already applied."}`:next?`${next.label} first${sv(next,"hours")!==null&&!neg(next)?`: about ${fH(sv(next,"hours"))} back`:""}.`:(ch.length?"Nothing is left to apply.":"No fixes were proposed.");
-  const stand=quiet()?`That time cost ${fU(t.usd.before)} and ${fT(t.tokens.before)} tokens. The ${ch.length} fixes below are setup changes with no measured saving yet.`:`That time cost ${fU(t.usd.before)} and ${fT(t.tokens.before)} tokens. The ${ch.length} fixes below are worth ${fU(t.usd.all)}, ${fT(t.tokens.all)} tokens and ${fN(t.actions.all)} fewer tool calls; ${fH(h.app)} of that is already applied.`;
+  const verdict=quiet()?`No big waste found in this window. ${todo.length?`${todo.length} setup ${todo.length===1?"fix is":"fixes are"} ready to review.`:"Setup fixes are already applied."}`:next?`${next.label} first${sv(next,"hours")!==null&&!neg(next)?`: est. ${fH(sv(next,"hours"))} possible`:""}.`:(ch.length?blocked.length?"Nothing is left to apply from here.":`All recommended fixes are in place.${h.app>=0.05?` Projected: about ${fH(h.app)} of agent time (estimate). The next report shows whether the waste actually dropped.`:""}`:"No fixes were proposed.");
+  const stand=quiet()?`That time cost ${fU(t.usd.before)} and ${fT(t.tokens.before)} tokens. The ${ch.length} fixes below are setup changes with no measured saving yet.`:`That time cost ${fU(t.usd.before)} and ${fT(t.tokens.before)} tokens. The ${ch.length} fixes below are estimated at ${fU(t.usd.all)}, ${fT(t.tokens.all)} tokens and ${fN(t.actions.all)} fewer tool calls; ${fH(h.app)} of that is applied (projected, not yet re-measured).`;
   const undoAll=applied.some(canUndo);
   const app=$("#app");
   app.innerHTML=`<div class="page">
   <header class="mast"><span><b>cc-retrospect</b> &nbsp; Agent efficiency letter</span><span class="win">${esc(fD(w.from))} to ${esc(fD(w.to))} ${esc(String(w.to||"").slice(0,4))}</span><button class="link" data-theme data-key="theme" aria-label="Colour theme: ${theme}. Activate to change.">Theme: ${theme}</button></header>
-  <div class="lede"><h1>Your agents spent <b>${fH(h.before)==UNK?UNK:fH(h.before).replace(" h"," hours")}</b> between ${esc(fD(w.from))} and ${esc(fD(w.to))}. ${quiet()?"No big waste found.":`<b>${fH(h.all)==UNK?UNK:fH(h.all).replace(" h","")}</b> of them can be won back.`}<sup><a href="#fn-method" aria-label="Method, footnote 4">4</a></sup></h1>
+  <div class="lede"><h1>Your agents spent <b>${fH(h.before)==UNK?UNK:fH(h.before).replace(" h"," hours")}</b> between ${esc(fD(w.from))} and ${esc(fD(w.to))}. ${quiet()?"No big waste found.":`<b>${fH(h.all)==UNK?UNK:fH(h.all).replace(" h","")}</b> of them look avoidable (estimate).`}<sup><a href="#fn-method" aria-label="Method, footnote 4">4</a></sup></h1>
   <div class="verdict"><p>${esc(verdict)}</p>${next?`<button class="btn primary" data-apply="${esc(next.id)}" data-key="a-${esc(next.id)}"${canApply(next)&&!busy?"":" disabled"}>Apply ${esc(next.label)}</button>`:""}</div>
   ${TOKEN?"":`<p class="ro">Read-only: open through the cc-retrospect local server to apply</p>`}
   <p class="stand">${esc(stand)}</p></div>

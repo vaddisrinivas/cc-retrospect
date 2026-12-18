@@ -95,6 +95,7 @@ uv run python scripts/dispatch.py report                  # build, then serve on
 uv run python scripts/dispatch.py report --no-serve       # build only; prints the saved HTML path
 uv run python scripts/dispatch.py report --harness codex  # claude | codex | all
 uv run python scripts/dispatch.py report --ui editorial   # inbox | editorial | command | cards | classic
+uv run python scripts/dispatch.py report --port 9000     # default 8737: http://127.0.0.1:8737/
 ```
 
 Reports are saved to `~/.cc-retrospect/reports/<timestamp>/`. Other report flags: `--open`, `--notify`, `--markdown` (legacy text report), `--json`, `--project`, `--days`.

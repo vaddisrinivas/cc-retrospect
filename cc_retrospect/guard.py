@@ -20,6 +20,7 @@ POS = r"(?:^|[;&|(\n]\s*|\b(?:do|then|else)\s+)"  # command position
 HEREDOC = re.compile(r"(<<-?\s*(['\"]?)(\w+)\2)([^\n]*)\n.*?\n\s*\3\b", re.S)
 LOOP = re.compile(r"\b(until|while)\b.*?\bdo\b", re.S)
 DEFAULT = {"h1": "warn", "h2": "deny", "h3": "warn", "h4": "ask", "h5": "warn", "h6": "warn"}
+MODES = ("warn", "ask", "deny", "off")
 DEFAULTS = {"enabled": False, "loop_breaker": "block", "n": 3, **DEFAULT}
 
 
@@ -110,9 +111,12 @@ def settings(config) -> dict:
     if g is not None and hasattr(g, "model_dump"):
         g = g.model_dump()
     out = {**DEFAULTS, **(g if isinstance(g, dict) else {})}
-    for name, default in DEFAULT.items():  # config.guard.hN is a bool: true = the rule's own mode, false = off
-        if isinstance(out[name], bool):
-            out[name] = default if out[name] else "off"
+    for name, default in DEFAULT.items():  # config.guard.hN: true = the rule's own mode, false = off, or warn|ask|deny|off
+        v = out[name]
+        if isinstance(v, bool):
+            out[name] = default if v else "off"
+        elif v not in MODES:
+            out[name] = default  # unknown mode string: fall back to the rule's own mode, never to silent off
     return out
 
 

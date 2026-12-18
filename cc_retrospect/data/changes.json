@@ -1,6 +1,6 @@
 {
  "schema": "cc-retrospect.changes.v1",
- "comment": "Generic change catalogue. detect exit 0 = applied. Shell steps run via sh -c with env HOME, CODEX_HOME, PY (python), CCR_DIR (cc_retrospect package dir).",
+ "comment": "Generic change catalogue. detect exit 0 = applied. Shell steps run via sh -c with env HOME, CODEX_HOME, PY (python), CCR_DIR (cc_retrospect package dir). Entries with `when` are escalations: shown only when the base change is applied and the finding still costs at least min_hours (summed over the harnesses the base covers); why may use {hours}.",
  "findings": [
   {
    "id": "safety-destructive",
@@ -224,6 +224,102 @@
    "detect": "jq -e \".env.UV_FROZEN\" \"$HOME/.claude/settings.json\"",
    "apply": [
     "f=\"$HOME/.claude/settings.json\"; mkdir -p \"$HOME/.claude\"; [ -f \"$f\" ] || echo \"{}\" > \"$f\"\njq '.env.UV_FROZEN = \"1\"' \"$f\" > \"$f.tmp\" && mv \"$f.tmp\" \"$f\"\n"
+   ],
+   "undo": []
+  },
+  {
+   "id": "guard-strict-reads",
+   "label": "Block whole-file reads",
+   "mechanism": "config",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "risk": "medium",
+   "evidence": "estimate",
+   "when": {
+    "applied": [
+     "guard-claude",
+     "guard-codex",
+     "guard-codex-home"
+    ],
+    "finding": "reads-dumps",
+    "min_hours": 5
+   },
+   "why": "Guard hook is installed but whole-file reads still cost ~{hours} h; set rule H1 to deny (turns the guard on if off).",
+   "saves": {
+    "reads-dumps": 0.4
+   },
+   "targets": [
+    "~/.cc-retrospect/config.env"
+   ],
+   "detect": "PYTHONPATH=\"$CCR_DIR/..\" \"$PY\" -m cc_retrospect.apply guard-is enabled=true h1=deny",
+   "apply": [
+    "PYTHONPATH=\"$CCR_DIR/..\" \"$PY\" -m cc_retrospect.apply setenv GUARD__ENABLED=true GUARD__H1=deny"
+   ],
+   "undo": []
+  },
+  {
+   "id": "guard-strict-heredoc",
+   "label": "Block inline scripts",
+   "mechanism": "config",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "risk": "medium",
+   "evidence": "estimate",
+   "when": {
+    "applied": [
+     "guard-claude",
+     "guard-codex",
+     "guard-codex-home"
+    ],
+    "finding": "repeat-inline-script",
+    "min_hours": 5
+   },
+   "why": "Guard hook is installed but inline-script heredocs still cost ~{hours} h; set rule H3 to deny (turns the guard on if off).",
+   "saves": {
+    "repeat-inline-script": 0.4
+   },
+   "targets": [
+    "~/.cc-retrospect/config.env"
+   ],
+   "detect": "PYTHONPATH=\"$CCR_DIR/..\" \"$PY\" -m cc_retrospect.apply guard-is enabled=true h3=deny",
+   "apply": [
+    "PYTHONPATH=\"$CCR_DIR/..\" \"$PY\" -m cc_retrospect.apply setenv GUARD__ENABLED=true GUARD__H3=deny"
+   ],
+   "undo": []
+  },
+  {
+   "id": "guard-strict-polls",
+   "label": "Block sleep/poll loops",
+   "mechanism": "config",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "risk": "medium",
+   "evidence": "estimate",
+   "when": {
+    "applied": [
+     "guard-claude",
+     "guard-codex",
+     "guard-codex-home"
+    ],
+    "finding": "poll-sleep",
+    "min_hours": 5
+   },
+   "why": "Guard hook is installed but sleep and wait loops still cost ~{hours} h; set rule H2 to deny (turns the guard on if off).",
+   "saves": {
+    "poll-sleep": 0.15
+   },
+   "targets": [
+    "~/.cc-retrospect/config.env"
+   ],
+   "detect": "PYTHONPATH=\"$CCR_DIR/..\" \"$PY\" -m cc_retrospect.apply guard-is enabled=true h2=deny",
+   "apply": [
+    "PYTHONPATH=\"$CCR_DIR/..\" \"$PY\" -m cc_retrospect.apply setenv GUARD__ENABLED=true GUARD__H2=deny"
    ],
    "undo": []
   }

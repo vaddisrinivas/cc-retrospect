@@ -1,10 +1,14 @@
 """cc-retrospect parsers — JSONL reading, usage extraction, session analysis."""
 from __future__ import annotations
 
+import importlib
 import json
 import logging
 import re
+import shutil
+import subprocess
 from collections import Counter, defaultdict
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from typing import Iterator
@@ -16,11 +20,49 @@ from cc_retrospect.models import UsageRecord, SessionSummary, ToolCall
 logger = logging.getLogger("cc_retrospect")
 
 
+def zstd_backend() -> str | None:
+    """How .zst rollouts can be read: "stdlib" (Python 3.14+), "cli" (zstd binary) or None."""
+    try:
+        importlib.import_module("compression.zstd")
+        return "stdlib"
+    except ImportError:
+        return "cli" if shutil.which("zstd") else None
+
+
+@contextmanager
+def _open_text_lines(path: Path):
+    """Yield a line iterator over a text file; .zst is decompressed as a stream."""
+    if path.suffix != ".zst":
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            yield f
+        return
+    backend = zstd_backend()
+    if backend == "stdlib":
+        import compression.zstd as zstd
+        with zstd.open(path, "rt", encoding="utf-8", errors="replace") as f:
+            yield f
+    elif backend == "cli":
+        proc = subprocess.Popen(["zstd", "-dc", "--quiet", str(path)], stdout=subprocess.PIPE,
+                                text=True, encoding="utf-8", errors="replace")
+        out = proc.stdout
+        assert out is not None  # stdout=PIPE
+        try:
+            yield out
+        finally:
+            out.close()
+            if proc.poll() is None:
+                proc.kill()
+            if proc.wait() not in (0, -9):
+                logger.warning("zstd exited with %s reading a compressed file", proc.returncode)
+    else:
+        raise OSError("no zstd support (need Python 3.14+ or the zstd binary)")
+
+
 def iter_jsonl(path: Path) -> Iterator[dict]:
     if not path.exists():
         return
     try:
-        with open(path, "r", encoding="utf-8", errors="replace") as f:
+        with _open_text_lines(path) as f:
             for line in f:
                 line = line.strip()
                 if not line:
@@ -29,7 +71,7 @@ def iter_jsonl(path: Path) -> Iterator[dict]:
                     yield json.loads(line)
                 except json.JSONDecodeError as e:
                     logger.debug("Skipping malformed JSONL line in %s: %s", path, e)
-    except OSError as e:
+    except (OSError, EOFError) as e:
         logger.debug("Cannot read %s: %s", path, e)
 
 
@@ -240,9 +282,28 @@ def analyze_session(jsonl_path: Path, project: str, config: Config) -> SessionSu
 _CODEX_SHELL_TOOLS = {"exec_command", "shell", "local_shell", "exec", "shell_command", "container.exec"}
 
 
+codex_skipped_zst = 0  # .zst rollouts skipped by the last iter_codex_sessions call (no decoder)
+
+
 def iter_codex_sessions(sessions_dir: Path) -> Iterator[Path]:
-    if sessions_dir.is_dir():
-        yield from sorted(p for p in sessions_dir.rglob("rollout-*.jsonl") if p.is_file())
+    """Yield rollout-*.jsonl and rollout-*.jsonl.zst; one file per rollout, .jsonl preferred."""
+    global codex_skipped_zst
+    codex_skipped_zst = 0
+    if not sessions_dir.is_dir():
+        return
+    chosen: dict[str, Path] = {}
+    for pattern in ("rollout-*.jsonl.zst", "rollout-*.jsonl"):  # plain overwrites zst
+        for p in sessions_dir.rglob(pattern):
+            if p.is_file():
+                chosen[str(p.parent / p.name.removesuffix(".zst"))] = p
+    paths = sorted(chosen.values())
+    zst = [p for p in paths if p.suffix == ".zst"]
+    if zst and zstd_backend() is None:
+        codex_skipped_zst = len(zst)
+        logger.warning("Skipped %d compressed Codex rollouts (.jsonl.zst): need Python 3.14+ or the zstd binary",
+                       len(zst))
+        paths = [p for p in paths if p.suffix != ".zst"]
+    yield from paths
 
 
 def codex_session_key(path: Path) -> str:

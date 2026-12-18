@@ -54,10 +54,11 @@ function groups(){
 }
 const rowsFlat=()=>groups().flatMap(g=>g.items);
 const find=id=>(D.changes||[]).find(c=>c.id===id);
+const AUTO=c=>c.risk==="low"||c.risk==="none"; // medium/high (e.g. deny-mode escalations) are never ticked by default
 function syncSel(){
   const ids=new Set((D.changes||[]).filter(SELECTABLE).map(c=>c.id));
-  for(const c of D.changes||[]){ // new proposals start ticked unless high risk; undone ones start unticked
-    if(!seen.has(c.id)){seen.add(c.id);if(c.status==="proposed"&&c.risk!=="high")sel.add(c.id)}
+  for(const c of D.changes||[]){ // new proposals start ticked only if low/no risk; undone ones start unticked
+    if(!seen.has(c.id)){seen.add(c.id);if(c.status==="proposed"&&AUTO(c))sel.add(c.id)}
   }
   sel=new Set([...sel].filter(id=>ids.has(id)));
 }
@@ -91,21 +92,21 @@ function strip(){
   let v;
   const nrec=recs?recs.items.length:0;
   if(quiet())v=`No big waste found in this window. ${nrec?`${nrec} setup ${nrec===1?"fix is":"fixes are"} ready to review.`:"Setup fixes are already applied."}`;
-  else if(top)v=`${esc(top.label)} first${H(top)!==null&&!neg(top)?`: about ${fh(H(top))} back`:""}.`;
-  else if(app>0)v=`Every recommended fix is applied: ${fh(app)} back.`;
+  else if(top)v=`${esc(top.label)} first${H(top)!==null&&!neg(top)?`: est. ${fh(H(top))} possible`:""}.`;
+  else if(app>0)v=`All recommended fixes are in place.${known?` <span class="mute">Projected: about ${fh(app)} of agent time (estimate). The next report shows whether the waste actually dropped.</span>`:""}`;
   else v="Nothing worth fixing in this window.";
   const picked=ch.filter(c=>sel.has(c.id)), ph=sum(picked,H);
-  const dflt=ch.filter(c=>c.status==="proposed"&&c.risk!=="high").map(c=>c.id).sort().join();
+  const dflt=ch.filter(c=>c.status==="proposed"&&AUTO(c)).map(c=>c.id).sort().join();
   const isDef=[...sel].sort().join()===dflt;
   const dis=!TOKEN||!picked.length||busy;
   const has=k=>ch.some(c=>num(c.saving&&c.saving[k])!==null);
   const lo=k=>has(k)&&ch.some(c=>num(c.saving&&c.saving[k])===null)?"at least ":""; // partial sums say so
   const tk=has("tokens")?sum(ch,c=>c.saving&&c.saving.tokens):null, us=has("usd")?sum(ch,c=>c.saving&&c.saving.usd):null;
   $("#strip").innerHTML=`<div><h1 class="verdict">${v}</h1>
-    ${quiet()?`<p class="sum mute">Nothing measurable to reclaim yet</p>`:`<p class="sum"><b>${fk(all)}</b> possible<span class="sep">=</span><b>${fk(app)}</b> applied<span class="sep">+</span><b>${fk(wait)}</b> waiting <span class="mute">· ${lo("tokens")}${ft(tk)} tokens · ${lo("usd")}${fu(us)}</span></p>`}
+    ${quiet()?`<p class="sum mute">Nothing measurable to fix yet</p>`:`<p class="sum">est. <b>${fk(all)}</b> possible<span class="sep">=</span><b>${fk(app)}</b> applied (projected)<span class="sep">+</span><b>${fk(wait)}</b> waiting <span class="mute">· ${lo("tokens")}${ft(tk)} tokens · ${lo("usd")}${fu(us)}</span></p>`}
     <div class="meter"${quiet()?" hidden":""} role="img" aria-label="${fk(app)} applied of ${fk(all)} possible"><i class="a" style="width:${all?app/all*100:0}%"></i><i class="w" style="width:${all?wait/all*100:0}%"></i></div></div>
     <div class="cta"><button class="btn" id="applySel" ${dis?"disabled":""}>Apply ${picked.length} ${isDef?"recommended":"selected"}</button>
-    <small>${picked.length?(quiet()?"setup changes, no measured saving":`saves about ${fk(ph)}`):"nothing selected"}</small></div>`;
+    <small>${picked.length?(quiet()?"setup changes, no measured saving":`est. ${fk(ph)} projected`):"nothing selected"}</small></div>`;
   $("#applySel").onclick=()=>post("/api/apply",{ids:[...sel]});
   $("#ro").hidden=!!TOKEN;
 }
@@ -136,7 +137,7 @@ function row(c,i){
   const s=H(c), t=c.saving||{};
   return `<li class="row ${i===cur?"cur":""} ${c.id===openId?"open":""}" data-id="${esc(c.id)}">${glyph(c)}
   <button class="main" data-open="${esc(c.id)}" aria-label="${esc(c.label)}: ${s===null?UNK:neg(c)?"setup, no measured saving":fh(s)+" saving"}, ${esc(EVI[c.evidence]||"evidence unknown")}, ${esc(RISK[c.risk]||"risk unknown")}. Open details">
-    <div><div class="lab">${esc(c.label)}</div><div class="sub">${subline(c)}</div></div>
+    <div><div class="lab">${esc(c.label)}</div><div class="sub">${subline(c)}</div>${c.why?`<div class="wy">${esc(c.why)}</div>`:""}</div>
     ${spark(series(c),88,24,"spark")}
     <div class="sv"><b>${s===null?UNK:neg(c)?"Setup":"−"+fh(s)}</b><span>${neg(c)?"No measured saving":`${ft(t.tokens)} · ${fu(t.usd)}`}</span></div>
     <span class="chip ${esc(c.evidence)}"><i></i>${esc(EVI[c.evidence]||UNK)}</span>
@@ -171,6 +172,7 @@ function drawer(){
     <div class="big">${H(c)===null?UNK:neg(c)?"Setup":"−"+fh(H(c))}</div>
     <p class="mute">${neg(c)?"No measured saving":`${ft(c.saving&&c.saving.tokens)} tokens · ${fu(c.saving&&c.saving.usd)} · ${fn(c.saving&&c.saving.actions)} fewer calls`}</p>
     <div class="pills"><span class="chip ${esc(c.evidence)}"><i></i>${esc(EVI[c.evidence]||UNK)}</span><span class="chip"><span class="dot ${esc(c.risk)}" style="width:8px;height:8px"></span>${esc(RISK[c.risk]||"Risk unknown")}</span><span class="chip">${esc(STAT[c.status]||c.status)}</span></div>
+    ${c.why?`<p class="wy-d" style="margin-top:12px">${esc(c.why)}</p>`:""}
     ${why?`<p style="margin-top:12px"><b>${c.status==="failed"?"Failed: ":""}</b>${esc(why)}</p>`:""}
     ${c.status==="applied"&&c.undoable!==true?`<p class="mute" style="margin-top:12px">Undo is not available for this change.</p>`:""}
     <h3>Mechanism</h3><p><b>${esc(c.mechanism||UNK)}</b> · ${hs(c)||UNK}</p><p class="mute">${esc(MECH[c.mechanism]||"")}</p>

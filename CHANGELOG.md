@@ -7,6 +7,8 @@ All notable changes to cc-retrospect.
 A hands-free retrospective for Claude Code and Codex: one local report, fixes you can apply and undo, and a public site with the research behind it.
 
 **Added**
+- Year in review: `wrapped.html`, a full-screen tap-through story (volume, Claude Code vs Codex, rhythm, toolbox, time sink, agent personality, fixes) ending in a shareable 1080x1920 story PNG and 1200x630 card PNG. Totals, tool names and model names only; linked from every view's footer.
+- Codex ingest reads compressed rollouts (`rollout-*.jsonl.zst`): Python 3.14+ stdlib `compression.zstd`, else the `zstd` binary; with neither, they are skipped with one warning that gives the count.
 - Five report views: `inbox` (default), `editorial`, `command`, `cards` and `classic`. Pick one with `report --ui NAME` or `REPORT__UI`. Every run writes all five as `ui-<name>.html`, linked by a view switcher.
 - Share card: totals and fix names only (no paths, projects or prompts), with Open Graph meta tags on every view.
 - Codex ingest: Codex sessions are read alongside Claude Code (`--harness claude|codex|all`; `HARNESS__CODEX_HOME`, else `$CODEX_HOME`, else `~/.codex`).

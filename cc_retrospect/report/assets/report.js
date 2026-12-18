@@ -106,7 +106,7 @@ function verdict(){
   const q=quiet(),nq=proposed().length;
   const best=q?null:proposed().filter(c=>c.saving.hours>0).sort((a,b)=>b.saving.hours-a.saving.hours)[0];
   $("#verdict").innerHTML=(TOKEN?"":`<div class="ro">Read-only report. Open it through the cc-retrospect local server to apply or undo changes.</div>`)+
-    (best?`<div class="vd">${esc(best.label)}: about ${avoid(best.saving.hours)} h of agent time could be avoided.</div><div class="vs2">Estimate from session logs. Agent time, not your time. Not yet measured after applying.</div>`:`<div class="vd">${q?"No big waste found in this window. "+(nq?nq+" setup "+(nq===1?"fix is":"fixes are")+" ready to review.":"Setup fixes are already applied."):nq?nq+" changes to review. Saving: Unknown.":"No new changes to review."}</div>`);
+    (best?`<div class="vd">${esc(best.label)}: est. ${avoid(best.saving.hours)} h of agent time could be avoided.</div><div class="vs2">Estimate from session logs. Agent time, not your time. Not yet measured after applying.</div>`:`<div class="vd">${q?"No big waste found in this window. "+(nq?nq+" setup "+(nq===1?"fix is":"fixes are")+" ready to review.":"Setup fixes are already applied."):nq?nq+" changes to review. Saving: Unknown.":"No new changes to review."}</div>`);
 }
 
 /* ---------- hero: ring = remaining after/before, faded arc = estimated saving ---------- */
@@ -205,7 +205,7 @@ const STI={applied:"ok",reverted:"undo",failed:"x",manual:"hand",conflict:"x"};
 function stBadge(c){const why=c.reason?` title="${esc(c.reason)}"`:"";return `<span class="st s-${esc(c.status)}"${why}>${c.status==="applied"?ic("ok"):ic(STI[c.status]&&P[STI[c.status]]?STI[c.status]:"circle")}${esc(stLabel(c.status))}</span>`}
 function cardsHtml(){
   return D.changes.map(c=>`<div class="cc ${esc(c.status)}" title="${esc(c.reason||c.targets.join(", "))}"><div class="t">${ic(c.mechanism)}<span class="dot ${esc(c.risk||"none")}"></span>${stBadge(c)}</div><div class="lbl">${esc(c.label)}</div>
-   ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}
+   ${c.reason?`<div class="why">${esc(c.reason)}</div>`:""}${c.why?`<div class="wy">${esc(c.why)}</div>`:""}
    <div class="sv mono">${neg(c)?`<span style="color:var(--mute)">Setup &middot; no measured saving</span>`:`<span style="color:var(--time)">${ic("clock")}${fu("hours",c.saving.hours)}</span><span style="color:var(--money)">${ic("coin")}${fmt("usd",c.saving.usd)}</span>`}${canUndo(c)?`<button class="ub" data-undo="${esc(c.id)}" title="undo ${esc(c.label)}" aria-label="undo ${esc(c.label)}">${ic("undo")}Undo</button>`:""}</div></div>`).join("");
 }
 function denseDaily(d){
@@ -250,7 +250,7 @@ function proceedBar(){
   const dis=!TOKEN||!ps.length;
   const bar=$("#pbar");bar.hidden=cur!=="report";
   const ap=D.changes.filter(canUndo).length;
-  bar.innerHTML=`<div class="pin"><div class="sav mono">${quiet()?`<span class="wl">Nothing measurable to reclaim yet</span>`:`<span class="wl">Waiting</span>${AX.map(([k,a,i])=>`<span style="color:var(--${a})">${ic(i)}${s[k]==null?"":"\u2212"}${fu(k,s[k])}</span>`).join("")}`}</div>
+  bar.innerHTML=`<div class="pin"><div class="sav mono">${quiet()?`<span class="wl">Nothing measurable to fix yet</span>`:`<span class="wl">Waiting</span>${AX.map(([k,a,i])=>`<span style="color:var(--${a})">${ic(i)}${s[k]==null?"":"\u2212"}${fu(k,s[k])}</span>`).join("")}`}</div>
    <button class="btn" id="go" aria-disabled="${dis}" ${dis?`title="${TOKEN?"nothing to apply":"open via the local server to apply"}"`:""}>${TOKEN?ic("rocket"):ic("lock")}Review<span class="n">${ps.length}</span></button>${ap?`<button class="btn alt" id="uall" title="undo all applied changes, newest first" aria-label="undo all">${ic("undo")}Undo all<span class="n">${ap}</span></button>`:""}</div>`;
   const ua=$("#uall");if(ua)ua.onclick=()=>post("/api/undo-all",{});
   $("#go").onclick=()=>{if(!dis)openSheet(ps)};

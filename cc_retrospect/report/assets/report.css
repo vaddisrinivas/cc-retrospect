@@ -191,6 +191,7 @@ pre.out{white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Me
 
 .s-failed,.s-conflict{color:var(--r-high)!important}.s-manual{color:var(--r-med,#d9a400)!important}.s-reverted{color:var(--mute)!important}
 .cc.failed,.cc.conflict{border-color:var(--r-high)}.cc.manual{border-color:var(--r-med,#d9a400)}.cc.reverted{border-style:dashed}
+.cc .wy{font-size:11px;color:var(--mute);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .cc .why{font-size:11px;color:var(--mute);overflow-wrap:anywhere;max-height:3.6em;overflow:hidden}
 .cc .ub{all:unset;cursor:pointer;margin-left:auto;display:inline-flex;gap:3px;align-items:center;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--ink)}
 .cc .ub:hover{border-color:var(--r-high);color:var(--r-high)}.cc .ub:focus-visible{outline:2px solid var(--tokens)}

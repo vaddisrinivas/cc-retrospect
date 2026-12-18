@@ -3,111 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>cc-retrospect: see what your Claude Code and Codex sessions cost and waste</title>
-<meta name="description" content="A free, local retrospective for AI coding agents. One report on token usage, cost and waste in Claude Code and Codex, with fixes you can apply and undo. Nothing leaves your machine.">
+<title>cc-retrospect: find and fix the waste in Claude Code and Codex sessions</title>
+<meta name="description" content="Free, local, MIT. Find the waiting, re-reads and bloated context in your Claude Code and Codex sessions, then apply fixes with a backup and undo. Install in two commands.">
 <link rel="canonical" href="https://vaddisrinivas.github.io/cc-retrospect/">
 <meta name="theme-color" content="#4338ca">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="cc-retrospect">
-<meta property="og:title" content="cc-retrospect: what your AI coding agents cost and waste">
-<meta property="og:description" content="One local report for Claude Code and Codex. Find polling, re-reads and bloated context, then apply fixes with backups and undo.">
+<meta property="og:title" content="cc-retrospect: find and fix the waste in your AI coding agents">
+<meta property="og:description" content="Free and local. See where Claude Code and Codex wait, re-read and repeat, then fix it with backup and undo.">
 <meta property="og:url" content="https://vaddisrinivas.github.io/cc-retrospect/">
 <meta property="og:image" content="https://vaddisrinivas.github.io/cc-retrospect/img/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="cc-retrospect share card showing avoidable agent hours, tokens and cost from demo data">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="cc-retrospect: what your AI coding agents cost and waste">
-<meta name="twitter:description" content="One local report for Claude Code and Codex, with apply and undo.">
+<meta name="twitter:title" content="cc-retrospect: find and fix the waste in your AI coding agents">
+<meta name="twitter:description" content="Free, local report for Claude Code and Codex, with apply and undo. Two-command install.">
 <meta name="twitter:image" content="https://vaddisrinivas.github.io/cc-retrospect/img/og.png">
 <link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "cc-retrospect", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Linux", "description": "A local retrospective report for Claude Code and Codex sessions: cost, waste and suggested fixes with verified backups and undo.", "url": "https://vaddisrinivas.github.io/cc-retrospect/", "downloadUrl": "https://github.com/vaddisrinivas/cc-retrospect", "codeRepository": "https://github.com/vaddisrinivas/cc-retrospect", "license": "https://opensource.org/licenses/MIT", "softwareVersion": "4.0.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://vaddisrinivas.github.io/cc-retrospect/img/og.png"}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does anything leave my machine?", "acceptedAnswer": {"@type": "Answer", "text": "No. cc-retrospect reads the session logs Claude Code and Codex already write, builds the report locally, and serves it on 127.0.0.1 with a per-run token. There is no telemetry and no external service."}}, {"@type": "Question", "name": "Which agents does it support?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code and Codex. The report can cover one or both with the --harness flag. The Codex pre-tool hook is not yet proven in a live Codex run; the Claude Code hook is."}}, {"@type": "Question", "name": "Will it change my files without asking?", "acceptedAnswer": {"@type": "Answer", "text": "Not unless you press Apply on a suggested change, or call the apply command yourself. Each change is backed up and verified first, and undo restores that backup. Without the local server the report is read-only."}}, {"@type": "Question", "name": "How are hours and dollars calculated?", "acceptedAnswer": {"@type": "Answer", "text": "They are estimates. Time uses the gap to the next call, which includes thinking and approval time. Dollars use list prices on observed tokens, not what you paid. The research page spells out each bias."}}, {"@type": "Question", "name": "What is the guard?", "acceptedAnswer": {"@type": "Answer", "text": "An opt-in PreToolUse hook (off by default) with six rules: single-file shell reads, sleep and polling loops, repeated inline scripts, destructive commands, GNU-only flags on macOS, and repeated git status. Each rule can be toggled."}}, {"@type": "Question", "name": "Does it work with CLAUDE.md and AGENTS.md?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The parity command previews an AGENTS.md generated from your CLAUDE.md as a diff only; writing it goes through apply, with a backup."}}, {"@type": "Question", "name": "How do I remove it?", "acceptedAnswer": {"@type": "Answer", "text": "Run the uninstall command to remove hooks, or undo any applied change from its backup. Cache, reports and backups live in ~/.cc-retrospect/."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "cc-retrospect", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Linux", "description": "A local retrospective report for Claude Code and Codex sessions: cost, waste and suggested fixes with verified backups and undo.", "url": "https://vaddisrinivas.github.io/cc-retrospect/", "installUrl": "https://github.com/vaddisrinivas/cc-retrospect#install", "downloadUrl": "https://github.com/vaddisrinivas/cc-retrospect", "codeRepository": "https://github.com/vaddisrinivas/cc-retrospect", "license": "https://opensource.org/licenses/MIT", "softwareVersion": "4.0.0", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://vaddisrinivas.github.io/cc-retrospect/img/og.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does anything leave the machine?", "acceptedAnswer": {"@type": "Answer", "text": "No. cc-retrospect reads the session logs Claude Code and Codex already write, builds the report locally, and serves it on 127.0.0.1 with a per-run token. There is no telemetry and no external service."}}, {"@type": "Question", "name": "Which agents does it support?", "acceptedAnswer": {"@type": "Answer", "text": "Claude Code and Codex, including compressed Codex sessions (.jsonl.zst, read with Python 3.14+ or the zstd binary). Cover one or both with --harness. The Codex pre-tool hook is not yet proven in a live Codex run; the Claude Code hook is."}}, {"@type": "Question", "name": "Will it change files without asking?", "acceptedAnswer": {"@type": "Answer", "text": "No. Auto-apply is off by default. A change is applied only when you press Apply or run the apply command, and each one is backed up and verified first. Undo restores the backup."}}, {"@type": "Question", "name": "Are the hours and dollars exact?", "acceptedAnswer": {"@type": "Answer", "text": "No, they are estimates. Time uses the gap to the next call, which includes thinking and approval time. Dollars use list prices on observed tokens, not what you paid. The research page spells out each bias."}}, {"@type": "Question", "name": "How do you run it after installing?", "acceptedAnswer": {"@type": "Answer", "text": "In Claude Code run /cc-retrospect:report. From the plugin directory run: uv run python scripts/dispatch.py report, then open http://127.0.0.1:8737/. Choose a view with --ui inbox, editorial, command, cards or classic."}}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site"><div class="wrap"><a class="brand" href="./">cc-retrospect</a>
-<nav class="main" aria-label="Main"><a href="#problem">Problem</a><a href="#how">How it works</a><a href="#views">Views</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="research.html">Research</a><a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a></nav></div></header>
+<nav class="main" aria-label="Main"><a href="#saves">How it saves</a><a href="#views">Views</a><a href="#faq">FAQ</a><a href="research.html">Research</a><a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a></nav></div></header>
 <main id="main">
-<section class="hero"><div class="wrap">
-<p class="eyebrow">Retrospective for Claude Code and Codex</p>
-<h1>See where your coding agents waste time, tokens and money.</h1>
-<p class="lead">cc-retrospect reads the session logs already on your machine and builds one local report: what your Claude Code and Codex sessions cost, where they wait, re-read and repeat, and what to change. Fixes are applied with a backup and can be undone.</p>
-<div class="btns"><a class="btn pri" href="#install">Get started</a><a class="btn" href="https://github.com/vaddisrinivas/cc-retrospect">View on GitHub</a><a class="btn" href="research.html">Read the research</a></div>
-<figure><img src="img/view-inbox.png" alt="The cc-retrospect inbox view listing suggested fixes with estimated hours saved, rendered from synthetic demo data" width="960" height="600" decoding="async" fetchpriority="high"><figcaption>The default report view, rendered from synthetic demo data.</figcaption></figure>
-</div></section>
-
-<section id="problem"><div class="wrap">
-<p class="eyebrow">The problem</p>
-<h2>AI coding agents are hungry, and most of it is invisible.</h2>
-<p class="lead">They poll for results, re-read files they have already read, repeat the same commands and carry a large context into every call. You pay for that in time, tokens and cost, and no bill shows it. A ten-month study of one developer's 612,050 tool calls gave these numbers.</p>
-<div class="grid g3">
-<div class="card"><div class="stat">13.7%</div><h3>of calls were waiting or polling</h3><p>84,066 of 612,050 calls (measured). About 30% of estimated session time was waiting at gap caps from 30 to 600 s.</p></div>
-<div class="card"><div class="stat">53.9%</div><h3>of known-path reads were re-reads</h3><p>29.4% for Claude Code, 63.9% for Codex (estimate).</p></div>
-<div class="card"><div class="stat">~12k</div><h3>tokens of a trivial call were the user's own</h3><p>45,912 input tokens in total; about 12,365 from settings, rules and skills (estimate).</p></div>
+<section class="hero2"><div class="wrap">
+<div>
+<p class="eyebrow">Free, local, MIT. For Claude Code and Codex.</p>
+<h1>Stop paying your coding agent to wait, re-read and repeat.</h1>
+<p class="sub">cc-retrospect reads the session logs already on your machine, finds the waste, and applies fixes with a backup and an undo.</p>
+<div id="install"><div class="inst"><pre id="cmd1" tabindex="0" aria-label="Install commands"><code><span>1 </span>/plugin marketplace add vaddisrinivas/cc-retrospect
+<span>2 </span>/plugin install cc-retrospect@cc-retrospect</code></pre><button class="copy" type="button" data-target="cmd1" aria-label="Copy install commands">Copy</button></div></div>
+<div class="row"><a class="btn gh" href="https://github.com/vaddisrinivas/cc-retrospect"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star on GitHub</a><span class="hint">Then run <code>/cc-retrospect:report</code>. Python 3.10+.</span></div>
+<ul class="strip"><li><b>1. Finds waste</b>Polling, re-reads, bloated context</li><li><b>2. Suggests fixes</b>Ranked, with estimated hours</li><li><b>3. Applies with undo</b>Backed up and verified first</li></ul>
 </div>
-<p style="margin-top:1.2rem"><a href="research.html">Method, caveats and corrections are on the research page.</a> This is one person's data, not a benchmark.</p>
+<figure class="shot"><img src="img/view-inbox.png" alt="The cc-retrospect inbox view listing suggested fixes with estimated hours saved, rendered from synthetic demo data" width="960" height="600" decoding="async" fetchpriority="high"></figure>
 </div></section>
 
-<section id="how"><div class="wrap">
-<p class="eyebrow">How it works</p>
-<h2>Local logs, findings, then fixes you can undo.</h2>
-<div class="grid g3 steps">
-<div class="card step"><h3>Read</h3><p>Hooks cache each session as it ends. The report reads the Claude Code and Codex logs already on disk. No new capture, no network.</p></div>
-<div class="card step"><h3>Find</h3><p>Analyzers estimate cost, waiting, re-reads, repeated commands and context size, and turn them into a ranked list of suggested changes with estimated hours saved.</p></div>
-<div class="card step"><h3>Fix</h3><p>Press Apply to apply a change, such as the guard hook, a generated AGENTS.md or a git setting. It is backed up and verified first. Undo restores the backup.</p></div>
+<section class="bento" id="saves"><div class="wrap">
+<h2>How it saves: what we saw in ten months of daily use</h2>
+<div class="tiles t4">
+<a class="tile" href="research.html#findings" style="text-decoration:none;color:inherit"><div class="stat">13.7%</div><div class="lab">of calls polling or waiting</div><p>Across 612,050 tool calls from two agents, we watched 84,066 go to sleep-and-check loops (measured).</p></a>
+<a class="tile" href="research.html#findings" style="text-decoration:none;color:inherit"><div class="stat">~30%</div><div class="lab">of agent time waiting</div><p>The share held between 30 and 600 s gap caps, so it is steadier than the hours (estimate).</p></a>
+<a class="tile" href="research.html#findings" style="text-decoration:none;color:inherit"><div class="stat">53.9%</div><div class="lab">of reads were re-reads</div><p>We saw Codex re-read a known file 63.9% of the time, Claude Code 29.4% (estimate).</p></a>
+<a class="tile" href="research.html#findings" style="text-decoration:none;color:inherit"><div class="stat">~12k</div><div class="lab">tokens before any work</div><p>A trivial call carried 45,912 input tokens; about 12,365 were our own rules and skills (estimate).</p></a>
 </div>
+<div class="tiles t2" style="margin-top:.8rem">
+<div class="tile"><h3>Where it goes</h3>
+<svg viewBox="0 0 520 150" role="img" aria-labelledby="g1" width="520" height="150"><title id="g1">Where agent time, reads and context go</title><desc>About 30 percent of agent time is waiting. 53.9 percent of reads are re-reads. About 12,365 of 45,912 input tokens of a trivial call are the user layer.</desc>
+<text class="cm" x="0" y="14">Agent time (estimate)</text><rect class="cb" x="0" y="20" width="156" height="22" rx="4"/><rect class="cb3" x="158" y="20" width="362" height="22" rx="4"/><text class="ct" x="8" y="36" style="fill:var(--acc-fg)">waiting ~30%</text><text class="ct" x="170" y="36">everything else ~70%</text>
+<text class="cm" x="0" y="68">Reads of a known path (estimate)</text><rect class="cb" x="0" y="74" width="280" height="22" rx="4"/><rect class="cb3" x="282" y="74" width="238" height="22" rx="4"/><text class="ct" x="8" y="90" style="fill:var(--acc-fg)">re-reads 53.9%</text><text class="ct" x="294" y="90">first reads 46.1%</text>
+<text class="cm" x="0" y="122">Input tokens of a trivial call (estimate)</text><rect class="cb" x="0" y="128" width="140" height="22" rx="4"/><rect class="cb3" x="142" y="128" width="378" height="22" rx="4"/><text class="ct" x="8" y="144" style="fill:var(--acc-fg)">ours 27%</text><text class="ct" x="154" y="144">built-in 73%</text></svg></div>
+<div class="tile"><h3>The loop</h3>
+<svg viewBox="0 0 520 150" role="img" aria-labelledby="g2" width="520" height="150"><title id="g2">Flow: logs, findings, fixes, undo</title><desc>Session logs feed findings, findings become fixes with a backup, and any fix can be undone from the backup.</desc>
+<g class="ct" text-anchor="middle"><rect class="sf" x="2" y="30" width="108" height="56" rx="10"/><text x="56" y="62">Logs</text><rect class="sf" x="138" y="30" width="108" height="56" rx="10"/><text x="192" y="62">Findings</text><rect class="sf" x="274" y="30" width="108" height="56" rx="10"/><text x="328" y="62">Fixes</text><rect class="sf" x="410" y="30" width="108" height="56" rx="10"/><text x="464" y="62">Undo</text></g>
+<g class="fl"><path d="M110 58h26M246 58h26M382 58h26"/><path d="M464 86v32H328v-32" stroke-dasharray="4 4"/></g>
+<text class="cm" x="56" y="106" text-anchor="middle">on disk</text><text class="cm" x="192" y="106" text-anchor="middle">ranked</text><text class="cm" x="396" y="136" text-anchor="middle">backup first, restore any time</text></svg></div>
+</div>
+<p class="hint" style="margin-top:.6rem">Our own data, from daily use of both agents. Method, caveats and corrections: <a href="research.html">the research page</a>.</p>
 </div></section>
 
-<section id="views"><div class="wrap">
-<p class="eyebrow">The report</p>
-<h2>Five views of the same data.</h2>
-<p class="lead">Pick the layout that suits you with <code>--ui NAME</code>. Every view is a self-contained HTML file with a view switcher. These are rendered from synthetic demo data.</p>
-<div class="gallery"><figure><img src="img/view-inbox.png" alt="The Inbox view of the cc-retrospect report, rendered from synthetic demo data" width="960" height="600" loading="lazy" decoding="async"><figcaption><strong>Inbox.</strong> The default. A ranked list of suggested changes with estimated hours saved, tick boxes, Apply buttons and keyboard shortcuts.</figcaption></figure><figure><img src="img/view-editorial.png" alt="The Editorial view of the cc-retrospect report, rendered from synthetic demo data" width="960" height="600" loading="lazy" decoding="async"><figcaption><strong>Editorial.</strong> A letter-style read: how much agent time was spent, how much can be won back, and what to fix first.</figcaption></figure><figure><img src="img/view-command.png" alt="The Command view of the cc-retrospect report, rendered from synthetic demo data" width="960" height="600" loading="lazy" decoding="async"><figcaption><strong>Command.</strong> A dense dashboard with ranked fixes, sort and filter, Claude Code vs Codex bars and a search palette.</figcaption></figure><figure><img src="img/view-cards.png" alt="The Cards view of the cc-retrospect report, rendered from synthetic demo data" width="960" height="600" loading="lazy" decoding="async"><figcaption><strong>Cards.</strong> One card per suggested change, with Pick, Skip and Apply. Easy to step through on a phone.</figcaption></figure><figure><img src="img/view-classic.png" alt="The Classic view of the cc-retrospect report, rendered from synthetic demo data" width="960" height="600" loading="lazy" decoding="async"><figcaption><strong>Classic.</strong> The tabbed layout with Report, Diary, Themes and Share tabs.</figcaption></figure></div>
-</div></section>
-
-<section id="share"><div class="wrap">
-<p class="eyebrow">Share</p>
-<h2>Share the result, not your logs.</h2>
-<p class="lead">Each view has a share panel: copy a text summary, copy the image, or download a PNG card like the one below. Links to post it are provided, and you press the button yourself. The card carries totals only, not project names or paths.</p>
-<figure><img src="img/og.png" alt="Share card with 118 hours of avoidable agent time, 2.6M tokens, 630 calls and the top three fixes, from synthetic demo data" width="1200" height="630" loading="lazy" decoding="async"><figcaption>Share card from synthetic demo data.</figcaption></figure>
-</div></section>
-
-<section id="privacy"><div class="wrap">
-<p class="eyebrow">Privacy and safety</p>
-<h2>Local only, backed up, reversible.</h2>
-<div class="grid g2">
-<div class="card"><h3>Nothing leaves your machine</h3><p>No telemetry and no external services. The report server binds to 127.0.0.1 with a per-run token. Cache, reports and backups live in <code>~/.cc-retrospect/</code>.</p></div>
-<div class="card"><h3>Backups and undo</h3><p>Every applied change is backed up and verified first. <code>undo</code> restores that backup.</p></div>
-<div class="card"><h3>Read-only by default</h3><p>Without the local server, a report is just a file. Nothing changes until you press Apply or run apply.</p></div>
-<div class="card"><h3>Opt-in guard</h3><p>The pre-tool guard is off by default, and each of its six rules can be toggled.</p></div>
+<section class="bento" id="views"><div class="wrap">
+<div class="tiles t2" style="grid-template-columns:1.6fr 1fr">
+<div class="tile"><h3>Five views, one report</h3>
+<ul class="thumbs">
+<li><a href="img/view-inbox.png"><img src="img/view-inbox.png" alt="Inbox view" width="960" height="600" loading="lazy" decoding="async">Inbox</a></li>
+<li><a href="img/view-editorial.png"><img src="img/view-editorial.png" alt="Editorial view" width="960" height="600" loading="lazy" decoding="async">Editorial</a></li>
+<li><a href="img/view-command.png"><img src="img/view-command.png" alt="Command view" width="960" height="600" loading="lazy" decoding="async">Command</a></li>
+<li><a href="img/view-cards.png"><img src="img/view-cards.png" alt="Cards view" width="960" height="600" loading="lazy" decoding="async">Cards</a></li>
+<li><a href="img/view-classic.png"><img src="img/view-classic.png" alt="Classic view" width="960" height="600" loading="lazy" decoding="async">Classic</a></li>
+</ul><p class="hint" style="margin-top:.5rem">Pick one with <code>--ui NAME</code>. Rendered from synthetic demo data.</p></div>
+<div class="tile"><div class="lab">Year in review</div><h3>Your year with AI agents, shareable like Spotify Wrapped</h3><p>A full-screen, tap-through story of your volume, Claude Code vs Codex, rhythm, toolbox and top time sink. It ends with a story PNG and a card PNG. Totals, tool names and model names only: no projects, paths or prompts.</p></div>
 </div>
 </div></section>
 
-<section id="install"><div class="wrap">
-<p class="eyebrow">Install</p>
+<section class="bento" id="privacy"><div class="wrap">
+<ul class="checks"><li><b>Local only.</b> Served on 127.0.0.1 with a per-run token.</li><li><b>Backups.</b> Every change is verified first.</li><li><b>Undo.</b> One command restores the backup.</li><li><b>No telemetry.</b> Auto-apply is off by default.</li></ul>
+</div></section>
+
+<section class="bento faq" id="faq"><div class="wrap">
+<h2>FAQ</h2>
+<details><summary>Does anything leave the machine?</summary><p>No. cc-retrospect reads the session logs Claude Code and Codex already write, builds the report locally, and serves it on 127.0.0.1 with a per-run token. There is no telemetry and no external service.</p></details><details><summary>Which agents does it support?</summary><p>Claude Code and Codex, including compressed Codex sessions (.jsonl.zst, read with Python 3.14+ or the zstd binary). Cover one or both with --harness. The Codex pre-tool hook is not yet proven in a live Codex run; the Claude Code hook is.</p></details><details><summary>Will it change files without asking?</summary><p>No. Auto-apply is off by default. A change is applied only when you press Apply or run the apply command, and each one is backed up and verified first. Undo restores the backup.</p></details><details><summary>Are the hours and dollars exact?</summary><p>No, they are estimates. Time uses the gap to the next call, which includes thinking and approval time. Dollars use list prices on observed tokens, not what you paid. The research page spells out each bias.</p></details><details><summary>How do you run it after installing?</summary><p>In Claude Code run /cc-retrospect:report. From the plugin directory run: uv run python scripts/dispatch.py report, then open http://127.0.0.1:8737/. Choose a view with --ui inbox, editorial, command, cards or classic.</p></details>
+</div></section>
+
+<section class="bento"><div class="wrap"><div class="cta">
 <h2>Two commands, then one report.</h2>
-<h3>Claude Code</h3>
-<pre><code>/plugin marketplace add vaddisrinivas/cc-retrospect
-/plugin install cc-retrospect@cc-retrospect</code></pre>
-<p>Hooks register automatically. Then run <code>/cc-retrospect:report</code>.</p>
-<h3>Git clone (alternative)</h3>
-<pre><code>git clone https://github.com/vaddisrinivas/cc-retrospect ~/.claude/plugins/cc-retrospect
-cd ~/.claude/plugins/cc-retrospect &amp;&amp; pip install -e .</code></pre>
-<h3>Quick start</h3>
-<pre><code>uv run python scripts/dispatch.py report                  # build, then serve on 127.0.0.1 until Ctrl-C
-uv run python scripts/dispatch.py report --no-serve       # build only; prints the saved HTML path
-uv run python scripts/dispatch.py report --harness codex  # claude | codex | all
-uv run python scripts/dispatch.py apply guard-claude      # apply a suggested change
-uv run python scripts/dispatch.py undo guard-claude       # restore it from the backup</code></pre>
-<p>Codex: the repo carries a Codex plugin manifest. Codex plugin hooks only apply to manually installed plugins in the desktop app, so for the guard use <code>uv run python scripts/dispatch.py apply guard-codex-home</code>. Details are in the <a href="https://github.com/vaddisrinivas/cc-retrospect#install">README</a>. Python 3.10 or newer is required.</p>
-</div></section>
-
-<section id="faq"><div class="wrap">
-<p class="eyebrow">FAQ</p>
-<h2>Questions</h2>
-<details><summary>Does anything leave my machine?</summary><p>No. cc-retrospect reads the session logs Claude Code and Codex already write, builds the report locally, and serves it on 127.0.0.1 with a per-run token. There is no telemetry and no external service.</p></details><details><summary>Which agents does it support?</summary><p>Claude Code and Codex. The report can cover one or both with the --harness flag. The Codex pre-tool hook is not yet proven in a live Codex run; the Claude Code hook is.</p></details><details><summary>Will it change my files without asking?</summary><p>Not unless you press Apply on a suggested change, or call the apply command yourself. Each change is backed up and verified first, and undo restores that backup. Without the local server the report is read-only.</p></details><details><summary>How are hours and dollars calculated?</summary><p>They are estimates. Time uses the gap to the next call, which includes thinking and approval time. Dollars use list prices on observed tokens, not what you paid. The research page spells out each bias.</p></details><details><summary>What is the guard?</summary><p>An opt-in PreToolUse hook (off by default) with six rules: single-file shell reads, sleep and polling loops, repeated inline scripts, destructive commands, GNU-only flags on macOS, and repeated git status. Each rule can be toggled.</p></details><details><summary>Does it work with CLAUDE.md and AGENTS.md?</summary><p>Yes. The parity command previews an AGENTS.md generated from your CLAUDE.md as a diff only; writing it goes through apply, with a backup.</p></details><details><summary>How do I remove it?</summary><p>Run the uninstall command to remove hooks, or undo any applied change from its backup. Cache, reports and backups live in ~/.cc-retrospect/.</p></details>
-</div></section>
+<div class="inst"><pre id="cmd2" tabindex="0" aria-label="Install commands"><code><span>1 </span>/plugin marketplace add vaddisrinivas/cc-retrospect
+<span>2 </span>/plugin install cc-retrospect@cc-retrospect</code></pre><button class="copy" type="button" data-target="cmd2" aria-label="Copy install commands">Copy</button></div>
+<div class="row" style="margin:0"><a class="btn gh" href="https://github.com/vaddisrinivas/cc-retrospect"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>Star on GitHub</a><a href="research.html">Read the research</a></div>
+</div></div></section>
 </main>
 <footer><div class="wrap"><span>cc-retrospect is MIT licensed. Local-only.</span><span><a href="research.html">Research</a> · <a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a> · <a href="https://github.com/vaddisrinivas/cc-retrospect/issues">Issues</a> · <a href="https://github.com/vaddisrinivas/cc-retrospect/blob/main/CHANGELOG.md">Changelog</a></span></div></footer>
+<script>
+document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+var t=document.getElementById(b.dataset.target).textContent.replace(/^\d /gm,'').trim();
+function ok(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1800)}
+function fb(){var a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')?ok():b.textContent=''+(/Mac|iP/.test(navigator.platform)?'Press ⌘C':'Press Ctrl+C')+''}catch(e){b.textContent=(/Mac|iP/.test(navigator.platform)?'Press ⌘C':'Press Ctrl+C')}document.body.removeChild(a)}
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fb)}else{fb()}
+})});
+</script>
 </body>
 </html>

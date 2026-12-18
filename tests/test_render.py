@@ -155,3 +155,30 @@ def test_missing_shared_dir_is_ignored(report, tmp_path, monkeypatch):
 def test_config_default_ui_is_inbox():
     from cc_retrospect.config import Config
     assert Config().report.ui == "inbox"
+
+
+def test_views_never_claim_unmeasured_hours_as_fact():
+    """Savings are estimates; no view may say they were won back, reclaimed or saved."""
+    root = Path(render.__globals__["HERE"])
+    banned = re.compile(r"won back|reclaimed|hours saved|Every recommended fix is applied|can be won back|\$\{[^}]*\}[^`]{0,12} back\b")
+    files = [*root.glob("variants/*/report.js"), *root.glob("shared/*.js"), root / "assets" / "report.js"]
+    assert files
+    hits = [f"{f.name}: {m.group(0)}" for f in files for m in banned.finditer(f.read_text(encoding="utf-8"))]
+    assert hits == []
+
+
+def test_every_view_renders_change_why_through_esc():
+    """Optional change.why (escalation reason) must be shown in each view and escaped."""
+    root = Path(render.__globals__["HERE"])
+    files = [*root.glob("variants/*/report.js"), root / "assets" / "report.js"]
+    assert len(files) == 5
+    for f in files:
+        src = f.read_text(encoding="utf-8")
+        assert re.search(r"esc\(\s*c\.why\s*\)", src), f"{f.parent.name}: c.why not passed through esc()"
+        assert not re.search(r"\$\{\s*c\.why\s*\}", src), f"{f.parent.name}: raw c.why interpolation"
+
+
+def test_inbox_default_selection_excludes_medium_and_high_risk():
+    src = (Path(render.__globals__["HERE"]) / "variants" / "inbox" / "report.js").read_text(encoding="utf-8")
+    assert re.search(r'AUTO=c=>c\.risk==="low"\|\|c\.risk==="none"', src)
+    assert '!=="high"' not in src

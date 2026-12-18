@@ -62,11 +62,11 @@ function tileSaving() {
   }).join("");
   const nxt = next();
   return `<section class="tile t-saving" id="s-saving" aria-labelledby="h-saving">
-  <h2 id="h-saving">Reconciled saving <button class="link" data-act="method" type="button">how derived</button></h2>
-  <div class="verdict"><div class="big mono">${q ? "None" : esc(fH(tot))}<small>${q ? " measurable" : " possible"}</small></div>
-  <p class="vtxt">${q ? `No big waste found in this window. ${nxt ? `${D.changes.filter(c => c.status === "proposed").length} setup fixes are ready to review.` : "Setup fixes are already applied."}` : nxt ? `<b>${esc(nxt.label)}</b> first: about ${esc(fH(sv(nxt, "hours")))} back.` : "Nothing waiting. Every proposed fix is applied or blocked."}</p></div>
-  <div class="meter"${q ? " hidden" : ""} role="img" aria-label="Saving by fix: ${esc(fH(doneH))} applied, ${esc(fH(waitH))} waiting">${segs}</div>
-  <div class="eq mono"${q ? " hidden" : ""}><span><i class="sw applied"></i>${esc(fH(doneH))} applied</span> + <span><i class="sw wait"></i>${esc(fH(waitH))} waiting</span>
+  <h2 id="h-saving">Estimated saving <button class="link" data-act="method" type="button">how derived</button></h2>
+  <div class="verdict"><div class="big mono">${q ? "None" : esc(fH(tot))}<small>${q ? " measurable" : " est. possible"}</small></div>
+  <p class="vtxt">${q ? `No big waste found in this window. ${nxt ? `${D.changes.filter(c => c.status === "proposed").length} setup fixes are ready to review.` : "Setup fixes are already applied."}` : nxt ? `<b>${esc(nxt.label)}</b> first: est. ${esc(fH(sv(nxt, "hours")))} possible.` : `All recommended fixes are in place.${doneH > 0.05 ? ` Projected: about ${esc(fH(doneH))} of agent time (estimate). The next report shows whether the waste actually dropped.` : ""}`}</p></div>
+  <div class="meter"${q ? " hidden" : ""} role="img" aria-label="Estimated saving by fix: ${esc(fH(doneH))} applied (projected), ${esc(fH(waitH))} waiting">${segs}</div>
+  <div class="eq mono"${q ? " hidden" : ""}><span><i class="sw applied"></i>${esc(fH(doneH))} applied (projected)</span> + <span><i class="sw wait"></i>${esc(fH(waitH))} waiting</span>
    <span class="${ok ? "okc" : tot == null ? "dim" : "bad"}">${ok ? `= ${esc(H1(tot))} = ${esc(H1(m.before))} &minus; ${esc(H1(m.after))}` : (tot == null ? "Savings Unknown" : `Totals disagree: fixes sum ${esc(H1(tot))}, before&minus;after ${esc(diff == null ? UNK : H1(diff))}`)}</span></div>
   <div class="evs">${evTxt || `<span class="dim">Evidence ${UNK}</span>`}</div>
   <div class="mets">${mets}</div>
@@ -105,7 +105,7 @@ function rowHtml(c) {
   const note = c.status === "proposed" ? "" : `<span class="st st-${esc(c.status)}">${esc(ST[c.status] || c.status)}</span>`;
   const why = ["failed", "manual", "conflict"].includes(c.status) && c.reason ? `<span class="why">${esc(c.reason)}${c.blocking && c.blocking.length ? " (undo first: " + esc(c.blocking.join(", ")) + ")" : ""}</span>` : "";
   return `<li class="row" data-id="${esc(c.id)}">
-  <div class="nm"><b>${esc(c.label)}</b>${note}${why}<span class="sub mono">${esc(c.mechanism || "")} &middot; ${esc((c.harness || []).map(x => HN[x] || x).join(" + "))}</span></div>
+  <div class="nm"><b>${esc(c.label)}</b>${note}${why}<span class="sub mono">${esc(c.mechanism || "")} &middot; ${esc((c.harness || []).map(x => HN[x] || x).join(" + "))}</span>${c.why ? `<span class="wy" title="${esc(c.why)}">${esc(c.why)}</span>` : ""}</div>
   <span class="rk r-${esc(c.risk)}" title="Risk: ${esc(c.risk || UNK)}"><i></i>${esc(c.risk || UNK)}</span>
   <span class="ev e-${EVK(c)}" title="${esc(ev[1])}"><b></b>${esc(ev[0])}</span>
   <span class="n mono" data-l="h">${neg(c) ? "Setup" : esc(fH(sv(c, "hours")))}</span>
@@ -224,7 +224,7 @@ function showMethod() {
   const m = D.method || {};
   const keys = Object.keys(m);
   $("#mbox").innerHTML = `<h2>How the numbers are derived</h2><dl>${keys.map(k => `<dt class="mono">${esc(k)}</dt><dd>${esc(m[k])}</dd>`).join("") || `<dd>${UNK}</dd>`}</dl>
-  <p class="dim sm">Saving = sum of per-fix savings = before &minus; after. Evidence per fix: measured, estimate or unverified.</p><button class="btn" type="button" data-close="meth">Close</button>`;
+  <p class="dim sm">Saving = sum of per-fix estimates = before &minus; after. Evidence per fix: measured, estimate or unverified.</p><button class="btn" type="button" data-close="meth">Close</button>`;
   $("#meth").showModal();
 }
 

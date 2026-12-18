@@ -75,7 +75,7 @@ def serve(
             if not self._local():
                 return self._json(403, {"error": "forbidden"})
             path = urlsplit(self.path).path
-            page = "index.html" if path in ("/", "/index.html") else None
+            page = "index.html" if path in ("/", "/index.html") else "wrapped.html" if path == "/wrapped.html" else None
             if page is None and path.startswith("/ui-") and path.endswith(".html") and path[4:-5] in UIS:
                 page = path[1:]
             if page:
@@ -171,7 +171,14 @@ def serve(
                     rs = [{"id": "*", "ok": False, "status": "failed", "message": "internal error"}]
                 self._finish([self._record("undo", str(r.get("id", "*")), r) for r in rs])
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    except OSError as e:
+        if not port:
+            raise
+        # usually an older report still running on the fixed port: keep going on a free one
+        print(f"port {port} unavailable ({e.strerror}); using a free port instead", file=sys.stderr)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     server.daemon_threads = True
     threading.Thread(target=server.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{server.server_address[1]}/"

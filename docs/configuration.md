@@ -35,6 +35,7 @@ REPORT__UI=inbox
 # Opt-in PreToolUse guard (default off). Rules h1..h6 each default on once enabled.
 GUARD__ENABLED=true
 GUARD__H4=false          # e.g. turn off the rm -rf rule
+GUARD__H1=deny           # or a mode: warn | ask | deny | off (true = the rule's own mode, false = off)
 
 # Apply low-risk suggested changes automatically after each report.
 # Default false: `report` never changes any file outside ~/.cc-retrospect unless this is true.
@@ -52,6 +53,10 @@ HARNESS__CODEX_HOME=
 ```
 
 Guard rules: H1 single-file shell reads, H2 sleep/polling loops (deny), H3 repeated inline scripts, H4 `rm -rf` (ask; Codex has no ask, so deny), H5 GNU-only flags on macOS, H6 repeated `git status`. A loop breaker denies the Nth identical consecutive command.
+
+Each rule takes `true` (its own mode: H1 warn, H2 deny, H3 warn, H4 ask, H5 warn, H6 warn), `false` (off) or a mode: `warn` adds a note, `ask` asks the user (Codex has no ask, so deny), `deny` blocks the call, `off` skips the rule. An unknown mode string is rejected at load.
+
+Adaptive escalations: when a change is applied but its finding still costs at least 5 hours, the report offers a stricter step (risk `medium`, evidence `estimate`): `guard-strict-reads` (H1 to deny), `guard-strict-heredoc` (H3 to deny) and `guard-strict-polls` (H2 to deny). Each sets `GUARD__ENABLED=true` and the rule to `deny` in `~/.cc-retrospect/config.env` (written through a symlink if that file is one; the target is backed up and `undo` restores it byte for byte). Denied calls block the agent, so undo if it gets in the way. Codex stdin and agent polls (`write_stdin`, `wait`) are not covered: the Codex hook is wired for Bash and `apply_patch` only.
 
 Automatic apply: with `APPLY__AUTO_LOW_RISK=true`, every `report` run applies each change with risk `low` that is not manual, not already in effect, and not previously failed or reverted. With the default (`false`) the report only proposes; nothing is changed until you press Apply in the report or run `dispatch.py apply <id>`.
 
@@ -203,6 +208,7 @@ Checked against the code (2026-12): these keys load but no code path uses them y
 | `SCHEDULE__DAILY` | `false` |
 | `HARNESS__CODEX_HOME` | (empty) |
 | `REPORT__UI` | `inbox` |
+| `REPORT__PORT` | `8737` |
 | `PROJECT_OVERRIDES` | `{}` |
 | `DATA_DIR` | `~/.cc-retrospect` |
 | `CLAUDE_DIR` | `~/.claude` |

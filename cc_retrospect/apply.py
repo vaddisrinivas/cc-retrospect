@@ -192,6 +192,10 @@ def apply_change(change_id: str, *, config, changes: list[dict] | None = None) -
         return _result(change_id, "already-applied", True)
     h = str(home()) + "/"
     paths = [p for p in (target_path(t) for t in c.get("targets", [])) if str(p).startswith(h)]
+    for p in list(paths):  # a symlinked file is written through: back up what it points to as well
+        real = p.resolve()
+        if p.is_symlink() and real.is_file() and real not in paths:
+            paths.append(real)
     try:
         b = _backup(config, change_id, paths)
     except (BackupError, OSError) as e:
@@ -211,6 +215,45 @@ def apply_change(change_id: str, *, config, changes: list[dict] | None = None) -
         return _result(change_id, "failed", False, why, b)
     _mark_applied(config, change_id, b)
     return _result(change_id, "applied", True, "", b)
+
+
+def set_env(path: Path, pairs: dict[str, str]) -> None:
+    """Upsert KEY=VALUE lines in a dotenv file. Writes through a symlink (the link stays) and keeps the file mode."""
+    real = Path(os.path.realpath(path))
+    lines = real.read_text().splitlines(keepends=True) if real.is_file() else []
+    out, seen = [], set()
+    for ln in lines:
+        key = ln.split("=", 1)[0].strip()
+        if "=" in ln and not ln.lstrip().startswith("#") and key in pairs:
+            if key not in seen:
+                out.append(f"{key}={pairs[key]}\n")
+                seen.add(key)
+        else:
+            out.append(ln if ln.endswith("\n") else ln + "\n")
+    out += [f"{k}={v}\n" for k, v in pairs.items() if k not in seen]
+    mode = real.stat().st_mode & 0o7777 if real.is_file() else None
+    _atomic_write(real, "".join(out))
+    if mode is not None:
+        os.chmod(real, mode)
+
+
+def _kv(args: list[str]) -> dict[str, str]:
+    return dict(a.split("=", 1) for a in args)
+
+
+def main(argv: list[str]) -> int:
+    """`setenv K=V..` writes ~/.cc-retrospect/config.env; `guard-is key=value..` exits 0 when the effective guard setting matches."""
+    cmd, pairs = (argv + [""])[0], _kv(argv[1:])
+    if cmd == "setenv":
+        set_env(home() / ".cc-retrospect" / "config.env", pairs)
+        return 0
+    if cmd == "guard-is":
+        from cc_retrospect import guard
+        from cc_retrospect.config import load_config
+        eff = guard.settings(load_config())
+        return 0 if all(str(eff.get(k)).lower() == v for k, v in pairs.items()) else 1
+    print("usage: apply.py setenv K=V.. | guard-is key=value..", file=sys.stderr)
+    return 2
 
 
 def _blocking(config, cid: str, paths: set[str]) -> list[str]:
@@ -303,3 +346,7 @@ def auto_apply_low_risk(config, changes: list[dict]) -> list[dict]:
             continue
         out.append(apply_change(c["id"], config=config, changes=changes))
     return out
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

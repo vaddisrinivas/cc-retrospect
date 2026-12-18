@@ -79,7 +79,7 @@ def test_metrics_after_subtracts_normalized_savings(report):
 
 def test_changes_load_and_status():
     ch = pipeline.load_changes()
-    assert len(ch) == 8
+    assert len([c for c in ch if "when" not in c]) == 8  # escalations (with `when`) are counted in test_escalation.py
     assert all(len(c["label"]) <= 24 for c in ch)
     ids = {f["id"] for f in pipeline.load_finding_defs()}
     assert all(set(c.get("saves", {})) <= ids for c in ch)

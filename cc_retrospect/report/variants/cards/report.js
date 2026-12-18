@@ -78,21 +78,21 @@ function hero() {
   const verdict = M.quiet
     ? `No big waste found in this window. ${n ? `${n} setup fix${n === 1 ? " is" : "es are"} ready to review.` : "Setup fixes are already applied."}`
     : top
-    ? `${esc(top.label)} first${hv(top) == null || neg(top) ? "" : `: about ${esc(fh(hv(top)))} back`}`
-    : M.done.length ? `All fixes applied: ${esc(sp.a)} reclaimed` : "No fixes to review right now";
+    ? `${esc(top.label)} first${hv(top) == null || neg(top) ? "" : `: est. ${esc(fh(hv(top)))} possible`}`
+    : M.done.length ? `All recommended fixes are in place. Projected: about ${esc(sp.a)} (estimate, not yet re-measured)` : "No fixes to review right now";
   const m = D.metrics || {}, mt = m.tokens || {}, mu = m.usd || {};
   const chip = (a, label) => `<li><b>${esc(a)}</b> ${esc(label)}</li>`;
   const possT = ok(mt.before) && ok(mt.after) ? ft(mt.before - mt.after) : "Unknown";
   const possU = ok(mu.before) && ok(mu.after) ? fu(mu.before - mu.after) : "Unknown";
   $("#hero").innerHTML = `
-  <div class="ringbox"><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${esc(sp.a)} reclaimed of ${esc(sp.t)} possible">
+  <div class="ringbox"><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${esc(sp.a)} projected of ${esc(sp.t)} possible (estimate)">
     <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--g1)"/><stop offset="1" stop-color="var(--g2)"/></linearGradient></defs>
     <circle class="rt" cx="60" cy="60" r="52" pathLength="100"/><circle class="rp" id="rp" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${reduce ? 100 - pct : 100}" data-pct="${pct}"/></svg>
-    <div class="ringc"><span class="rn">${M.quiet ? `<small>None</small>` : sp.a === "Unknown" ? `<small>Unknown</small>` : esc(sp.a.replace(" h", "")) + "<small>h</small>"}</span><span class="rl">${M.quiet ? "measurable" : "reclaimed"}</span></div></div>
+    <div class="ringc"><span class="rn">${M.quiet ? `<small>None</small>` : sp.a === "Unknown" ? `<small>Unknown</small>` : esc(sp.a.replace(" h", "")) + "<small>h</small>"}</span><span class="rl">${M.quiet ? "measurable" : "projected"}</span></div></div>
   <div class="herotxt">
-    <p class="kicker">${M.quiet ? "Nothing measurable to reclaim yet" : `of ${esc(sp.t)} possible`}</p>
+    <p class="kicker">${M.quiet ? "Nothing measurable to fix yet" : `of ${esc(sp.t)} possible`}</p>
     <h1>${verdict}</h1>
-    ${M.quiet ? "" : `<p class="sum"><b>${esc(sp.t)}</b> possible = <b>${esc(sp.a)}</b> applied + <b>${esc(sp.w)}</b> waiting</p>`}
+    ${M.quiet ? "" : `<p class="sum"><b>${esc(sp.t)}</b> possible = <b>${esc(sp.a)}</b> applied (projected) + <b>${esc(sp.w)}</b> waiting</p>`}
     ${M.mismatch != null ? `<p class="warn">Metrics say ${esc(fh(M.mismatch))}, but fixes add up to ${esc(fh(M.total))}.</p>` : ""}
     <ul class="chips">${M.quiet ? "" : chip(possT, "tokens possible") + chip(possU, "possible")}${m.hours && ok(m.hours.before) ? chip(fh(m.hours.before), "agent time in window") : ""}</ul>
     <button class="cta" type="button" data-act="review"${n ? "" : " disabled"}>${n ? `Review ${n} fix${n === 1 ? "" : "es"}` : "Nothing to review"}<span aria-hidden="true">›</span></button>
@@ -106,8 +106,8 @@ function card(c, k, n) {
   return `<article class="card" data-k="${k}" data-id="${esc(c.id)}" aria-label="Fix ${k + 1} of ${n}: ${esc(c.label)}">
   <div class="ctop"><span class="rank">${k + 1} of ${n}</span>${badge(c.evidence)}${risk(c.risk)}${c.status === "reverted" ? `<span class="tag">Previously undone</span>` : ""}</div>
   <div class="cmain"><div class="cnum"><div class="big">${neg(c) ? "Setup" : ok(s.hours) ? esc(hnum(s.hours)) + "<small>h</small>" : "Unknown"}</div>
-    <p class="subs">${neg(c) ? "No measured saving" : `back &middot; ${esc(ft(s.tokens))} tokens &middot; ${esc(fu(s.usd))} &middot; ${esc(fn(s.actions))} calls`}</p></div>
-  <div class="cbody"><h2>${esc(c.label)}</h2>
+    <p class="subs">${neg(c) ? "No measured saving" : `est. possible &middot; ${esc(ft(s.tokens))} tokens &middot; ${esc(fu(s.usd))} &middot; ${esc(fn(s.actions))} calls`}</p></div>
+  <div class="cbody"><h2>${esc(c.label)}</h2>${c.why ? `<p class="wy">${esc(c.why)}</p>` : ""}
     <dl class="what"><div><dt>Changes</dt><dd>${esc(cap(c.mechanism))} for ${esc(hs.map(hname).join(" + ") || "Unknown")}</dd></div>
     <div><dt>Where</dt><dd>${tg.length ? tg.map(t => `<code>${esc(t)}</code>`).join("") : "Unknown"}</dd></div></dl>
     ${spark(c)}</div></div>

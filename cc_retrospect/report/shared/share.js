@@ -90,7 +90,7 @@
     var s = core + " Found it with cc-retrospect, a free local retrospective for Claude Code + Codex: " + REPO;
     if (s.length > 280) s = core + " Found with cc-retrospect (free, local): " + REPO;
     var t = top3();
-    var l = core + "\n\nI ran cc-retrospect, a free, local, open-source retrospective for Claude Code and Codex. Top fixes by hours saved:\n" +
+    var l = core + "\n\nI ran cc-retrospect, a free, local, open-source retrospective for Claude Code and Codex. Top fixes by estimated hours:\n" +
       (t.length ? t.map(function (x) { return "- " + x.l + ": " + hrs(x.h); }).join("\n") : "- (no fixes listed)") +
       "\n\nIt finds wasted agent time and applies fixes with undo.\n" + REPO;
     return { short: s, long: l };
@@ -149,7 +149,7 @@
     // top fixes panel
     var px = 740, pw = 396;
     rr(c, px, 64, pw, 448, 24); c.fillStyle = "rgba(255,255,255,.05)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.12)"; c.stroke();
-    c.fillStyle = "#9aa3b8"; c.font = "600 18px " + FONT; c.fillText(Q ? "SETUP FIXES READY" : "TOP FIXES BY HOURS SAVED", px + 32, 110);
+    c.fillStyle = "#9aa3b8"; c.font = "600 18px " + FONT; c.fillText(Q ? "SETUP FIXES READY" : "TOP FIXES BY EST. HOURS", px + 32, 110);
     var t = top3();
     if (!t.length) { c.fillStyle = "#9aa3b8"; c.font = "400 24px " + FONT; c.fillText("Unknown", px + 32, 170); }
     t.forEach(function (it, i) {
@@ -157,7 +157,7 @@
       c.fillStyle = ag; c.font = "800 22px " + FONT; c.fillText(String(i + 1), px + 32, y + 30);
       c.fillStyle = "#f3f4fa"; c.font = "600 28px " + FONT; c.fillText(fit(c, it.l, pw - 110), px + 66, y + 30);
       if (Q || it.neg) { c.fillStyle = "#35d6c4"; c.font = "700 30px " + FONT; c.fillText("Setup", px + 66, y + 76); if (it.risk) { var sw = c.measureText("Setup").width; c.fillStyle = "#9aa3b8"; c.font = "400 22px " + FONT; c.fillText((it.risk === "none" ? "no" : it.risk) + " risk", px + 66 + sw + 14, y + 76); } }
-      else { c.fillStyle = "#35d6c4"; c.font = "750 36px " + FONT; c.fillText("−" + hrs(it.h), px + 66, y + 76); }
+      else { c.fillStyle = "#35d6c4"; c.font = "750 36px " + FONT; c.fillText("est. −" + hrs(it.h), px + 66, y + 76); }
       if (i < t.length - 1) { c.fillStyle = "rgba(255,255,255,.09)"; c.fillRect(px + 32, y + 96, pw - 64, 1.5); }
     });
     // footer

@@ -642,6 +642,7 @@ def run_handsfree_report(payload: dict | None = None, *, config: Config | None =
         undo_fn=lambda cid: _apply.undo_change(cid, config=config, changes=changes),
         undo_all_fn=lambda: _apply.undo_all(config, changes),
         ui=ui,
+        port=int(payload.get("port", config.report.port)),
         open_browser=bool(payload.get("open")),
     )
     print(f"Serving {url}  (Ctrl-C to stop)", flush=True)

@@ -140,3 +140,31 @@ def test_ui_pages_served_with_token_and_bad_names_404(srv):
     assert code == 200 and token in body.decode() and "{{TOKEN}}" not in body.decode()
     for bad in ("/ui-evil.html", "/ui-../x", "/ui-.html"):
         assert req(url, bad)[0] == 404
+
+
+def test_fixed_port_is_used_and_busy_port_falls_back(tmp_path, capsys):
+    import socket
+    out = tmp_path / "out"
+    render(json.loads(FIX.read_text(encoding="utf-8")), out)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        free = s.getsockname()[1]
+    noop = lambda cid: {"ok": True}  # noqa: E731
+    a, url_a, _ = serve(out, apply_fn=noop, undo_fn=noop, port=free)
+    try:
+        assert url_a == f"http://127.0.0.1:{free}/"
+        b, url_b, _ = serve(out, apply_fn=noop, undo_fn=noop, port=free)  # same port is now busy
+        try:
+            assert url_b != url_a and "unavailable" in capsys.readouterr().err
+            assert req(url_b, "/")[0] == 200
+        finally:
+            b.shutdown()
+            b.server_close()
+    finally:
+        a.shutdown()
+        a.server_close()
+
+
+def test_report_port_default_is_fixed():
+    from cc_retrospect.config import Config
+    assert Config().report.port == 8737

@@ -1,7 +1,7 @@
 ---
-description: Weekly trend tracking — cost, sessions, efficiency over time.
+description: Weekly trend tracking: cost, sessions, efficiency over time.
 ---
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py trends
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" trends
 ```

@@ -17,6 +17,11 @@ Usage:
     python3 dispatch.py config [--json]
     python3 dispatch.py trends --backfill
     python3 dispatch.py status
+    python3 dispatch.py report [--harness H] [--days N] [--ui NAME] [--no-serve] [--open] [--notify] [--markdown]
+    python3 dispatch.py apply <id> | undo <id>
+    python3 dispatch.py schedule [print|install --yes]
+    python3 dispatch.py parity [--write] [--source P] [--target P]
+    echo '{...}' | python3 dispatch.py guard      # opt-in PreToolUse guard
     python3 dispatch.py doctor
     python3 dispatch.py weekly
     python3 dispatch.py [--help] [--version]
@@ -37,13 +42,16 @@ if str(PLUGIN_ROOT) not in sys.path:
 
 from cc_retrospect.core import (
     run_cost, run_habits, run_health, run_tips,
-    run_report, run_compare, run_waste, run_hints,
+    run_compare, run_waste, run_hints,
     run_savings, run_model_efficiency, run_digest, run_weekly,
     run_status, run_doctor, run_export, run_trends, run_learn,
     run_reset, run_config, run_uninstall, run_all, run_dashboard, run_chains, run_toolcalls,
     run_stop_hook, run_session_start_hook,
     run_pre_tool_use, run_post_tool_use,
     run_pre_compact, run_post_compact, run_user_prompt,
+)
+from cc_retrospect.commands import (
+    run_handsfree_report, run_apply, run_undo, run_schedule, run_parity, run_guard,
 )
 
 _DISPATCH = {
@@ -60,7 +68,7 @@ _DISPATCH = {
     "habits": run_habits,
     "health": run_health,
     "tips": run_tips,
-    "report": run_report,
+    "report": run_handsfree_report,
     "compare": run_compare,
     "waste": run_waste,
     "hints": run_hints,
@@ -80,9 +88,14 @@ _DISPATCH = {
     "dashboard": run_dashboard,
     "chains": run_chains,
     "toolcalls": run_toolcalls,
+    "apply": run_apply,
+    "undo": run_undo,
+    "schedule": run_schedule,
+    "parity": run_parity,
+    "guard": run_guard,
 }
 
-_HOOKS = {"stop_hook", "session_start_hook", "pre_tool_use", "post_tool_use", "pre_compact", "post_compact", "user_prompt"}
+_HOOKS = {"stop_hook", "session_start_hook", "pre_tool_use", "post_tool_use", "pre_compact", "post_compact", "user_prompt", "guard"}
 
 
 def _read_payload() -> dict:
@@ -98,39 +111,66 @@ def _read_payload() -> dict:
         return {}
 
 
-def _parse_cli_flags() -> dict:
-    """Parse --json, --project NAME, --days N, --backfill, --exclude, --verbose from sys.argv."""
+_HARNESSES = ("claude", "codex", "all")
+_UIS = ("inbox", "editorial", "command", "cards", "classic")
+_BOOL = {"--json": "json", "--backfill": "backfill", "--verbose": "verbose", "--errors": "errors_only",
+         "--no-serve": "no_serve", "--notify": "notify", "--markdown": "markdown", "--write": "write",
+         "--yes": "yes", "--open": "open"}
+_VALUE = ("--project", "--days", "--exclude", "--tool", "--harness", "--source", "--target", "--ui")
+FLAGS_HELP = (
+    "Flags: --help, --json, --project NAME, --days N, --verbose, --exclude PATTERN, --backfill (trends), "
+    "--tool NAME and --errors (toolcalls), report: --harness claude|codex|all --ui inbox|editorial|command|cards|classic "
+    "--no-serve --open --notify --markdown, parity: --source P --target P --write, schedule install: --yes"
+)
+
+
+class FlagError(ValueError):
+    pass
+
+
+def _parse_cli_flags(args: list[str] | None = None) -> dict:
+    """Parse flags from argv (after the command). Raises FlagError on unknown flags or bad values."""
     payload: dict = {}
-    args = sys.argv[2:]  # skip script name and command
+    args = sys.argv[2:] if args is None else args
     i = 0
     while i < len(args):
-        if args[i] == "--json":
-            payload["json"] = True
-        elif args[i] == "--backfill":
-            payload["backfill"] = True
-        elif args[i] == "--verbose":
-            payload["verbose"] = True
-            os.environ["CC_RETROSPECT_LOG_LEVEL"] = "DEBUG"
-        elif args[i] == "--project" and i + 1 < len(args):
-            payload["project"] = args[i + 1]
+        a = args[i]
+        if a in _BOOL:
+            payload[_BOOL[a]] = True
+            if a == "--verbose":
+                os.environ["CC_RETROSPECT_LOG_LEVEL"] = "DEBUG"
+        elif a in _VALUE:
+            if i + 1 >= len(args):
+                raise FlagError(f"{a} needs a value")
+            v = args[i + 1]
             i += 1
-        elif args[i] == "--days" and i + 1 < len(args):
-            try:
-                payload["days"] = int(args[i + 1])
-            except ValueError:
-                pass
-            i += 1
-        elif args[i] == "--exclude" and i + 1 < len(args):
-            payload["exclude"] = args[i + 1]
-            i += 1
+            if a == "--days":
+                if not v.isdigit() or int(v) < 1:
+                    raise FlagError(f"--days needs a positive integer, got {v!r}")
+                payload["days"] = int(v)
+            elif a == "--harness" and v not in _HARNESSES:
+                raise FlagError(f"--harness must be one of {'|'.join(_HARNESSES)}, got {v!r}")
+            elif a == "--ui" and v not in _UIS:
+                raise FlagError(f"--ui must be one of {'|'.join(_UIS)}, got {v!r}")
+            else:
+                payload[a[2:]] = v
+        elif a.startswith("--"):
+            raise FlagError(f"unknown flag {a}")
+        else:
+            payload.setdefault("args", []).append(a)
         i += 1
     return payload
+
+
+def _command_help(cmd: str) -> str:
+    doc = (_DISPATCH[cmd].__doc__ or "").strip().splitlines()
+    return f"Usage: dispatch.py {cmd} [flags]\n{doc[0] if doc else ''}\n{FLAGS_HELP}"
 
 
 def main() -> int:
     if len(sys.argv) < 2 or sys.argv[1] in ("--help", "-h"):
         print(f"Usage: dispatch.py <{'|'.join(sorted(_DISPATCH))}>")
-        print("Flags: --help, --version, --verbose, --json, --project NAME, --days N, --exclude PATTERN")
+        print(FLAGS_HELP)
         return 0 if len(sys.argv) >= 2 else 1
 
     cmd = sys.argv[1]
@@ -144,10 +184,18 @@ def main() -> int:
         print(f"Usage: dispatch.py <{'|'.join(sorted(_DISPATCH))}>" , file=sys.stderr)
         return 1
 
+    if any(a in ("--help", "-h") for a in sys.argv[2:]):
+        print(_command_help(cmd))  # never run the command: reset/uninstall must not fire on --help
+        return 0
+
     if cmd in _HOOKS:
         payload = _read_payload()
     else:
-        payload = _parse_cli_flags()
+        try:
+            payload = _parse_cli_flags()
+        except FlagError as e:
+            print(f"dispatch.py {cmd}: {e}", file=sys.stderr)
+            return 2
     return _DISPATCH[cmd](payload)
 
 

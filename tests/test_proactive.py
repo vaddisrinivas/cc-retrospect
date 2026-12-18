@@ -189,5 +189,6 @@ class TestDispatcher:
                     "pre_compact", "post_compact", "user_prompt",
                     "cost", "habits", "health", "tips", "report", "compare", "waste", "hints",
                     "savings", "model", "digest", "weekly", "status", "doctor", "export", "trends", "learn",
-                    "reset", "config", "uninstall", "all", "dashboard", "chains", "toolcalls"}
+                    "reset", "config", "uninstall", "all", "dashboard", "chains", "toolcalls",
+                    "apply", "undo", "schedule", "parity", "guard"}
         assert expected == set(dispatch._DISPATCH.keys())

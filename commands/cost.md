@@ -3,5 +3,5 @@ description: Cost breakdown by project, model, and time period with what-if scen
 ---
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py cost
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" cost
 ```

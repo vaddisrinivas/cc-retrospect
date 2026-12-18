@@ -1,7 +1,7 @@
 ---
-description: Token waste detection — GitHub fetches, tool chains, wrong model, oversized prompts.
+description: Token waste detection: GitHub fetches, tool chains, wrong model, oversized prompts.
 ---
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py waste
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" waste
 ```

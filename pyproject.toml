@@ -4,20 +4,27 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cc-retrospect"
-version = "3.2.0"
-description = "Token usage tracker and waste detector for Claude Code sessions"
+version = "4.0.0"
+description = "Find waste in Claude Code and Codex sessions: token usage, cost, polling, repeated reads. One local report, one-click fixes with verified backups and undo."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Srinivas Vaddi" }]
-keywords = ["claude", "claude-code", "token", "cost", "analytics"]
+authors = [{ name = "cc-retrospect contributors" }]
+keywords = ["claude-code", "claude", "codex", "ai-coding-agent", "token-usage", "cost-tracking", "agent-efficiency", "hooks", "claude-md", "agents-md", "retrospective", "observability"]
 classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
-    "License :: OSI Approved :: MIT License",
-    "Operating System :: OS Independent",
+    "Topic :: Software Development",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Utilities",
 ]
 
 dependencies = [
@@ -26,14 +33,15 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-test = ["pytest>=7.0", "pytest-cov>=4.0"]
+test = ["pytest>=7.0", "pytest-cov>=4.0", "jsonschema>=4"]
 dev = ["ruff>=0.2.0", "pyright>=1.1.0", "pre-commit>=3.0"]
 
 [project.urls]
-Homepage = "https://github.com/vaddisrinivas/cc-retrospect"
+Homepage = "https://vaddisrinivas.github.io/cc-retrospect/"
 Repository = "https://github.com/vaddisrinivas/cc-retrospect"
 Documentation = "https://github.com/vaddisrinivas/cc-retrospect/tree/main/docs"
 Issues = "https://github.com/vaddisrinivas/cc-retrospect/issues"
+Changelog = "https://github.com/vaddisrinivas/cc-retrospect/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["cc_retrospect"]
@@ -41,6 +49,7 @@ packages = ["cc_retrospect"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-v --tb=short"
+markers = ["real_data: reads real local ~/.claude data; needs CC_RETROSPECT_REAL_DATA=1"]
 
 [tool.ruff]
 line-length = 200

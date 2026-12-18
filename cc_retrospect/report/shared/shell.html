@@ -1,0 +1,38 @@
+<footer class="ccs-bar" role="contentinfo" aria-label="cc-retrospect">
+  <a class="ccs-brand" href="#" data-ccs-repo target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23 .82.72 1.21 1.87.87 2.33 .66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+    <span>Made with cc-retrospect</span>
+  </a>
+  <span class="ccs-tag" data-ccs-tagline></span>
+  <nav class="ccs-views" aria-label="Report views" data-ccs-views></nav>
+  <button type="button" class="ccs-share" data-ccs-open aria-haspopup="dialog">
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M8 10V1.5M5 4l3-3 3 3M3 8v5.5h10V8"/></svg>
+    <span>Share</span>
+  </button>
+</footer>
+
+<dialog class="ccs-dlg" aria-labelledby="ccs-title">
+  <form method="dialog" class="ccs-x"><button class="ccs-close" aria-label="Close">&times;</button></form>
+  <h2 id="ccs-title">Share your retrospective</h2>
+  <p class="ccs-note">Only totals and fix names are shared. No paths, projects or prompts.</p>
+  <div class="ccs-grid">
+    <div class="ccs-prev"><canvas width="1200" height="630" role="img" aria-label="Share card preview"></canvas></div>
+    <div class="ccs-side">
+      <div class="ccs-tabs" role="tablist" aria-label="Post length">
+        <button type="button" role="tab" id="ccs-t-short" aria-selected="true" aria-controls="ccs-ta" data-ccs-tab="short">Short</button>
+        <button type="button" role="tab" id="ccs-t-long" aria-selected="false" aria-controls="ccs-ta" data-ccs-tab="long" tabindex="-1">Long</button>
+        <span class="ccs-count" data-ccs-count aria-live="off"></span>
+      </div>
+      <textarea id="ccs-ta" class="ccs-ta" rows="7" spellcheck="true" aria-label="Post text"></textarea>
+      <div class="ccs-row">
+        <button type="button" class="ccs-btn ccs-pri" data-ccs-act="native" hidden>Share&hellip;</button>
+        <button type="button" class="ccs-btn" data-ccs-act="text">Copy text</button>
+        <button type="button" class="ccs-btn" data-ccs-act="image" hidden>Copy image</button>
+        <button type="button" class="ccs-btn" data-ccs-act="png">Download PNG</button>
+      </div>
+      <div class="ccs-row ccs-intents" data-ccs-intents></div>
+    </div>
+  </div>
+  <div class="ccs-toast" role="status" aria-live="polite" data-ccs-toast></div>
+</dialog>
+<div class="ccs-toast ccs-gtoast" role="status" aria-live="polite" data-ccs-gtoast></div>

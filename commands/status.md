@@ -1,7 +1,7 @@
 ---
-description: Plugin health check — verify install, hooks, data, and dependencies.
+description: Plugin health check: install, hooks, data and dependencies.
 ---
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py status
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" status
 ```

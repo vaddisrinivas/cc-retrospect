@@ -1,14 +1,17 @@
-.PHONY: test lint format smoke install dev clean help
+.PHONY: test privacy lint format smoke install dev clean help
 
 test:
-	pytest tests/ -v --tb=short
+	.venv/bin/python -m pytest tests/ -v --tb=short
+
+privacy:
+	.venv/bin/python -m pytest tests/test_no_private.py -v --tb=short
 
 lint:
-	ruff check cc_retrospect/ scripts/ tests/
-	pyright --pythonpath ./.venv/bin/python cc_retrospect/ scripts/
+	.venv/bin/ruff check cc_retrospect/ scripts/ tests/
+	.venv/bin/pyright --pythonpath ./.venv/bin/python cc_retrospect/ scripts/
 
 format:
-	ruff format cc_retrospect/ scripts/ tests/
+	.venv/bin/ruff format cc_retrospect/ scripts/ tests/
 
 smoke:
 	python3 scripts/dispatch.py status
@@ -28,7 +31,8 @@ clean:
 
 help:
 	@echo "cc-retrospect development targets:"
-	@echo "  make test       - run pytest"
+	@echo "  make test       - run pytest (repo venv)"
+	@echo "  make privacy    - fail on personal names, home paths, private IPs in the repo"
 	@echo "  make lint       - run ruff + pyright"
 	@echo "  make format     - format code with ruff"
 	@echo "  make smoke      - quick sanity check"

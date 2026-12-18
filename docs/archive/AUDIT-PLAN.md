@@ -389,4 +389,4 @@ After each PR:
 | `tests/test_integration.py` | Main validation (must pass after split) |
 | `tests/test_full_coverage.py` | Edge case coverage (add new tests) |
 | `hooks/hooks.json` | Hook definitions (verify after changes) |
-| `/Users/srinivasvaddi/Projects/later/cc_later/core.py` | cc-later source (Phase 8 reference) |
+| `<home>/Projects/later/cc_later/core.py` | cc-later source (Phase 8 reference) |

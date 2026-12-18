@@ -555,12 +555,19 @@ def run_pre_tool_use(payload: dict, *, config: Config | None = None) -> int:
         live.chain_length = 1; live.bash_chain_warned = False
     live.prev_tool = tool_name
     _save_live_state(config, live)
-    if hints and config.hints.pre_tool:
-        nudge_text = " | ".join(f"{config.messages.prefix} {h}" for h in hints)
+    from cc_retrospect import guard as _guard  # opt-in; silent unless config.guard.enabled
+    g = _guard.check(payload, config)
+    if g and "permissionDecision" in g:
+        print(json.dumps({"hookSpecificOutput": g}))
+        return 0
+    texts = [f"{config.messages.prefix} {h}" for h in hints] if config.hints.pre_tool else []
+    if g:
+        texts.append(g["additionalContext"])
+    if texts:
         response = {
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
-                "additionalContext": nudge_text,
+                "additionalContext": " | ".join(texts),
             }
         }
         print(json.dumps(response))

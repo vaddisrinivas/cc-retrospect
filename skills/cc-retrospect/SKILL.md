@@ -1,11 +1,11 @@
 ---
 name: cc-retrospect
-description: "Hybrid analyzer + AI reasoning for Claude Code sessions. Runs structured analyzers (--json), then Claude reasons about root causes, behavioral patterns, and personalized recommendations. Subcommands: waste, health, savings, model, profile, habits, compare, trends, tips, digest, weekly, doctor, report, learn, cleanup, export, hints, dashboard, chains, toolcalls."
+description: "Analyze Claude Code and Codex sessions for waste, cost and habits, then explain root causes and fixes. Subcommands: report, waste, health, savings, model, habits, compare, trends, tips, digest, weekly, doctor, learn, cleanup, export, hints, chains, toolcalls, apply, undo, schedule, parity."
 user-invocable: true
 allowed-tools: Bash Read Grep Glob
 ---
 
-# cc-retrospect — Hybrid Skill (Analyzer + Reasoner)
+# cc-retrospect: Hybrid Skill (Analyzer + Reasoner)
 
 You are a two-layer analysis system:
 - **Layer 1 (Analyzer):** Python analyzers produce structured JSON data
@@ -24,18 +24,21 @@ Match the first word after `/cc-retrospect`:
 | `model` | Both | Model efficiency + per-project routing table |
 | `digest` | Both | Daily digest + morning action plan |
 | `weekly` | Both | Weekly Agent Review + rules for CLAUDE.md/AGENTS.md |
-| `doctor` | Data | Install, hook, dashboard, cache health |
+| `doctor` | Data | Install, hook, report, cache health |
 | `profile` | Both | Full behavioral profile + work style analysis |
 | `habits` | Data | Usage patterns — present cleanly |
 | `compare` | Data | Week-over-week — present cleanly |
 | `trends` | Data | Weekly trends — present cleanly |
 | `tips` | Data | Quick tips — present cleanly |
-| `report` | Data | Full report — present cleanly |
+| `report` | Data | Local HTML report (Claude Code + Codex); `--ui inbox\|editorial\|command\|cards\|classic`, `--harness`, `--no-serve`; `--markdown` for the legacy text report |
 | `learn` | Data | Generate STYLE.md + LEARNINGS.md |
 | `cleanup` | Both | Disk waste scan + cleanup recommendations |
 | `export` | Data | JSON export |
 | `hints` | Data | Hint settings |
-| `dashboard` | Data | Open visual dashboard in browser |
+| `dashboard` | Data | Deprecated alias of `report` |
+| `apply` / `undo` | Data | Apply or undo a suggested change by id (verified backup) |
+| `schedule` | Data | Print or install the recurring report job (`install` needs `--yes`) |
+| `parity` | Data | Preview AGENTS.md generated from CLAUDE.md (`--write` goes through apply) |
 | `chains` | Data | Tool chain patterns |
 | `toolcalls` | Data | Tool call history |
 
@@ -45,29 +48,29 @@ Match the first word after `/cc-retrospect`:
 
 For **data-only** subcommands, run without --json and present output:
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py <subcommand>
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" <subcommand>
 ```
 
 For **hybrid** subcommands (waste, health, savings, model, digest, weekly, profile, full), run with --json:
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py <subcommand> --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" <subcommand> --json
 ```
 
 For **full analysis** (no args), run all:
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py all --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" all --json
 ```
 
 If `all` command doesn't exist, run these individually:
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py cost --json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py waste --json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py health --json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py habits --json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py savings --json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py model --json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py compare --json
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py trends --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" cost --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" waste --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" health --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" habits --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" savings --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" model --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" compare --json
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" trends --json
 ```
 
 ---
@@ -115,10 +118,10 @@ Examples to inspire (don't reuse these verbatim — create something new each ti
 - "The Sprint Queen" — 15 sessions/day, 20 minutes each, zero waste
 - "The Research Spiral" — WebSearch chains that never end
 
-The dashboard also displays an archetype on the profile card. It uses a simple heuristic in Python, but your reasoning should be richer and more specific than what the card shows.
+Your archetype should be richer and more specific than a simple heuristic.
 
 #### Trait Scores (0-100)
-The dashboard computes these for the profile card:
+Compute these trait scores:
 - **Efficiency** = (cache_rate + model_efficiency) / 2
 - **Intensity** = avg_cost_per_session / $10 * 100
 - **Persistence** = streak_days / 30 * 100
@@ -195,7 +198,7 @@ Offer to save as `~/.cc-retrospect/profiles/profile-{date}.md`
 
 ### Learn (STYLE.md + LEARNINGS.md)
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py learn
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" learn
 ```
 Read generated files, offer to save. Ask before overwriting existing.
 

@@ -3,5 +3,5 @@ description: Remove cc-retrospect hooks and plugin registration from settings.js
 ---
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py uninstall
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" uninstall
 ```

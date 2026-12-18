@@ -22,7 +22,7 @@ scripts/dispatch.py
                 ├─ run_waste()
                 ├─ run_health()
                 ├─ run_reset()
-                └─ ... (24 total)
+                └─ ... (see _DISPATCH in scripts/dispatch.py)
                     │
                     └─→ _render() ─→ Analyzers
                          │
@@ -238,3 +238,53 @@ All tests in `tests/`. Use patterns:
 - `load_all_sessions(config)` to read cache
 
 Run: `make test`
+
+## v4 pipeline
+
+```
+Claude JSONL + Codex JSONL -> parsers.py -> pipeline.build_report -> report.json (schema v1)
+  -> report/render.py (5 self-contained HTML files) -> report/serve.py (127.0.0.1, per-run token)
+  -> apply.py / undo (verified backups in ~/.cc-retrospect/backups/)
+```
+
+| Module | Role |
+|---|---|
+| `pipeline.py`, `report_builder.py`, `schema_v1.py` | Build and validate the report (`data/report.v1.schema.json`, suggested changes in `data/changes.json`) |
+| `report/render.py` | Render the HTML pages from `report/assets/`, `report/variants/` and `report/shared/` |
+| `report/serve.py` | Serve a saved report directory and expose the Apply/Undo API |
+| `apply.py` | Apply and undo changes; state in `apply_state.json`, backups in `backups/<ts>-<id>/` |
+| `guard.py` | Opt-in PreToolUse rules H1-H6 and loop breaker (Claude and Codex payloads) |
+| `schedule.py` | launchd / systemd / cron text for the recurring report |
+| `parity.py` | AGENTS.md generated from CLAUDE.md |
+
+## Render path
+
+`render(report, out_dir, ui)` in `cc_retrospect/report/render.py`:
+
+1. `ui` must be one of `inbox`, `editorial`, `command`, `cards`, `classic`. An unknown value logs a warning and falls back to the default (`inbox`).
+2. The report dict is serialised once into a data blob that is inlined into each page.
+3. For every name in `UIS` it builds a page and writes `ui-<name>.html`. Every run writes all five files.
+4. `index.html` is a copy of the page for the chosen `ui`. `report.json` and `VENDOR.md` are written next to them. All writes are atomic (temp file, then rename).
+
+Asset lookup (`_read`): `variants/<ui>/<name>` wins over `assets/<name>`. `classic` has no variants directory, so it always reads `assets/` (`template.html`, `report.css`, `report.js`, `extras.js`, `echarts.min.js`). A variant only needs the files it changes.
+
+Shared head and shell injection (`_page`), same for every view:
+
+- `shared/head.html` is inserted before `</head>`: share and Open Graph meta tags, the view list, the repo link.
+- `shared/share.css`, `shared/shell.html` and `shared/share.js` are inserted before `</body>`: the footer bar with the view switcher and the Share dialog (the card holds totals and fix names only).
+- Placeholders such as `{{OG_TITLE}}` are HTML-escaped when filled. The `{{TOKEN}}` meta placeholder is left alone for the server.
+- The template markers `/*CSS*/`, `/*ECHARTS*/`, `/*JS*/` and `/*DATA*/` are replaced in a single pass, so substituted content is never rescanned. A template without a marker never loads that asset.
+
+## Serve routes
+
+`report/serve.py` binds `127.0.0.1` on a random port and generates a token per run. Requests whose `Host` or `Origin` is not local get 403.
+
+| Method | Route | Notes |
+|---|---|---|
+| GET | `/`, `/index.html` | The chosen view; the server fills the token into the meta tag |
+| GET | `/ui-<name>.html` | Any of the five views |
+| GET | `/report.json` | The current report |
+| POST | `/api/apply`, `/api/undo`, `/api/undo-all` | Apply or undo changes; need the `X-Retrospect-Token` header |
+| POST | `/api/magic` | Only when a magic handler is configured; same header |
+
+A missing or wrong token returns 403. Request bodies over the size limit return 413 and invalid JSON returns 400.

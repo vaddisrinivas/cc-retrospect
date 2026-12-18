@@ -121,7 +121,7 @@ logger = logging.getLogger("cc_retrospect")
 
 ```python
 # Extract these constants:
-- _PROJECT_PREFIX_RE = re.compile(r"^/Users/[^/]+/Projects/") (line 272)
+- _PROJECT_PREFIX_RE = re.compile(r"^<home>/Projects/") (line 272)
 
 # Extract these functions:
 - display_project(proj_path: str) (line 275)

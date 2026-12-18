@@ -1,0 +1,12 @@
+{
+  "name": "cc-retrospect",
+  "interface": { "displayName": "cc-retrospect" },
+  "plugins": [
+    {
+      "name": "cc-retrospect",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

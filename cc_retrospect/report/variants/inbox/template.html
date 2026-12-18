@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="retrospect-token" content="{{TOKEN}}">
+<title>Retrospect: inbox</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<a class="skip" href="#list">Skip to fixes</a>
+<header class="top">
+  <div class="brand"><span class="mark" aria-hidden="true"></span>retrospect</div>
+  <div id="win" class="win"></div>
+  <div class="grow"></div>
+  <span class="keys" aria-hidden="true"><kbd>j</kbd><kbd>k</kbd> move <kbd>↵</kbd> open <kbd>a</kbd> apply <kbd>u</kbd> undo</span>
+  <button class="ghost" id="helpBtn" aria-label="Keyboard shortcuts"><kbd>?</kbd></button>
+  <button class="ghost" id="themeBtn" aria-label="Toggle dark mode"></button>
+</header>
+<main>
+  <section class="strip" id="strip" aria-label="Summary"></section>
+  <p class="ro" id="ro" hidden>Read-only: open through the cc-retrospect local server to apply</p>
+  <div id="list"></div>
+  <details class="more" id="more"><summary>Details <span>Claude Code vs Codex, activity, setup, how the numbers add up</span></summary><div id="moreBody"></div></details>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Change details" hidden></aside>
+<dialog id="help">
+  <h2>Keyboard</h2>
+  <dl>
+    <dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next / previous fix</dd>
+    <dt><kbd>Enter</kbd></dt><dd>Open details</dd>
+    <dt><kbd>a</kbd></dt><dd>Apply the current fix</dd>
+    <dt><kbd>u</kbd></dt><dd>Undo the current fix</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close drawer or this panel</dd>
+    <dt><kbd>?</kbd></dt><dd>Show this panel</dd>
+  </dl>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+<div id="toasts" class="toasts" aria-live="polite" role="status"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*JS*/</script>
+</body>
+</html>

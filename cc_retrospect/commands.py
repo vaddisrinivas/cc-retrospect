@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import time
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -61,13 +62,8 @@ def _doctor_snapshot(config: Config) -> dict[str, str | int | bool]:
         except OSError:
             settings_mentions = 0
 
-    dashboard_online = False
-    try:
-        from urllib.request import urlopen
-        with urlopen("http://127.0.0.1:7731/api/health", timeout=0.25) as resp:
-            dashboard_online = resp.getcode() == 200
-    except OSError:
-        dashboard_online = False
+    reports_dir = config.data_dir / "reports"
+    report_count = len([d for d in reports_dir.iterdir() if d.is_dir()]) if reports_dir.is_dir() else 0
 
     return {
         "data_dir": str(config.data_dir),
@@ -84,8 +80,8 @@ def _doctor_snapshot(config: Config) -> dict[str, str | int | bool]:
         "cache_size_bytes": cache_size,
         "cache_size": _format_bytes(cache_size),
         "command_files": command_files,
-        "dashboard_url": "http://127.0.0.1:7731/",
-        "dashboard_online": dashboard_online,
+        "reports_dir": str(reports_dir),
+        "report_count": report_count,
     }
 
 
@@ -237,7 +233,7 @@ def run_status(payload: dict | None = None, *, config: Config | None = None) -> 
     # Data dir
     data_exists = config.data_dir.exists()
     lines.append(f"Data directory: {config.data_dir} ({'exists' if data_exists else 'MISSING'})")
-    lines.append(f"Dashboard: {doctor['dashboard_url']} ({'online' if doctor['dashboard_online'] else 'offline'})")
+    lines.append(f"Reports: {doctor['reports_dir']} ({doctor['report_count']} saved)")
     # Session count
     cache_path = config.data_dir / "sessions.jsonl"
     session_count = 0
@@ -290,7 +286,7 @@ def run_status(payload: dict | None = None, *, config: Config | None = None) -> 
 
 
 def run_doctor(payload: dict | None = None, *, config: Config | None = None) -> int:
-    """Install doctor — show hook, dashboard, config, cache, and command health."""
+    """Install doctor — show hook, report, config, cache, and command health."""
     payload = payload or {}
     config = config or load_config()
     snap = _doctor_snapshot(config)
@@ -305,7 +301,7 @@ def run_doctor(payload: dict | None = None, *, config: Config | None = None) -> 
         ("Settings", f"{snap['settings_path']} ({'found' if snap['settings_found'] else 'not found'})"),
         ("Hook refs", str(snap["settings_hook_mentions"])),
         ("Hook manifest", f"{snap['hooks_manifest']} ({'ok' if snap['hooks_manifest_ok'] else 'missing'})"),
-        ("Dashboard", f"{snap['dashboard_url']} ({'online' if snap['dashboard_online'] else 'offline'})"),
+        ("Reports", f"{snap['reports_dir']} ({snap['report_count']} saved)"),
         ("Cache", f"{snap['cache_path']} ({snap['cache_size']})"),
         ("Command files", str(snap["command_files"])),
     ]
@@ -316,8 +312,8 @@ def run_doctor(payload: dict | None = None, *, config: Config | None = None) -> 
         lines.append("- [~] Claude settings.json not found. If this is a marketplace install, run status from inside Claude Code after install.")
     elif int(snap["settings_hook_mentions"]) == 0:
         lines.append("- [~] settings.json has no cc-retrospect hook references. Reinstall or run the installer.")
-    if not snap["dashboard_online"]:
-        lines.append("- [i] Dashboard is offline. Run `/cc-retrospect:dashboard` when you want the local UI.")
+    if not snap["report_count"]:
+        lines.append("- [i] No reports yet. Run `/cc-retrospect:report` to build one.")
     if snap["hooks_manifest_ok"] and int(snap["command_files"]) >= 20:
         lines.append("- [i] Local plugin files look present.")
     print("\n".join(lines))
@@ -479,9 +475,9 @@ def run_all(payload: dict | None = None, *, config: Config | None = None) -> int
     return 0
 
 def run_dashboard(payload: dict | None = None, *, config: Config | None = None) -> int:
-    """Generate and open the cc-retrospect dashboard."""
-    from cc_retrospect.dashboard import run_dashboard as _run
-    return _run(payload, config=config)
+    """Deprecated alias: the dashboard was replaced by the v1 report."""
+    print("note: `dashboard` is deprecated since 4.0.0; running `report`.", file=sys.stderr)
+    return run_handsfree_report(payload, config=config)
 
 
 def run_chains(payload: dict | None = None, *, config: Config | None = None) -> int:
@@ -601,4 +597,129 @@ def run_toolcalls(payload: dict | None = None, *, config: Config | None = None) 
     if len(rows) > 100:
         lines.append(f"\n_(showing 100 of {len(rows)})_")
     print("\n".join(lines))
+    return 0
+
+
+# ---------------------------------------------------------------------------
+# Hands-free (v4): report / apply / undo / schedule / parity / guard
+# ---------------------------------------------------------------------------
+
+def _out(payload: dict, result) -> None:
+    print(json.dumps(result, indent=1) if payload.get("json") else
+          (result if isinstance(result, str) else "\n".join(f"{k}: {v}" for k, v in result.items() if v not in (None, ""))))
+
+
+def run_handsfree_report(payload: dict | None = None, *, config: Config | None = None) -> int:
+    """Build the hands-free report, write it, optionally serve it and notify. `--markdown` runs the legacy report."""
+    payload = payload or {}
+    if payload.get("markdown"):
+        return run_report(payload, config=config)
+    config = config or load_config()
+    from cc_retrospect import apply as _apply
+    from cc_retrospect import pipeline
+    harness = payload.get("harness", "all")
+    report = pipeline.build_report(config, harness=harness, days=payload.get("days"))
+    out_dir = config.data_dir / "reports" / time.strftime("%Y%m%d-%H%M%S")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pipeline.write_report(report, out_dir)
+    from cc_retrospect.report.render import render as _render_html
+    from cc_retrospect.report.serve import serve as _serve
+    ui = payload.get("ui") or config.report.ui
+    html = _render_html(report, out_dir, ui)
+    print(f"Report saved to {html}")
+    changes = pipeline.load_changes()
+    for r in _apply.auto_apply_low_risk(config, changes):
+        print(f"auto-applied {r['id']}: {r['status']}")
+    if payload.get("notify"):
+        from cc_retrospect.hooks import _send_notification
+        n = len(report.get("findings", [])) if isinstance(report, dict) else 0
+        _send_notification(config, "report", f"cc-retrospect report ready: {n} findings", {"findings": n, "path": str(html)}, use_claude=False)
+    if payload.get("no_serve"):
+        return 0
+    server, url, _token = _serve(
+        out_dir,
+        apply_fn=lambda cid: _apply.apply_change(cid, config=config, changes=changes),
+        undo_fn=lambda cid: _apply.undo_change(cid, config=config, changes=changes),
+        undo_all_fn=lambda: _apply.undo_all(config, changes),
+        ui=ui,
+        open_browser=bool(payload.get("open")),
+    )
+    print(f"Serving {url}  (Ctrl-C to stop)", flush=True)
+    try:
+        while True:
+            time.sleep(3600)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.shutdown()
+        server.server_close()
+    return 0
+
+
+def _change_cmd(payload: dict, config: Config | None, fn_name: str) -> int:
+    config = config or load_config()
+    ids = payload.get("args") or []
+    if not ids:
+        print(f"usage: dispatch.py {fn_name.split('_')[0]} <change-id>", file=sys.stderr)
+        return 1
+    from cc_retrospect import apply as _apply
+    res = getattr(_apply, fn_name)(ids[0], config=config)
+    _out(payload, res)
+    return 0 if res["ok"] else 1
+
+
+def run_apply(payload: dict | None = None, *, config: Config | None = None) -> int:
+    """Apply a catalogue change by id (backup first, undoable)."""
+    return _change_cmd(payload or {}, config, "apply_change")
+
+
+def run_undo(payload: dict | None = None, *, config: Config | None = None) -> int:
+    """Undo a previously applied change by id (restores the backup byte-for-byte)."""
+    return _change_cmd(payload or {}, config, "undo_change")
+
+
+def run_schedule(payload: dict | None = None, *, config: Config | None = None) -> int:
+    """`schedule [print|install]`: print the unit text (default) or install it. Install needs --yes."""
+    payload = payload or {}
+    config = config or load_config()
+    from cc_retrospect import schedule
+    sub = (payload.get("args") or ["print"])[0]
+    if sub not in ("print", "install"):
+        print("usage: dispatch.py schedule [print|install] [--yes]", file=sys.stderr)
+        return 1
+    res = schedule.install(config, dry_run=not (sub == "install" and payload.get("yes")), activate=bool(payload.get("yes")))
+    print(res["text"], end="")
+    if sub == "install" and res["dry_run"]:
+        print("(dry run: pass --yes to write)", file=sys.stderr)
+    return 0 if res["ok"] else 1
+
+
+def run_parity(payload: dict | None = None, *, config: Config | None = None) -> int:
+    """Preview CLAUDE.md -> AGENTS.md as a unified diff; `--write` applies it via backup + undo."""
+    payload = payload or {}
+    config = config or load_config()
+    from pathlib import Path as _P
+    from cc_retrospect import parity
+    src, dst = parity.default_paths(config)
+    src = _P(payload["source"]) if payload.get("source") else src
+    dst = _P(payload["target"]) if payload.get("target") else dst
+    if not src.is_file():
+        print(f"source not found: {src}", file=sys.stderr)
+        return 1
+    d = parity.diff(src, dst)
+    print(d or "in sync", end="" if d else "\n")
+    if payload.get("write") and d:
+        res = parity.write(src, dst, config=config)
+        _out(payload, res)
+        return 0 if res["ok"] else 1
+    return 0
+
+
+def run_guard(payload: dict | None = None, *, config: Config | None = None) -> int:
+    """Hook entry (stdin JSON): PreToolUse guard rules. Silent unless guard.enabled."""
+    config = config or load_config()
+    from cc_retrospect import guard
+    out = guard.check(payload or {}, config)
+    if out:
+        print(json.dumps({"hookSpecificOutput": out}))
     return 0

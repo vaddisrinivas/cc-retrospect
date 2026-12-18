@@ -47,6 +47,29 @@ def _make_summary(**overrides):
 class TestWasteAnalyzer:
     """Waste detection from session summaries."""
 
+    def test_missing_and_observed_coverage(self):
+        from cc_retrospect.core import HealthAnalyzer, WasteAnalyzer, default_config
+
+        config = default_config()
+        for analyzer in (WasteAnalyzer(), HealthAnalyzer()):
+            assert analyzer.analyze([], config).sections[0].rows == [("Sessions analyzed", "0")]
+        result = WasteAnalyzer().analyze([_make_summary(tool_counts={"Read": 1})], config)
+        assert dict(result.sections[1].rows) == {"Sessions analyzed": "1", "Sessions with tool calls": "1"}
+
+    def test_github_counts_real_hosts_and_normalizes_variants(self):
+        from cc_retrospect.core import WasteAnalyzer, default_config
+
+        sessions = [_make_summary(webfetch_domains={
+            "GITHUB.COM.": 2, "github.com": 3, "api.github.com": 1,
+            "github.com.example.org": 8, "notgithub.com": 5,
+        })]
+        result = WasteAnalyzer().analyze(sessions, default_config())
+        assert dict(result.sections[0].rows)["WebFetch to GitHub (use gh CLI)"] == "6"
+        recommendation = next(r for r in result.recommendations if "to github.com" in r.description)
+        assert "5 WebFetch calls" in recommendation.description
+        assert "across 1 sessions" in recommendation.description
+        assert not recommendation.estimated_savings
+
     def test_detects_webfetch_github(self):
         from cc_retrospect.core import WasteAnalyzer, default_config
         sessions = [_make_summary(webfetch_domains={"github.com": 50})]

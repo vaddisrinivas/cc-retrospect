@@ -23,3 +23,7 @@ CLAUDE.local.md
 
 # Orchestry state
 .orchestry
+
+# Local tooling
+graphify-out/
+.serena/

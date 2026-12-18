@@ -2,6 +2,35 @@
 
 All notable changes to cc-retrospect.
 
+## 4.0.0 (2026-12-16)
+
+A hands-free retrospective for Claude Code and Codex: one local report, fixes you can apply and undo, and a public site with the research behind it.
+
+**Added**
+- Five report views: `inbox` (default), `editorial`, `command`, `cards` and `classic`. Pick one with `report --ui NAME` or `REPORT__UI`. Every run writes all five as `ui-<name>.html`, linked by a view switcher.
+- Share card: totals and fix names only (no paths, projects or prompts), with Open Graph meta tags on every view.
+- Codex ingest: Codex sessions are read alongside Claude Code (`--harness claude|codex|all`; `HARNESS__CODEX_HOME`, else `$CODEX_HOME`, else `~/.codex`).
+- Report schema v1 (`cc_retrospect/data/report.v1.schema.json`) and one self-contained HTML report in `~/.cc-retrospect/reports/<timestamp>/`, served on 127.0.0.1 with a per-run token and Proceed/Undo per change.
+- `apply <id>` and `undo <id>`: suggested changes with verified backups in `~/.cc-retrospect/backups/<timestamp>-<id>/`.
+- Auto-apply is off by default: `APPLY__AUTO_LOW_RISK=false`, so a report never changes files unless you opt in.
+- Opt-in guard (`GUARD__ENABLED`, default off): rules H1-H6 plus a loop breaker, for Claude Code (PreToolUse hook) and Codex (`$CODEX_HOME/hooks.json` via `apply guard-codex` or `guard-codex-home`).
+- `schedule print|install --yes`: launchd, systemd user timer or cron text for a weekly report.
+- `parity`: `AGENTS.md` generated from `CLAUDE.md` as a diff preview; `--write` goes through apply.
+- Site on GitHub Pages and the research "Hungry Harnesses: Claude Code vs Codex in 612,050 tool calls".
+- Codex plugin manifest (`.codex-plugin/plugin.json`) and marketplace entry (`.agents/plugins/marketplace.json`).
+- `tests/test_no_private.py` and `make privacy`: fail on personal names, home paths, emails and private IPs in tracked and untracked files, including `site/` and `demo-assets/`.
+
+**Changed**
+- `report` builds the v4 report; the old text report is `report --markdown`.
+- README, package keywords and plugin manifests rewritten for discovery.
+
+**Removed**
+- The dashboard (`dashboard.py`, `dashboard_server.py`, `dashboard_template.html`, `gif.worker.js`, port 7731 and its HTTP API). `/cc-retrospect:dashboard` stays as a deprecated alias that runs `report`.
+- `doctor --json` drops `dashboard_url` and `dashboard_online`; it adds `reports_dir` and `report_count`. `status` prints a `Reports:` line instead of `Dashboard:`.
+
+**Compatible**
+- `~/.cc-retrospect/config.env` keys and `sessions.jsonl` are unchanged and still read.
+
 ## 3.2.0 — 2026-12-04
 
 - Notifications: new `cc_retrospect/notify.py`. Budget-tier and waste (session ≥ $5) alerts are built in, worded by

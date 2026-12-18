@@ -8,7 +8,7 @@ These fire silently — no commands needed.
 |---|---|---|
 | **Stop** | Session ends | Caches session summary (cost, tokens, tools, frustration) |
 | **SessionStart** | Session begins | Shows last-session recap + daily digest on first session of new day |
-| **PreToolUse** | Before WebFetch/Agent/Bash | Warns: GitHub URL → use `gh`, simple search → use Grep, Bash chain → combine |
+| **PreToolUse** | Before WebFetch/Agent/Bash | Warns: GitHub URL → use `gh`, simple search → use Grep, Bash chain → combine. Also runs the opt-in guard (rules H1-H6, loop breaker) when `GUARD__ENABLED=true` (default off) |
 | **PostToolUse** | After every tool | Nudges `/compact` at 150+ calls, warns on subagent overuse |
 | **UserPromptSubmit** | Before prompt sent | Warns on oversized pastes (>1000 chars with high newline density) |
 | **PreCompact** | Before compaction | Logs compaction event |
@@ -16,12 +16,12 @@ These fire silently — no commands needed.
 
 ## Commands
 
-All commands support `--json` for structured output, `--project NAME` to filter by project, and `--days N` to scope to recent days.
+The analysis commands (`cost`, `habits`, `health`, `waste`, `tips`, `compare`, `savings`, `model`, `digest`, `weekly`, `chains`, `toolcalls`, `export`, `all`) take `--json` for structured output, `--project NAME` to filter by project and `--days N` to scope to recent days. `apply`, `undo` and `doctor` also take `--json`. Every command takes `--help`, which prints usage and runs nothing.
 
 | Command | What it does |
 |---|---|
 | `/cc-retrospect:cost` | Cost by project, model, and time period. What-if Sonnet savings. |
-| `/cc-retrospect:dashboard` | Local dashboard with Agent Diary, analytics, trends, profile card, Magic Create |
+| `/cc-retrospect:dashboard` | Deprecated alias of `report` (prints a deprecation note, then runs it) |
 | `/cc-retrospect:habits` | Session lengths, peak hours, tool usage, frustration signals |
 | `/cc-retrospect:health` | Long sessions, subagent overuse, cost velocity, cache hit rate |
 | `/cc-retrospect:waste` | WebFetch to GitHub, tool chains, oversized prompts, model mismatch |
@@ -31,12 +31,16 @@ All commands support `--json` for structured output, `--project NAME` to filter 
 | `/cc-retrospect:model` | Model efficiency — which sessions wasted Opus on simple tasks |
 | `/cc-retrospect:digest` | Yesterday's full digest with model + savings analysis |
 | `/cc-retrospect:weekly` | Weekly Agent Review: spend, habits, and rules to add to CLAUDE.md/AGENTS.md |
-| `/cc-retrospect:doctor` | Install doctor: hooks, dashboard, config, cache, command files |
+| `/cc-retrospect:doctor` | Install doctor: hooks, reports, config, cache, command files |
 | `/cc-retrospect:chains` | Tool chain patterns ranked by frequency and depth |
-| `/cc-retrospect:toolcalls` | Tool call history with tool and error filters |
+| `/cc-retrospect:toolcalls` | Tool call history. `--tool NAME` keeps one tool, `--errors` keeps failed calls only. Default window: 7 days. |
 | `/cc-retrospect:trends` | Weekly trend tracking. Use `--backfill` to seed from historical data. |
 | `/cc-retrospect:learn` | Analyze your messages, generate STYLE.md + LEARNINGS.md |
-| `/cc-retrospect:report` | Full markdown report saved to `~/.cc-retrospect/reports/` |
+| `/cc-retrospect:report` | v4 report (Claude + Codex): one self-contained HTML in `~/.cc-retrospect/reports/<timestamp>/`, served on 127.0.0.1 with Apply/Undo per suggested change. Flags: `--harness claude\|codex\|all`, `--no-serve`, `--open`, `--notify`, `--ui inbox\|editorial\|command\|cards\|classic` (default `inbox`; every view is also written as `ui-<name>.html`), `--markdown` (legacy text report), `--days N`. `--harness`, `--ui` and `--days` are checked: a bad value exits 2. `report` only writes under `~/.cc-retrospect/reports/` and never changes your config files unless `APPLY__AUTO_LOW_RISK=true` ([configuration](configuration.md)). |
+| `/cc-retrospect:apply <id>` | Apply one suggested change (e.g. `guard-claude`, `guard-codex`, `guard-codex-home`, `rules-generator`, `skills-parity`, `uv-frozen`, `git-fsmonitor`, `git-delta`). Verified backup first. Exit 0 when applied or already in effect; exit 1 on an unknown id, a failed step (rolled back) or a manual change (`rules-generator` prints what to run instead of editing). |
+| `/cc-retrospect:undo <id>` | Restore the backup made by `apply` (`~/.cc-retrospect/backups/<timestamp>-<id>/`). Exit 0 when restored or when there is nothing to undo; exit 1 on an unknown id or a conflict (a later change edited the same file; undo that one first). `parity --write` is undone with `undo parity-agents-md`, `schedule install --yes` with `undo schedule`. |
+| `/cc-retrospect:schedule` | `print` shows the recurring `report --harness all --notify` job (launchd plist on macOS, systemd user timer on Linux, cron line otherwise); `install --yes` writes it through apply (backed up, undoable). Default: weekly, Monday 09:00. Cron is print-only. |
+| `/cc-retrospect:parity` | Diff preview of an AGENTS.md generated from CLAUDE.md. `--write` goes through apply. `--source P`, `--target P` override paths. |
 | `/cc-retrospect:export` | Dump all session data as JSON (pipeable) |
 | `/cc-retrospect:status` | Plugin health check — verify install, data, dependencies |
 | `/cc-retrospect:config` | Show current config values, verify overrides are loading |
@@ -45,6 +49,8 @@ All commands support `--json` for structured output, `--project NAME` to filter 
 | `/cc-retrospect:uninstall` | Remove hooks and plugin registration from settings.json |
 
 ### Flags
+
+Exit codes: 0 success, 1 failure (unknown command, `apply`/`undo` could not finish, missing source for `parity`, bad `schedule` argument), 2 invalid flag value or unknown flag.
 
 ```bash
 # JSON output (pipeable)

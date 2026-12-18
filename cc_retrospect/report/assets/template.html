@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="retrospect-token" content="{{TOKEN}}">
+<title>cc-retrospect</title>
+<style>/*CSS*/</style></head>
+<body><main>
+<div class="bar"><b><svg class="i" viewBox="0 0 24 24" style="font-size:22px;color:var(--time)"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>cc-retrospect</b><span class="sp"></span><span class="pill mono" id="win"></span><button class="pill" id="mode" type="button" aria-label="Toggle light or dark mode"></button></div>
+<nav class="tabs" role="tablist" id="tabs"></nav>
+<div class="pane" id="p-report" role="tabpanel">
+<div id="verdict"></div>
+<div class="hero" id="hero"></div>
+<section><h2 id="h-duel"></h2><div class="duel" id="duel"></div></section>
+<section><h2 id="h-tree"></h2><div class="split"><div class="panel"><div id="tree" class="chart"></div></div><div class="panel" id="drill"></div></div></section>
+<section><h2 id="h-flow"></h2><div class="panel"><div class="cards" id="cards"></div></div></section>
+<section><h2 id="h-cal"></h2><div class="panel cal" id="cal"></div></section>
+<section><h2 id="h-setup"></h2><div class="facts"><div class="panel"><div class="badges" id="parity"></div></div><div class="panel"><div class="pt">Startup context (tokens)</div><div id="ctx" class="chart"></div></div></div></section>
+</div>
+<div class="pane" id="p-diary" role="tabpanel" hidden></div>
+<div class="pane" id="p-themes" role="tabpanel" hidden></div>
+<div class="pane" id="p-share" role="tabpanel" hidden></div>
+<div class="pane" id="p-magic" role="tabpanel" hidden></div>
+</main>
+<div class="pbar" id="pbar"></div>
+<dialog id="sheet"></dialog>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*ECHARTS*/</script>
+<script>/*JS*/</script>
+</body></html>

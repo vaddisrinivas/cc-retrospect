@@ -33,30 +33,61 @@ def _is_valid_session_id(session_id: str) -> bool:
     return bool(re.match(r'^[a-zA-Z0-9_-]{1,128}$', session_id))
 
 
-def load_all_sessions(config: Config, project_filter: str | None = None) -> list[SessionSummary]:
-    from cc_retrospect.parsers import iter_project_sessions
+def load_all_sessions(config: Config, project_filter: str | None = None, harness: str = "all") -> list[SessionSummary]:
+    """harness: "all" | "claude" | "codex". Cache lines without a harness field load as claude."""
+    from cc_retrospect.parsers import iter_project_sessions, iter_codex_sessions, analyze_codex_session, codex_session_key
     from cc_retrospect.utils import display_project
 
+    from cc_retrospect.parsers import PARSE_V
+
     cache_path = config.data_dir / "sessions.jsonl"
-    cached: dict[str, SessionSummary] = {}
+    cached: dict[tuple[str, str], SessionSummary] = {}
+    dirty = False  # duplicates or stale-parser rows on disk: rewrite compacted
     if cache_path.exists():
         for entry in iter_jsonl(cache_path):
             try:
                 s = SessionSummary.model_validate(entry)
-                cached[s.session_id] = s
             except (ValueError, json.JSONDecodeError) as e:
                 logger.debug("Skipping malformed cache entry: %s", e)
+                dirty = True
+                continue
+            if s.parse_v < PARSE_V or not s.src:
+                dirty = True  # written by an older parser: drop so it is re-parsed
+                continue
+            if (s.harness, s.src) in cached:
+                dirty = True
+            cached[(s.harness, s.src)] = s
     sessions, new_summaries = [], []
-    for proj_name, jsonl_path in iter_project_sessions(config.claude_dir):
+    claude_paths = iter_project_sessions(config.claude_dir) if harness in ("all", "claude") else ()
+    for proj_name, jsonl_path in claude_paths:
         if project_filter and project_filter.lower() not in display_project(proj_name).lower():
             continue
-        key = jsonl_path.stem
-        if key in cached:
-            sessions.append(cached[key])
-        else:
+        summary = cached.get(("claude", jsonl_path.stem))
+        if summary is None:
             summary = analyze_session(jsonl_path, proj_name, config)
-            sessions.append(summary); new_summaries.append(summary)
-    if new_summaries:
+            cached[("claude", summary.src)] = summary
+            new_summaries.append(summary)
+        sessions.append(summary)
+    codex_paths = iter_codex_sessions(config.codex_sessions_dir) if harness in ("all", "codex") else ()
+    for jsonl_path in codex_paths:
+        key = codex_session_key(jsonl_path)
+        summary = cached.get(("codex", key))
+        if summary is None:
+            summary = analyze_codex_session(jsonl_path, config)
+            if summary is None:
+                continue
+            cached[("codex", key)] = summary
+            new_summaries.append(summary)
+        if project_filter and project_filter.lower() not in display_project(summary.project).lower():
+            continue
+        sessions.append(summary)
+    if dirty:
+        config.data_dir.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", dir=config.data_dir, delete=False, suffix=".tmp", encoding="utf-8") as f:
+            for s in cached.values(): f.write(s.model_dump_json() + "\n")
+            tmp = f.name
+        os.replace(tmp, cache_path)
+    elif new_summaries:
         config.data_dir.mkdir(parents=True, exist_ok=True)
         with open(cache_path, "a", encoding="utf-8") as f:
             for s in new_summaries: f.write(s.model_dump_json() + "\n")

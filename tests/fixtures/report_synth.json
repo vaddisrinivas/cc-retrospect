@@ -1,0 +1,3040 @@
+{
+ "version": "1.0.0",
+ "generated_at": "2026-01-31T12:00:00Z",
+ "window": {
+  "from": "2026-01-01",
+  "to": "2026-01-30"
+ },
+ "harnesses": [
+  {
+   "id": "claude",
+   "version": "0.0.0",
+   "calls": 4200,
+   "sessions": 60,
+   "est_hours": 120,
+   "est_tokens": 9000000,
+   "est_usd": 300,
+   "daily": [
+    {
+     "date": "2026-01-01",
+     "calls": 262,
+     "est_hours": 1.4,
+     "est_tokens": 38037
+    },
+    {
+     "date": "2026-01-02",
+     "calls": 151,
+     "est_hours": 2.94,
+     "est_tokens": 26627
+    },
+    {
+     "date": "2026-01-03",
+     "calls": 145,
+     "est_hours": 2.83,
+     "est_tokens": 13499
+    },
+    {
+     "date": "2026-01-04",
+     "calls": 310,
+     "est_hours": 1.08,
+     "est_tokens": 15628
+    },
+    {
+     "date": "2026-01-05",
+     "calls": 306,
+     "est_hours": 4.11,
+     "est_tokens": 16952
+    },
+    {
+     "date": "2026-01-06",
+     "calls": 218,
+     "est_hours": 3.31,
+     "est_tokens": 49908
+    },
+    {
+     "date": "2026-01-07",
+     "calls": 373,
+     "est_hours": 2.39,
+     "est_tokens": 51050
+    },
+    {
+     "date": "2026-01-08",
+     "calls": 140,
+     "est_hours": 4.23,
+     "est_tokens": 23584
+    },
+    {
+     "date": "2026-01-09",
+     "calls": 183,
+     "est_hours": 1.27,
+     "est_tokens": 24339
+    },
+    {
+     "date": "2026-01-10",
+     "calls": 479,
+     "est_hours": 1.52,
+     "est_tokens": 35264
+    },
+    {
+     "date": "2026-01-11",
+     "calls": 401,
+     "est_hours": 2.29,
+     "est_tokens": 33909
+    },
+    {
+     "date": "2026-01-12",
+     "calls": 147,
+     "est_hours": 1.04,
+     "est_tokens": 20238
+    },
+    {
+     "date": "2026-01-13",
+     "calls": 419,
+     "est_hours": 2.51,
+     "est_tokens": 24565
+    },
+    {
+     "date": "2026-01-14",
+     "calls": 377,
+     "est_hours": 2.61,
+     "est_tokens": 23990
+    },
+    {
+     "date": "2026-01-15",
+     "calls": 469,
+     "est_hours": 3.6,
+     "est_tokens": 21763
+    },
+    {
+     "date": "2026-01-16",
+     "calls": 372,
+     "est_hours": 2.9,
+     "est_tokens": 47005
+    },
+    {
+     "date": "2026-01-17",
+     "calls": 440,
+     "est_hours": 1.95,
+     "est_tokens": 51206
+    },
+    {
+     "date": "2026-01-18",
+     "calls": 171,
+     "est_hours": 2.47,
+     "est_tokens": 42285
+    },
+    {
+     "date": "2026-01-19",
+     "calls": 186,
+     "est_hours": 2.76,
+     "est_tokens": 13568
+    },
+    {
+     "date": "2026-01-20",
+     "calls": 414,
+     "est_hours": 3.86,
+     "est_tokens": 34921
+    },
+    {
+     "date": "2026-01-21",
+     "calls": 505,
+     "est_hours": 2.05,
+     "est_tokens": 39811
+    },
+    {
+     "date": "2026-01-22",
+     "calls": 381,
+     "est_hours": 3.12,
+     "est_tokens": 30248
+    },
+    {
+     "date": "2026-01-23",
+     "calls": 489,
+     "est_hours": 4.58,
+     "est_tokens": 30963
+    },
+    {
+     "date": "2026-01-24",
+     "calls": 412,
+     "est_hours": 1.04,
+     "est_tokens": 40059
+    },
+    {
+     "date": "2026-01-25",
+     "calls": 404,
+     "est_hours": 4.77,
+     "est_tokens": 44876
+    },
+    {
+     "date": "2026-01-26",
+     "calls": 245,
+     "est_hours": 2.34,
+     "est_tokens": 38746
+    },
+    {
+     "date": "2026-01-27",
+     "calls": 129,
+     "est_hours": 2.65,
+     "est_tokens": 18721
+    },
+    {
+     "date": "2026-01-28",
+     "calls": 171,
+     "est_hours": 1.04,
+     "est_tokens": 42729
+    },
+    {
+     "date": "2026-01-29",
+     "calls": 176,
+     "est_hours": 1.79,
+     "est_tokens": 27637
+    },
+    {
+     "date": "2026-01-30",
+     "calls": 503,
+     "est_hours": 1.12,
+     "est_tokens": 29967
+    }
+   ],
+   "categories": [
+    {
+     "label": "polling",
+     "value": 30
+    },
+    {
+     "label": "reads",
+     "value": 25
+    },
+    {
+     "label": "repeats",
+     "value": 20
+    },
+    {
+     "label": "safety",
+     "value": 15
+    },
+    {
+     "label": "config",
+     "value": 10
+    },
+    {
+     "label": "tools",
+     "value": 12
+    },
+    {
+     "label": "context",
+     "value": 8
+    }
+   ]
+  },
+  {
+   "id": "codex",
+   "version": "0.0.0",
+   "calls": 6100,
+   "sessions": 80,
+   "est_hours": 150,
+   "est_tokens": 12000000,
+   "est_usd": 180,
+   "daily": [
+    {
+     "date": "2026-01-01",
+     "calls": 452,
+     "est_hours": 5.42,
+     "est_tokens": 55963
+    },
+    {
+     "date": "2026-01-02",
+     "calls": 625,
+     "est_hours": 2.39,
+     "est_tokens": 35764
+    },
+    {
+     "date": "2026-01-03",
+     "calls": 347,
+     "est_hours": 5.42,
+     "est_tokens": 62886
+    },
+    {
+     "date": "2026-01-04",
+     "calls": 233,
+     "est_hours": 1.88,
+     "est_tokens": 26597
+    },
+    {
+     "date": "2026-01-05",
+     "calls": 278,
+     "est_hours": 3.42,
+     "est_tokens": 44456
+    },
+    {
+     "date": "2026-01-06",
+     "calls": 294,
+     "est_hours": 1.02,
+     "est_tokens": 35947
+    },
+    {
+     "date": "2026-01-07",
+     "calls": 353,
+     "est_hours": 3.83,
+     "est_tokens": 62654
+    },
+    {
+     "date": "2026-01-08",
+     "calls": 529,
+     "est_hours": 3.58,
+     "est_tokens": 45879
+    },
+    {
+     "date": "2026-01-09",
+     "calls": 521,
+     "est_hours": 1.27,
+     "est_tokens": 59976
+    },
+    {
+     "date": "2026-01-10",
+     "calls": 578,
+     "est_hours": 5.37,
+     "est_tokens": 54893
+    },
+    {
+     "date": "2026-01-11",
+     "calls": 365,
+     "est_hours": 2.99,
+     "est_tokens": 20176
+    },
+    {
+     "date": "2026-01-12",
+     "calls": 498,
+     "est_hours": 1.31,
+     "est_tokens": 18367
+    },
+    {
+     "date": "2026-01-13",
+     "calls": 264,
+     "est_hours": 1.81,
+     "est_tokens": 32002
+    },
+    {
+     "date": "2026-01-14",
+     "calls": 178,
+     "est_hours": 1.0,
+     "est_tokens": 22563
+    },
+    {
+     "date": "2026-01-15",
+     "calls": 205,
+     "est_hours": 2.82,
+     "est_tokens": 16275
+    },
+    {
+     "date": "2026-01-16",
+     "calls": 630,
+     "est_hours": 4.07,
+     "est_tokens": 22427
+    },
+    {
+     "date": "2026-01-17",
+     "calls": 288,
+     "est_hours": 2.74,
+     "est_tokens": 33208
+    },
+    {
+     "date": "2026-01-18",
+     "calls": 217,
+     "est_hours": 5.24,
+     "est_tokens": 64655
+    },
+    {
+     "date": "2026-01-19",
+     "calls": 406,
+     "est_hours": 3.42,
+     "est_tokens": 19294
+    },
+    {
+     "date": "2026-01-20",
+     "calls": 206,
+     "est_hours": 2.71,
+     "est_tokens": 28237
+    },
+    {
+     "date": "2026-01-21",
+     "calls": 605,
+     "est_hours": 1.81,
+     "est_tokens": 16154
+    },
+    {
+     "date": "2026-01-22",
+     "calls": 673,
+     "est_hours": 3.64,
+     "est_tokens": 22330
+    },
+    {
+     "date": "2026-01-23",
+     "calls": 448,
+     "est_hours": 1.14,
+     "est_tokens": 41405
+    },
+    {
+     "date": "2026-01-24",
+     "calls": 688,
+     "est_hours": 5.32,
+     "est_tokens": 49809
+    },
+    {
+     "date": "2026-01-25",
+     "calls": 293,
+     "est_hours": 2.83,
+     "est_tokens": 23352
+    },
+    {
+     "date": "2026-01-26",
+     "calls": 574,
+     "est_hours": 3.66,
+     "est_tokens": 53952
+    },
+    {
+     "date": "2026-01-27",
+     "calls": 331,
+     "est_hours": 2.12,
+     "est_tokens": 55575
+    },
+    {
+     "date": "2026-01-28",
+     "calls": 691,
+     "est_hours": 5.26,
+     "est_tokens": 55303
+    },
+    {
+     "date": "2026-01-29",
+     "calls": 600,
+     "est_hours": 4.7,
+     "est_tokens": 26336
+    },
+    {
+     "date": "2026-01-30",
+     "calls": 434,
+     "est_hours": 2.78,
+     "est_tokens": 16449
+    }
+   ],
+   "categories": [
+    {
+     "label": "polling",
+     "value": 50
+    },
+    {
+     "label": "reads",
+     "value": 30
+    },
+    {
+     "label": "repeats",
+     "value": 25
+    },
+    {
+     "label": "safety",
+     "value": 10
+    },
+    {
+     "label": "config",
+     "value": 8
+    },
+    {
+     "label": "tools",
+     "value": 15
+    },
+    {
+     "label": "context",
+     "value": 12
+    }
+   ]
+  }
+ ],
+ "metrics": {
+  "hours": {
+   "before": 270,
+   "after": 152.4,
+   "unit": "h"
+  },
+  "tokens": {
+   "before": 21000000,
+   "after": 18354000,
+   "unit": "tokens"
+  },
+  "usd": {
+   "before": 480,
+   "after": 303.6,
+   "unit": "usd"
+  },
+  "actions": {
+   "before": 10300,
+   "after": 9670,
+   "unit": "calls"
+  }
+ },
+ "findings": [
+  {
+   "id": "f-polling",
+   "label": "Waiting loops",
+   "icon": "hourglass",
+   "category": "polling",
+   "harness": "both",
+   "calls": 300,
+   "est_hours": 40,
+   "est_tokens": 900000,
+   "est_usd": 60,
+   "daily": [
+    {
+     "date": "2026-01-01",
+     "value": 0.08
+    },
+    {
+     "date": "2026-01-02",
+     "value": 0.84
+    },
+    {
+     "date": "2026-01-03",
+     "value": 0.78
+    },
+    {
+     "date": "2026-01-04",
+     "value": 2.08
+    },
+    {
+     "date": "2026-01-05",
+     "value": 2.87
+    },
+    {
+     "date": "2026-01-06",
+     "value": 1.34
+    },
+    {
+     "date": "2026-01-07",
+     "value": 2.81
+    },
+    {
+     "date": "2026-01-08",
+     "value": 2.96
+    },
+    {
+     "date": "2026-01-09",
+     "value": 2.87
+    },
+    {
+     "date": "2026-01-10",
+     "value": 1.09
+    },
+    {
+     "date": "2026-01-11",
+     "value": 0.66
+    },
+    {
+     "date": "2026-01-12",
+     "value": 0.68
+    },
+    {
+     "date": "2026-01-13",
+     "value": 0.59
+    },
+    {
+     "date": "2026-01-14",
+     "value": 0.61
+    },
+    {
+     "date": "2026-01-15",
+     "value": 1.87
+    },
+    {
+     "date": "2026-01-16",
+     "value": 2.7
+    },
+    {
+     "date": "2026-01-17",
+     "value": 2.52
+    },
+    {
+     "date": "2026-01-18",
+     "value": 1.44
+    },
+    {
+     "date": "2026-01-19",
+     "value": 1.96
+    },
+    {
+     "date": "2026-01-20",
+     "value": 2.4
+    },
+    {
+     "date": "2026-01-21",
+     "value": 0.25
+    },
+    {
+     "date": "2026-01-22",
+     "value": 1.98
+    },
+    {
+     "date": "2026-01-23",
+     "value": 2.73
+    },
+    {
+     "date": "2026-01-24",
+     "value": 2.35
+    },
+    {
+     "date": "2026-01-25",
+     "value": 2.25
+    },
+    {
+     "date": "2026-01-26",
+     "value": 1.43
+    },
+    {
+     "date": "2026-01-27",
+     "value": 0.54
+    },
+    {
+     "date": "2026-01-28",
+     "value": 2.37
+    },
+    {
+     "date": "2026-01-29",
+     "value": 1.0
+    },
+    {
+     "date": "2026-01-30",
+     "value": 2.4
+    }
+   ],
+   "top": [
+    {
+     "label": "item-0",
+     "value": 50
+    },
+    {
+     "label": "item-1",
+     "value": 43
+    },
+    {
+     "label": "item-2",
+     "value": 36
+    },
+    {
+     "label": "item-3",
+     "value": 29
+    }
+   ]
+  },
+  {
+   "id": "f-reads",
+   "label": "Whole-file reads",
+   "icon": "book",
+   "category": "reads",
+   "harness": "claude",
+   "calls": 270,
+   "est_hours": 36,
+   "est_tokens": 810000,
+   "est_usd": 54,
+   "daily": [
+    {
+     "date": "2026-01-01",
+     "value": 2.91
+    },
+    {
+     "date": "2026-01-02",
+     "value": 1.19
+    },
+    {
+     "date": "2026-01-03",
+     "value": 1.2
+    },
+    {
+     "date": "2026-01-04",
+     "value": 2.84
+    },
+    {
+     "date": "2026-01-05",
+     "value": 2.17
+    },
+    {
+     "date": "2026-01-06",
+     "value": 0.51
+    },
+    {
+     "date": "2026-01-07",
+     "value": 0.38
+    },
+    {
+     "date": "2026-01-08",
+     "value": 0.45
+    },
+    {
+     "date": "2026-01-09",
+     "value": 2.71
+    },
+    {
+     "date": "2026-01-10",
+     "value": 2.42
+    },
+    {
+     "date": "2026-01-11",
+     "value": 0.44
+    },
+    {
+     "date": "2026-01-12",
+     "value": 2.48
+    },
+    {
+     "date": "2026-01-13",
+     "value": 2.94
+    },
+    {
+     "date": "2026-01-14",
+     "value": 1.97
+    },
+    {
+     "date": "2026-01-15",
+     "value": 1.05
+    },
+    {
+     "date": "2026-01-16",
+     "value": 1.65
+    },
+    {
+     "date": "2026-01-17",
+     "value": 0.39
+    },
+    {
+     "date": "2026-01-18",
+     "value": 0.04
+    },
+    {
+     "date": "2026-01-19",
+     "value": 2.91
+    },
+    {
+     "date": "2026-01-20",
+     "value": 1.95
+    },
+    {
+     "date": "2026-01-21",
+     "value": 1.58
+    },
+    {
+     "date": "2026-01-22",
+     "value": 2.8
+    },
+    {
+     "date": "2026-01-23",
+     "value": 1.3
+    },
+    {
+     "date": "2026-01-24",
+     "value": 2.62
+    },
+    {
+     "date": "2026-01-25",
+     "value": 2.48
+    },
+    {
+     "date": "2026-01-26",
+     "value": 0.63
+    },
+    {
+     "date": "2026-01-27",
+     "value": 0.76
+    },
+    {
+     "date": "2026-01-28",
+     "value": 0.88
+    },
+    {
+     "date": "2026-01-29",
+     "value": 0.72
+    },
+    {
+     "date": "2026-01-30",
+     "value": 1.76
+    }
+   ],
+   "top": [
+    {
+     "label": "item-0",
+     "value": 50
+    },
+    {
+     "label": "item-1",
+     "value": 43
+    },
+    {
+     "label": "item-2",
+     "value": 36
+    },
+    {
+     "label": "item-3",
+     "value": 29
+    }
+   ]
+  },
+  {
+   "id": "f-repeats",
+   "label": "Repeated commands",
+   "icon": "repeat",
+   "category": "repeats",
+   "harness": "codex",
+   "calls": 240,
+   "est_hours": 32,
+   "est_tokens": 720000,
+   "est_usd": 48,
+   "daily": [
+    {
+     "date": "2026-01-01",
+     "value": 0.78
+    },
+    {
+     "date": "2026-01-02",
+     "value": 1.26
+    },
+    {
+     "date": "2026-01-03",
+     "value": 0.39
+    },
+    {
+     "date": "2026-01-04",
+     "value": 2.73
+    },
+    {
+     "date": "2026-01-05",
+     "value": 1.06
+    },
+    {
+     "date": "2026-01-06",
+     "value": 1.37
+    },
+    {
+     "date": "2026-01-07",
+     "value": 1.75
+    },
+    {
+     "date": "2026-01-08",
+     "value": 2.71
+    },
+    {
+     "date": "2026-01-09",
+     "value": 1.26
+    },
+    {
+     "date": "2026-01-10",
+     "value": 2.75
+    },
+    {
+     "date": "2026-01-11",
+     "value": 1.5
+    },
+    {
+     "date": "2026-01-12",
+     "value": 1.6
+    },
+    {
+     "date": "2026-01-13",
+     "value": 1.57
+    },
+    {
+     "date": "2026-01-14",
+     "value": 0.06
+    },
+    {
+     "date": "2026-01-15",
+     "value": 1.32
+    },
+    {
+     "date": "2026-01-16",
+     "value": 0.55
+    },
+    {
+     "date": "2026-01-17",
+     "value": 0.01
+    },
+    {
+     "date": "2026-01-18",
+     "value": 2.4
+    },
+    {
+     "date": "2026-01-19",
+     "value": 0.52
+    },
+    {
+     "date": "2026-01-20",
+     "value": 1.42
+    },
+    {
+     "date": "2026-01-21",
+     "value": 2.18
+    },
+    {
+     "date": "2026-01-22",
+     "value": 1.67
+    },
+    {
+     "date": "2026-01-23",
+     "value": 0.98
+    },
+    {
+     "date": "2026-01-24",
+     "value": 1.56
+    },
+    {
+     "date": "2026-01-25",
+     "value": 1.67
+    },
+    {
+     "date": "2026-01-26",
+     "value": 2.35
+    },
+    {
+     "date": "2026-01-27",
+     "value": 0.32
+    },
+    {
+     "date": "2026-01-28",
+     "value": 1.68
+    },
+    {
+     "date": "2026-01-29",
+     "value": 0.75
+    },
+    {
+     "date": "2026-01-30",
+     "value": 0.83
+    }
+   ],
+   "top": [
+    {
+     "label": "item-0",
+     "value": 50
+    },
+    {
+     "label": "item-1",
+     "value": 43
+    },
+    {
+     "label": "item-2",
+     "value": 36
+    },
+    {
+     "label": "item-3",
+     "value": 29
+    }
+   ]
+  },
+  {
+   "id": "f-safety",
+   "label": "Risky deletes",
+   "icon": "shield",
+   "category": "safety",
+   "harness": "both",
+   "calls": 210,
+   "est_hours": 28,
+   "est_tokens": 630000,
+   "est_usd": 42,
+   "daily": [
+    {
+     "date": "2026-01-01",
+     "value": 2.32
+    },
+    {
+     "date": "2026-01-02",
+     "value": 1.52
+    },
+    {
+     "date": "2026-01-03",
+     "value": 1.69
+    },
+    {
+     "date": "2026-01-04",
+     "value": 2.28
+    },
+    {
+     "date": "2026-01-05",
+     "value": 2.74
+    },
+    {
+     "date": "2026-01-06",
+     "value": 1.33
+    },
+    {
+     "date": "2026-01-07",
+     "value": 1.84
+    },
+    {
+     "date": "2026-01-08",
+     "value": 1.52
+    },
+    {
+     "date": "2026-01-09",
+     "value": 1.54
+    },
+    {
+     "date": "2026-01-10",
+     "value": 2.08
+    },
+    {
+     "date": "2026-01-11",
+     "value": 1.36
+    },
+    {
+     "date": "2026-01-12",
+     "value": 1.6
+    },
+    {
+     "date": "2026-01-13",
+     "value": 1.43
+    },
+    {
+     "date": "2026-01-14",
+     "value": 2.82
+    },
+    {
+     "date": "2026-01-15",
+     "value": 2.1
+    },
+    {
+     "date": "2026-01-16",
+     "value": 2.63
+    },
+    {
+     "date": "2026-01-17",
+     "value": 2.83
+    },
+    {
+     "date": "2026-01-18",
+     "value": 0.78
+    },
+    {
+     "date": "2026-01-19",
+     "value": 1.68
+    },
+    {
+     "date": "2026-01-20",
+     "value": 2.83
+    },
+    {
+     "date": "2026-01-21",
+     "value": 2.52
+    },
+    {
+     "date": "2026-01-22",
+     "value": 0.41
+    },
+    {
+     "date": "2026-01-23",
+     "value": 0.36
+    },
+    {
+     "date": "2026-01-24",
+     "value": 1.33
+    },
+    {
+     "date": "2026-01-25",
+     "value": 0.22
+    },
+    {
+     "date": "2026-01-26",
+     "value": 0.72
+    },
+    {
+     "date": "2026-01-27",
+     "value": 0.22
+    },
+    {
+     "date": "2026-01-28",
+     "value": 2.01
+    },
+    {
+     "date": "2026-01-29",
+     "value": 2.35
+    },
+    {
+     "date": "2026-01-30",
+     "value": 2.69
+    }
+   ],
+   "top": [
+    {
+     "label": "item-0",
+     "value": 50
+    },
+    {
+     "label": "item-1",
+     "value": 43
+    },
+    {
+     "label": "item-2",
+     "value": 36
+    },
+    {
+     "label": "item-3",
+     "value": 29
+    }
+   ]
+  },
+  {
+   "id": "f-config",
+   "label": "Config drift",
+   "icon": "gear",
+   "category": "config",
+   "harness": "claude",
+   "calls": 180,
+   "est_hours": 24,
+   "est_tokens": 540000,
+   "est_usd": 36,
+   "daily": [
+    {
+     "date": "2026-01-01",
+     "value": 0.46
+    },
+    {
+     "date": "2026-01-02",
+     "value": 2.15
+    },
+    {
+     "date": "2026-01-03",
+     "value": 1.98
+    },
+    {
+     "date": "2026-01-04",
+     "value": 0.43
+    },
+    {
+     "date": "2026-01-05",
+     "value": 2.65
+    },
+    {
+     "date": "2026-01-06",
+     "value": 2.9
+    },
+    {
+     "date": "2026-01-07",
+     "value": 0.66
+    },
+    {
+     "date": "2026-01-08",
+     "value": 2.86
+    },
+    {
+     "date": "2026-01-09",
+     "value": 1.19
+    },
+    {
+     "date": "2026-01-10",
+     "value": 1.46
+    },
+    {
+     "date": "2026-01-11",
+     "value": 2.97
+    },
+    {
+     "date": "2026-01-12",
+     "value": 2.5
+    },
+    {
+     "date": "2026-01-13",
+     "value": 0.48
+    },
+    {
+     "date": "2026-01-14",
+     "value": 1.29
+    },
+    {
+     "date": "2026-01-15",
+     "value": 1.55
+    },
+    {
+     "date": "2026-01-16",
+     "value": 1.02
+    },
+    {
+     "date": "2026-01-17",
+     "value": 0.59
+    },
+    {
+     "date": "2026-01-18",
+     "value": 0.96
+    },
+    {
+     "date": "2026-01-19",
+     "value": 2.17
+    },
+    {
+     "date": "2026-01-20",
+     "value": 0.06
+    },
+    {
+     "date": "2026-01-21",
+     "value": 1.66
+    },
+    {
+     "date": "2026-01-22",
+     "value": 1.32
+    },
+    {
+     "date": "2026-01-23",
+     "value": 0.05
+    },
+    {
+     "date": "2026-01-24",
+     "value": 0.99
+    },
+    {
+     "date": "2026-01-25",
+     "value": 1.87
+    },
+    {
+     "date": "2026-01-26",
+     "value": 1.54
+    },
+    {
+     "date": "2026-01-27",
+     "value": 0.19
+    },
+    {
+     "date": "2026-01-28",
+     "value": 2.96
+    },
+    {
+     "date": "2026-01-29",
+     "value": 2.37
+    },
+    {
+     "date": "2026-01-30",
+     "value": 2.92
+    }
+   ],
+   "top": [
+    {
+     "label": "item-0",
+     "value": 50
+    },
+    {
+     "label": "item-1",
+     "value": 43
+    },
+    {
+     "label": "item-2",
+     "value": 36
+    },
+    {
+     "label": "item-3",
+     "value": 29
+    }
+   ]
+  },
+  {
+   "id": "f-tools",
+   "label": "Tool misuse",
+   "icon": "wrench",
+   "category": "tools",
+   "harness": "codex",
+   "calls": 150,
+   "est_hours": 20,
+   "est_tokens": 450000,
+   "est_usd": 30,
+   "daily": [
+    {
+     "date": "2026-01-01",
+     "value": 0.31
+    },
+    {
+     "date": "2026-01-02",
+     "value": 0.8
+    },
+    {
+     "date": "2026-01-03",
+     "value": 0.12
+    },
+    {
+     "date": "2026-01-04",
+     "value": 2.34
+    },
+    {
+     "date": "2026-01-05",
+     "value": 0.81
+    },
+    {
+     "date": "2026-01-06",
+     "value": 0.39
+    },
+    {
+     "date": "2026-01-07",
+     "value": 1.27
+    },
+    {
+     "date": "2026-01-08",
+     "value": 2.73
+    },
+    {
+     "date": "2026-01-09",
+     "value": 2.46
+    },
+    {
+     "date": "2026-01-10",
+     "value": 0.78
+    },
+    {
+     "date": "2026-01-11",
+     "value": 0.45
+    },
+    {
+     "date": "2026-01-12",
+     "value": 2.76
+    },
+    {
+     "date": "2026-01-13",
+     "value": 1.71
+    },
+    {
+     "date": "2026-01-14",
+     "value": 2.1
+    },
+    {
+     "date": "2026-01-15",
+     "value": 0.27
+    },
+    {
+     "date": "2026-01-16",
+     "value": 0.17
+    },
+    {
+     "date": "2026-01-17",
+     "value": 2.06
+    },
+    {
+     "date": "2026-01-18",
+     "value": 1.28
+    },
+    {
+     "date": "2026-01-19",
+     "value": 0.22
+    },
+    {
+     "date": "2026-01-20",
+     "value": 2.82
+    },
+    {
+     "date": "2026-01-21",
+     "value": 1.9
+    },
+    {
+     "date": "2026-01-22",
+     "value": 2.4
+    },
+    {
+     "date": "2026-01-23",
+     "value": 0.25
+    },
+    {
+     "date": "2026-01-24",
+     "value": 2.57
+    },
+    {
+     "date": "2026-01-25",
+     "value": 0.2
+    },
+    {
+     "date": "2026-01-26",
+     "value": 2.59
+    },
+    {
+     "date": "2026-01-27",
+     "value": 1.36
+    },
+    {
+     "date": "2026-01-28",
+     "value": 1.02
+    },
+    {
+     "date": "2026-01-29",
+     "value": 1.66
+    },
+    {
+     "date": "2026-01-30",
+     "value": 2.78
+    }
+   ],
+   "top": [
+    {
+     "label": "item-0",
+     "value": 50
+    },
+    {
+     "label": "item-1",
+     "value": 43
+    },
+    {
+     "label": "item-2",
+     "value": 36
+    },
+    {
+     "label": "item-3",
+     "value": 29
+    }
+   ]
+  },
+  {
+   "id": "f-context",
+   "label": "Startup context",
+   "icon": "layers",
+   "category": "context",
+   "harness": "both",
+   "calls": 120,
+   "est_hours": 16,
+   "est_tokens": 360000,
+   "est_usd": 24,
+   "daily": [
+    {
+     "date": "2026-01-01",
+     "value": 0.8
+    },
+    {
+     "date": "2026-01-02",
+     "value": 0.39
+    },
+    {
+     "date": "2026-01-03",
+     "value": 1.58
+    },
+    {
+     "date": "2026-01-04",
+     "value": 0.72
+    },
+    {
+     "date": "2026-01-05",
+     "value": 0.33
+    },
+    {
+     "date": "2026-01-06",
+     "value": 0.48
+    },
+    {
+     "date": "2026-01-07",
+     "value": 0.15
+    },
+    {
+     "date": "2026-01-08",
+     "value": 0.61
+    },
+    {
+     "date": "2026-01-09",
+     "value": 0.94
+    },
+    {
+     "date": "2026-01-10",
+     "value": 0.92
+    },
+    {
+     "date": "2026-01-11",
+     "value": 2.28
+    },
+    {
+     "date": "2026-01-12",
+     "value": 0.87
+    },
+    {
+     "date": "2026-01-13",
+     "value": 1.5
+    },
+    {
+     "date": "2026-01-14",
+     "value": 0.53
+    },
+    {
+     "date": "2026-01-15",
+     "value": 1.04
+    },
+    {
+     "date": "2026-01-16",
+     "value": 0.05
+    },
+    {
+     "date": "2026-01-17",
+     "value": 0.75
+    },
+    {
+     "date": "2026-01-18",
+     "value": 0.05
+    },
+    {
+     "date": "2026-01-19",
+     "value": 2.2
+    },
+    {
+     "date": "2026-01-20",
+     "value": 1.65
+    },
+    {
+     "date": "2026-01-21",
+     "value": 0.57
+    },
+    {
+     "date": "2026-01-22",
+     "value": 1.42
+    },
+    {
+     "date": "2026-01-23",
+     "value": 2.8
+    },
+    {
+     "date": "2026-01-24",
+     "value": 0.32
+    },
+    {
+     "date": "2026-01-25",
+     "value": 2.46
+    },
+    {
+     "date": "2026-01-26",
+     "value": 1.3
+    },
+    {
+     "date": "2026-01-27",
+     "value": 1.49
+    },
+    {
+     "date": "2026-01-28",
+     "value": 2.5
+    },
+    {
+     "date": "2026-01-29",
+     "value": 1.18
+    },
+    {
+     "date": "2026-01-30",
+     "value": 1.52
+    }
+   ],
+   "top": [
+    {
+     "label": "item-0",
+     "value": 50
+    },
+    {
+     "label": "item-1",
+     "value": 43
+    },
+    {
+     "label": "item-2",
+     "value": 36
+    },
+    {
+     "label": "item-3",
+     "value": 29
+    }
+   ]
+  }
+ ],
+ "changes": [
+  {
+   "id": "c-polling",
+   "label": "Block poll loops",
+   "mechanism": "hook",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "finding_ids": [
+    "f-polling"
+   ],
+   "targets": [
+    "~/.example/file0"
+   ],
+   "saving": {
+    "hours": 24.0,
+    "tokens": 540000.0,
+    "usd": 36.0,
+    "actions": 120
+   },
+   "risk": "none",
+   "status": "proposed",
+   "evidence": "measured"
+  },
+  {
+   "id": "c-reads",
+   "label": "Narrow reads",
+   "mechanism": "rule",
+   "harness": [
+    "claude"
+   ],
+   "finding_ids": [
+    "f-reads"
+   ],
+   "targets": [
+    "~/.example/file1"
+   ],
+   "saving": {
+    "hours": 21.599999999999998,
+    "tokens": 486000.0,
+    "usd": 32.4,
+    "actions": 110
+   },
+   "risk": "low",
+   "status": "proposed",
+   "evidence": "estimate"
+  },
+  {
+   "id": "c-repeats",
+   "label": "Script repeats",
+   "mechanism": "config",
+   "harness": [
+    "codex"
+   ],
+   "finding_ids": [
+    "f-repeats"
+   ],
+   "targets": [
+    "~/.example/file2"
+   ],
+   "saving": {
+    "hours": 19.2,
+    "tokens": 432000.0,
+    "usd": 28.799999999999997,
+    "actions": 100
+   },
+   "risk": "low",
+   "status": "applied",
+   "evidence": "unverified"
+  },
+  {
+   "id": "c-safety",
+   "label": "Guard deletes",
+   "mechanism": "tool",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "finding_ids": [
+    "f-safety"
+   ],
+   "targets": [
+    "~/.example/file3"
+   ],
+   "saving": {
+    "hours": 16.8,
+    "tokens": 378000.0,
+    "usd": 25.2,
+    "actions": 90
+   },
+   "risk": "medium",
+   "status": "proposed",
+   "evidence": "measured"
+  },
+  {
+   "id": "c-config",
+   "label": "Sync config",
+   "mechanism": "mcp",
+   "harness": [
+    "claude"
+   ],
+   "finding_ids": [
+    "f-config"
+   ],
+   "targets": [
+    "~/.example/file4"
+   ],
+   "saving": {
+    "hours": 14.399999999999999,
+    "tokens": 324000.0,
+    "usd": 21.599999999999998,
+    "actions": 80
+   },
+   "risk": "low",
+   "status": "proposed",
+   "evidence": "estimate"
+  },
+  {
+   "id": "c-tools",
+   "label": "Swap tool",
+   "mechanism": "skill",
+   "harness": [
+    "codex"
+   ],
+   "finding_ids": [
+    "f-tools"
+   ],
+   "targets": [
+    "~/.example/file5"
+   ],
+   "saving": {
+    "hours": 12.0,
+    "tokens": 270000.0,
+    "usd": 18.0,
+    "actions": 70
+   },
+   "risk": "none",
+   "status": "reverted",
+   "evidence": "unverified"
+  },
+  {
+   "id": "c-context",
+   "label": "Trim context",
+   "mechanism": "rule",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "finding_ids": [
+    "f-context"
+   ],
+   "targets": [
+    "~/.example/file6"
+   ],
+   "saving": {
+    "hours": 9.6,
+    "tokens": 216000.0,
+    "usd": 14.399999999999999,
+    "actions": 60
+   },
+   "risk": "high",
+   "status": "proposed",
+   "evidence": "measured"
+  }
+ ],
+ "parity": {
+  "rules_same": true,
+  "hooks_same": false,
+  "mcp_same": true,
+  "skills_only_claude": [
+   "skill-a",
+   "skill-b"
+  ],
+  "skills_only_codex": [
+   "skill-c"
+  ]
+ },
+ "context": {
+  "claude_base_tokens": 12000,
+  "claude_user_tokens": 6000,
+  "codex_agents_md_bytes": 24000
+ },
+ "method": {
+  "time": "synthetic",
+  "tokens": "synthetic",
+  "usd": "synthetic",
+  "actions": "synthetic"
+ },
+ "extras": {
+  "diary": {
+   "days": {
+    "2026-01-01": {
+     "cost": 58.96,
+     "session_count": 3,
+     "duration_minutes": 121,
+     "cost_tier": "spike",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "delta",
+       1
+      ],
+      [
+       "beta",
+       2
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 13,
+     "subagents": 0,
+     "share_text": "Synthetic day 2026-01-01",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 29.48,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-02": {
+     "cost": 52.91,
+     "session_count": 4,
+     "duration_minutes": 103,
+     "cost_tier": "spike",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "alpha",
+       4
+      ],
+      [
+       "gamma",
+       5
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 181,
+     "subagents": 2,
+     "share_text": "Synthetic day 2026-01-02",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 26.455,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-03": {
+     "cost": 41.87,
+     "session_count": 1,
+     "duration_minutes": 255,
+     "cost_tier": "heavy",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "beta",
+       4
+      ],
+      [
+       "delta",
+       1
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 77,
+     "subagents": 2,
+     "share_text": "Synthetic day 2026-01-03",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 20.935,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-04": {
+     "cost": 58.38,
+     "session_count": 5,
+     "duration_minutes": 185,
+     "cost_tier": "spike",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "alpha",
+       2
+      ],
+      [
+       "beta",
+       3
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 56,
+     "subagents": 0,
+     "share_text": "Synthetic day 2026-01-04",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 29.19,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-05": {
+     "cost": 5.95,
+     "session_count": 3,
+     "duration_minutes": 277,
+     "cost_tier": "calm",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "beta",
+       1
+      ],
+      [
+       "gamma",
+       1
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 77,
+     "subagents": 0,
+     "share_text": "Synthetic day 2026-01-05",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 2.975,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-07": {
+     "cost": 24.24,
+     "session_count": 3,
+     "duration_minutes": 175,
+     "cost_tier": "active",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "alpha",
+       5
+      ],
+      [
+       "gamma",
+       2
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 178,
+     "subagents": 4,
+     "share_text": "Synthetic day 2026-01-07",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 12.12,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-08": {
+     "cost": 20.24,
+     "session_count": 4,
+     "duration_minutes": 96,
+     "cost_tier": "active",
+     "frustrations": 1,
+     "top_projects": [
+      [
+       "beta",
+       5
+      ],
+      [
+       "alpha",
+       4
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 197,
+     "subagents": 4,
+     "share_text": "Synthetic day 2026-01-08",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 10.12,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-10": {
+     "cost": 30.76,
+     "session_count": 1,
+     "duration_minutes": 371,
+     "cost_tier": "active",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "alpha",
+       1
+      ],
+      [
+       "delta",
+       2
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 173,
+     "subagents": 2,
+     "share_text": "Synthetic day 2026-01-10",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 15.38,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-11": {
+     "cost": 23.22,
+     "session_count": 4,
+     "duration_minutes": 305,
+     "cost_tier": "active",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "alpha",
+       5
+      ],
+      [
+       "gamma",
+       2
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 135,
+     "subagents": 2,
+     "share_text": "Synthetic day 2026-01-11",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 11.61,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-13": {
+     "cost": 45.15,
+     "session_count": 5,
+     "duration_minutes": 294,
+     "cost_tier": "heavy",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "alpha",
+       4
+      ],
+      [
+       "gamma",
+       3
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 29,
+     "subagents": 2,
+     "share_text": "Synthetic day 2026-01-13",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 22.575,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-14": {
+     "cost": 45.63,
+     "session_count": 2,
+     "duration_minutes": 398,
+     "cost_tier": "heavy",
+     "frustrations": 3,
+     "top_projects": [
+      [
+       "delta",
+       1
+      ],
+      [
+       "beta",
+       4
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 185,
+     "subagents": 2,
+     "share_text": "Synthetic day 2026-01-14",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 22.815,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-15": {
+     "cost": 37.4,
+     "session_count": 6,
+     "duration_minutes": 121,
+     "cost_tier": "heavy",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "beta",
+       3
+      ],
+      [
+       "delta",
+       3
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 169,
+     "subagents": 4,
+     "share_text": "Synthetic day 2026-01-15",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 18.7,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-17": {
+     "cost": 29.66,
+     "session_count": 6,
+     "duration_minutes": 70,
+     "cost_tier": "active",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "delta",
+       5
+      ],
+      [
+       "beta",
+       3
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 128,
+     "subagents": 3,
+     "share_text": "Synthetic day 2026-01-17",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 14.83,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-18": {
+     "cost": 7.99,
+     "session_count": 5,
+     "duration_minutes": 122,
+     "cost_tier": "calm",
+     "frustrations": 1,
+     "top_projects": [
+      [
+       "alpha",
+       1
+      ],
+      [
+       "beta",
+       3
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 127,
+     "subagents": 0,
+     "share_text": "Synthetic day 2026-01-18",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 3.995,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-19": {
+     "cost": 58.12,
+     "session_count": 4,
+     "duration_minutes": 157,
+     "cost_tier": "spike",
+     "frustrations": 3,
+     "top_projects": [
+      [
+       "beta",
+       1
+      ],
+      [
+       "alpha",
+       5
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 33,
+     "subagents": 1,
+     "share_text": "Synthetic day 2026-01-19",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 29.06,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-20": {
+     "cost": 16.45,
+     "session_count": 3,
+     "duration_minutes": 87,
+     "cost_tier": "active",
+     "frustrations": 1,
+     "top_projects": [
+      [
+       "alpha",
+       3
+      ],
+      [
+       "gamma",
+       2
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 137,
+     "subagents": 3,
+     "share_text": "Synthetic day 2026-01-20",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 8.225,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-21": {
+     "cost": 10.38,
+     "session_count": 4,
+     "duration_minutes": 368,
+     "cost_tier": "calm",
+     "frustrations": 3,
+     "top_projects": [
+      [
+       "delta",
+       2
+      ],
+      [
+       "beta",
+       4
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 98,
+     "subagents": 3,
+     "share_text": "Synthetic day 2026-01-21",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 5.19,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-22": {
+     "cost": 50.57,
+     "session_count": 1,
+     "duration_minutes": 186,
+     "cost_tier": "spike",
+     "frustrations": 1,
+     "top_projects": [
+      [
+       "delta",
+       2
+      ],
+      [
+       "alpha",
+       1
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 199,
+     "subagents": 2,
+     "share_text": "Synthetic day 2026-01-22",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 25.285,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-23": {
+     "cost": 4.83,
+     "session_count": 4,
+     "duration_minutes": 321,
+     "cost_tier": "calm",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "gamma",
+       3
+      ],
+      [
+       "beta",
+       1
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 81,
+     "subagents": 0,
+     "share_text": "Synthetic day 2026-01-23",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 2.415,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-25": {
+     "cost": 38.46,
+     "session_count": 2,
+     "duration_minutes": 147,
+     "cost_tier": "heavy",
+     "frustrations": 1,
+     "top_projects": [
+      [
+       "delta",
+       3
+      ],
+      [
+       "gamma",
+       2
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 105,
+     "subagents": 3,
+     "share_text": "Synthetic day 2026-01-25",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 19.23,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-26": {
+     "cost": 48.91,
+     "session_count": 6,
+     "duration_minutes": 224,
+     "cost_tier": "spike",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "alpha",
+       4
+      ],
+      [
+       "delta",
+       4
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 167,
+     "subagents": 1,
+     "share_text": "Synthetic day 2026-01-26",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 24.455,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-27": {
+     "cost": 17.89,
+     "session_count": 1,
+     "duration_minutes": 301,
+     "cost_tier": "active",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "beta",
+       4
+      ],
+      [
+       "delta",
+       3
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 82,
+     "subagents": 2,
+     "share_text": "Synthetic day 2026-01-27",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 8.945,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-28": {
+     "cost": 44.59,
+     "session_count": 6,
+     "duration_minutes": 153,
+     "cost_tier": "heavy",
+     "frustrations": 3,
+     "top_projects": [
+      [
+       "beta",
+       4
+      ],
+      [
+       "delta",
+       5
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 181,
+     "subagents": 3,
+     "share_text": "Synthetic day 2026-01-28",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 22.295,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    },
+    "2026-01-30": {
+     "cost": 5.44,
+     "session_count": 5,
+     "duration_minutes": 274,
+     "cost_tier": "calm",
+     "frustrations": 0,
+     "top_projects": [
+      [
+       "delta",
+       4
+      ],
+      [
+       "beta",
+       4
+      ]
+     ],
+     "top_models": [
+      [
+       "model-a",
+       3
+      ],
+      [
+       "model-b",
+       1
+      ]
+     ],
+     "top_tools": [
+      [
+       "Bash",
+       20
+      ],
+      [
+       "Read",
+       12
+      ]
+     ],
+     "notes": [
+      "Synthetic note."
+     ],
+     "headline": "Synthetic day",
+     "messages": 45,
+     "subagents": 4,
+     "share_text": "Synthetic day 2026-01-30",
+     "sessions": [
+      {
+       "grade": "A",
+       "project": "alpha",
+       "time": "09:00",
+       "cost": 2.72,
+       "duration_minutes": 60,
+       "note": "synthetic"
+      }
+     ]
+    }
+   },
+   "weeks": {
+    "2026-W01": {
+     "headline": "Synthetic week",
+     "notes": [
+      "n"
+     ]
+    }
+   },
+   "months": {
+    "2026-01": {
+     "headline": "Synthetic month",
+     "notes": [
+      "n"
+     ]
+    }
+   }
+  }
+ }
+}

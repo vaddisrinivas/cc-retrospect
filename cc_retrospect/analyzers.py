@@ -52,16 +52,24 @@ class WasteAnalyzer:
     description = "Detect token waste: GitHub fetches via WebFetch, repetitive tool calls, oversized prompts, wrong model choice"
 
     def analyze(self, sessions: list[SessionSummary], config: Config) -> AnalysisResult:
-        if not sessions: return AnalysisResult(title="Token Waste")
+        if not sessions:
+            return AnalysisResult(title="Token Waste", sections=[
+                Section(header="No data", rows=[("Sessions analyzed", "0")]),
+            ])
         recs, rows = [], []
+        targets = tuple(domain.lower().rstrip(".") for domain in config.thresholds.waste_webfetch_domains if domain)
         domain_totals: Counter = Counter()
         domain_sessions: Counter = Counter()
         for s in sessions:
+            matched: Counter = Counter()
             for domain, count in s.webfetch_domains.items():
-                if any(wd in domain for wd in config.thresholds.waste_webfetch_domains):
-                    domain_totals[domain] += count; domain_sessions[domain] += 1
+                host = domain.lower().rstrip(".")
+                if any(host == target or host.endswith("." + target) for target in targets):
+                    matched[host] += count
+            domain_totals.update(matched)
+            domain_sessions.update(matched.keys())
         for domain, count in domain_totals.items():
-            recs.append(Recommendation(severity="warning", description=f"{count} WebFetch calls to {domain} across {domain_sessions[domain]} sessions. Use `gh` CLI instead.", estimated_savings=f"~{_fmt_tokens(count * 5000)} tokens"))
+            recs.append(Recommendation(severity="info", description=f"{count} WebFetch calls to {domain} across {domain_sessions[domain]} sessions. Try `gh` for narrow GitHub lookups."))
         rows.append(("WebFetch to GitHub (use gh CLI)", str(sum(domain_totals.values()))))
         all_chains: dict[str, list[int]] = defaultdict(list)
         for s in sessions:
@@ -81,7 +89,13 @@ class WasteAnalyzer:
                 recs.append(Recommendation(severity="warning", description=f"Session {s.session_id[:8]}... used Opus ({_fmt_cost(opus_cost)}) for simple tasks. Sonnet would be ~5x cheaper.", estimated_savings=_fmt_cost(opus_cost * 0.8)))
                 break
         rows.append(("Opus on simple tasks", str(sum(1 for s in sessions if s.model_breakdown.get("claude-opus-4-6", 0) > 50 and not any(t in s.tool_counts for t in complex_tools)))))
-        return AnalysisResult(title="Token Waste", sections=[Section(header="Token Waste Overview", rows=rows)], recommendations=recs)
+        coverage = Section(header="Coverage", rows=[
+            ("Sessions analyzed", str(len(sessions))),
+            ("Sessions with tool calls", str(sum(bool(s.tool_counts) for s in sessions))),
+        ])
+        return AnalysisResult(title="Token Waste", sections=[
+            Section(header="Token Waste Overview", rows=rows), coverage,
+        ], recommendations=recs)
 
 
 class HabitsAnalyzer:
@@ -130,7 +144,10 @@ class HealthAnalyzer:
     description = "Health checks: session length, subagents, config issues, cost velocity"
 
     def analyze(self, sessions: list[SessionSummary], config: Config) -> AnalysisResult:
-        if not sessions: return AnalysisResult(title="Health Check")
+        if not sessions:
+            return AnalysisResult(title="Health Check", sections=[
+                Section(header="No data", rows=[("Sessions analyzed", "0")]),
+            ])
         th = config.thresholds
         recs, rows = [], []
         long_sessions = [s for s in sessions if s.duration_minutes > th.long_session_minutes or s.message_count > th.long_session_messages]

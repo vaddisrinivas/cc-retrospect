@@ -1,0 +1,1 @@
+/* editorial variant needs no extras */

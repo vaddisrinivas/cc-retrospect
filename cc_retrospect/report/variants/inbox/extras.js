@@ -1,0 +1,1 @@
+/* inbox variant needs no extras */

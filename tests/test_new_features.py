@@ -262,7 +262,7 @@ class TestRunStatus:
         run_status(config=config)
         out = capsys.readouterr().out
         assert "pydantic:" in out
-        assert "Dashboard:" in out
+        assert "Reports:" in out
         assert "Cache size:" in out
 
 
@@ -274,7 +274,7 @@ class TestRunDoctor:
         out = capsys.readouterr().out
         data = json.loads(out)
         assert data["data_dir"] == str(config.data_dir)
-        assert "dashboard_url" in data
+        assert "reports_dir" in data
 
 
 class TestRunWeekly:

@@ -40,6 +40,10 @@ class SessionSummary(BaseModel):
     webfetch_domains: dict[str, int] = {}
     tool_calls: list[ToolCall] = []
     entrypoint: str = ""; cwd: str = ""; git_branch: str = ""
+    harness: str = "claude"  # "claude" | "codex"; absent in pre-v4 cache lines
+    unpriced_tokens: int = 0  # tokens whose model had no known price (cost is a lower bound)
+    src: str = ""  # cache lookup key: transcript stem (claude) or rollout uuid (codex)
+    parse_v: int = 0  # parser revision that wrote this row; cache re-parses older rows
 
 
 # --- Result models ---

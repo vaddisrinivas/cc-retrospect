@@ -160,3 +160,22 @@ def _no_real_notifications(monkeypatch):
     monkeypatch.setenv("CC_RETROSPECT_NOTIFY__ENABLED", "false")
     from cc_retrospect import notify
     monkeypatch.setattr(notify, "deliver", lambda *a, **k: True)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_codex_home(tmp_path_factory, monkeypatch):
+    """Keep tests off the real Codex rollouts; tests needing Codex set their own."""
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path_factory.mktemp("codex_home")))
+
+
+@pytest.fixture(autouse=True)
+def _isolate_home_dirs(request, tmp_path_factory, monkeypatch):
+    """Point default data/claude dirs at empty temp dirs so tests never scan real ~/.claude or ~/.cc-retrospect."""
+    import os
+    if request.node.get_closest_marker("real_data") and os.environ.get("CC_RETROSPECT_REAL_DATA") == "1":
+        return
+    monkeypatch.setenv("CC_RETROSPECT_CLAUDE_DIR", str(tmp_path_factory.mktemp("claude_dir")))
+    monkeypatch.setenv("CC_RETROSPECT_DATA_DIR", str(tmp_path_factory.mktemp("data_dir")))
+    # The default env_file was bound to the real ~/.cc-retrospect/config.env at import: never read it in tests.
+    from cc_retrospect.config import Config
+    monkeypatch.setitem(Config.model_config, "env_file", None)

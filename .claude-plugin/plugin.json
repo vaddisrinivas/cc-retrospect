@@ -1,20 +1,26 @@
 {
   "name": "cc-retrospect",
-  "version": "3.2.0",
-  "description": "Claude Code session retrospective: real-time waste interception, cost analytics, tool call browser, Magic Create script generator, and actionable tips.",
+  "version": "4.0.0",
+  "description": "Find waste in Claude Code and Codex sessions: token usage, cost, polling, repeated reads. One local report, one-click fixes with verified backups and undo.",
   "author": {
-    "name": "vaddisrinivas",
-    "url": "https://github.com/vaddisrinivas"
+    "name": "cc-retrospect",
+    "url": "https://github.com/vaddisrinivas/cc-retrospect"
   },
   "repository": "https://github.com/vaddisrinivas/cc-retrospect",
+  "homepage": "https://vaddisrinivas.github.io/cc-retrospect/",
   "license": "MIT",
   "keywords": [
-    "cost",
-    "analytics",
+    "claude-code",
+    "codex",
+    "ai-coding-agent",
+    "token-usage",
+    "cost-tracking",
+    "agent-efficiency",
+    "hooks",
+    "claude-md",
+    "agents-md",
     "waste",
-    "optimization",
-    "dashboard",
-    "magic-create"
+    "report"
   ],
   "commands": "./commands/",
   "skills": "./skills/",

@@ -1,8 +1,8 @@
 ---
-description: Browse tool call history across sessions, with optional tool and error filters
+description: Browse tool call history across sessions. Flags: --project NAME, --days N.
 ---
 
 Run:
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py toolcalls "$@"
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" toolcalls "$@"
 ```

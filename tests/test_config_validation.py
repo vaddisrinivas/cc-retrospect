@@ -53,7 +53,8 @@ class TestConfigDefaults:
         cfg = default_config()
         assert cfg.messages.prefix == "[cc-retrospect]"
 
-    def test_data_dir_default(self):
+    def test_data_dir_default(self, monkeypatch):
+        monkeypatch.delenv("CC_RETROSPECT_DATA_DIR", raising=False)
         from cc_retrospect.config import default_config
         cfg = default_config()
         assert cfg.data_dir == Path.home() / ".cc-retrospect"

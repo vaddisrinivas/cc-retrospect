@@ -1,7 +1,7 @@
 ---
-description: Usage patterns — session lengths, peak hours, tool usage, frustration signals.
+description: Usage patterns: session lengths, peak hours, tool usage, frustration signals.
 ---
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py habits
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" habits
 ```

@@ -279,6 +279,7 @@ class TestScriptGeneration:
 # Integration: real session cache → script
 # ---------------------------------------------------------------------------
 
+@pytest.mark.real_data
 class TestRealDataScriptGeneration:
     """Uses actual session data from the user's cache."""
 

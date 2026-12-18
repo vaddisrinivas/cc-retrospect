@@ -1,0 +1,22 @@
+{
+  "name": "cc-retrospect",
+  "version": "4.0.0",
+  "description": "Find waste in Claude Code and Codex sessions: token usage, cost, polling, repeated reads. One local report, one-click fixes with verified backups and undo.",
+  "homepage": "https://vaddisrinivas.github.io/cc-retrospect/",
+  "repository": "https://github.com/vaddisrinivas/cc-retrospect",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "codex",
+    "ai-coding-agent",
+    "token-usage",
+    "cost-tracking",
+    "agent-efficiency",
+    "hooks",
+    "claude-md",
+    "agents-md",
+    "waste",
+    "report"
+  ],
+  "skills": "./skills/"
+}

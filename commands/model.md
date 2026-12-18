@@ -1,7 +1,7 @@
 ---
-description: Model efficiency analysis — which sessions could use cheaper models.
+description: Model efficiency analysis: which sessions could use cheaper models.
 ---
 
 ```bash
-python3 ${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py model
+uv run --quiet --project "${CLAUDE_PLUGIN_ROOT}" python "${CLAUDE_PLUGIN_ROOT}/scripts/dispatch.py" model
 ```

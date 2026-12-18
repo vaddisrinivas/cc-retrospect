@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any, cast
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,6 +30,17 @@ class ModelPricing(BaseModel):
         "claude-sonnet-5-5": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=2.5, cache_read_per_mtok=0.10),
         "claude-sonnet-5": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=2.5, cache_read_per_mtok=0.20),
         "claude-haiku-5-5": PricingConfig(input_per_mtok=0.10, output_per_mtok=0.50, cache_create_per_mtok=0.125, cache_read_per_mtok=0.01),
+    }
+    # OpenAI Codex/GPT models, standard tier, USD per 1M tokens.
+    # Source: https://developers.openai.com/api/docs/pricing (fetched 2026-12-16).
+    # Models not listed there (e.g. gpt-5.3-codex-spark, gpt-5.6-*) are left out on purpose:
+    # an unknown price costs 0.0 for Codex sessions rather than a guess. OpenAI has no cache-write fee.
+    openai_models: dict[str, PricingConfig] = {
+        "gpt-5.5": PricingConfig(input_per_mtok=5.0, output_per_mtok=30.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.50),
+        "gpt-5.4": PricingConfig(input_per_mtok=2.5, output_per_mtok=15.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.25),
+        "gpt-5.4-mini": PricingConfig(input_per_mtok=0.75, output_per_mtok=4.5, cache_create_per_mtok=0.0, cache_read_per_mtok=0.075),
+        "gpt-5.3-codex": PricingConfig(input_per_mtok=1.75, output_per_mtok=14.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.175),
+        "gpt-5.2": PricingConfig(input_per_mtok=1.75, output_per_mtok=14.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.175),
     }
 
 
@@ -118,10 +129,21 @@ class BudgetTier(BaseModel):
     message: str | None = None
 
 
+_TIER_DEFAULTS = {"warning": 100.0, "critical": 300.0, "severe": 500.0}
+
+
 class BudgetConfig(BaseModel):
-    warning: BudgetTier = BudgetTier(threshold=100.0)
-    critical: BudgetTier = BudgetTier(threshold=300.0)
-    severe: BudgetTier = BudgetTier(threshold=500.0)
+    warning: BudgetTier = BudgetTier(threshold=_TIER_DEFAULTS["warning"])
+    critical: BudgetTier = BudgetTier(threshold=_TIER_DEFAULTS["critical"])
+    severe: BudgetTier = BudgetTier(threshold=_TIER_DEFAULTS["severe"])
+
+    @model_validator(mode="before")
+    @classmethod
+    def _keep_default_threshold(cls, v):
+        """BUDGET__SEVERE__MESSAGE alone must not drop the tier's default threshold."""
+        if isinstance(v, dict):
+            v = {k: ({"threshold": _TIER_DEFAULTS[k], **t} if k in _TIER_DEFAULTS and isinstance(t, dict) else t) for k, t in v.items()}
+        return v
 
 
 class ScriptsConfig(BaseModel):
@@ -162,6 +184,33 @@ class MagicCreateConfig(BaseModel):
     max_calls: int = 60
 
 
+class GuardConfig(BaseModel):
+    """Opt-in PreToolUse guard (GUARD__ENABLED). Rules h1..h6 each toggle on/off."""
+    enabled: bool = False
+    h1: bool = True; h2: bool = True; h3: bool = True
+    h4: bool = True; h5: bool = True; h6: bool = True
+
+
+class ApplyConfig(BaseModel):
+    auto_low_risk: bool = False
+
+
+class ScheduleConfig(BaseModel):
+    cadence: str = "weekly"
+    weekday: int = 1  # launchd weekday, 0 = Sunday
+    hour: int = 9
+    minute: int = 0
+    daily: bool = False
+
+
+class HarnessConfig(BaseModel):
+    codex_home: Path | None = None  # None = $CODEX_HOME, else ~/.codex
+
+
+class ReportConfig(BaseModel):
+    ui: str = "inbox"  # inbox | editorial | command | cards | classic
+
+
 class Config(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=str(Path.home() / ".cc-retrospect" / "config.env"),
@@ -180,6 +229,11 @@ class Config(BaseSettings):
     notify: NotifyConfig = NotifyConfig()
     style: StyleConfig = StyleConfig()
     magic_create: MagicCreateConfig = MagicCreateConfig()
+    guard: GuardConfig = GuardConfig()
+    apply: ApplyConfig = ApplyConfig()
+    schedule: ScheduleConfig = ScheduleConfig()
+    harness: HarnessConfig = HarnessConfig()
+    report: ReportConfig = ReportConfig()
     project_overrides: dict[str, ProjectOverride] = {}
     data_dir: Path = Path.home() / ".cc-retrospect"
     claude_dir: Path = Path.home() / ".claude"
@@ -199,6 +253,13 @@ class Config(BaseSettings):
             env_ignore_empty=True,
         )
         return (init_settings, prefixed_env, dotenv_settings)
+
+    @property
+    def codex_sessions_dir(self) -> Path:
+        """Codex rollout root: HARNESS__CODEX_HOME, else $CODEX_HOME, else ~/.codex."""
+        import os
+        home = self.harness.codex_home or os.environ.get("CODEX_HOME") or Path.home() / ".codex"
+        return Path(home) / "sessions"
 
     def get_threshold(self, project: str, field: str):
         """Return project-specific override if set, else global threshold."""

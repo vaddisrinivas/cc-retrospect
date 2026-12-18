@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="retrospect-token" content="{{TOKEN}}">
+<title>cc-retrospect</title>
+<style>/*CSS*/</style></head>
+<body data-view="hero">
+<header class="top">
+  <span class="brand"><i class="logo" aria-hidden="true"></i>retrospect</span>
+  <span class="win mono" id="win"></span>
+  <button class="icon" id="mode" type="button" aria-label="Toggle light or dark mode"></button>
+</header>
+<p class="ro" id="ro" hidden>Read-only: open through the cc-retrospect local server to apply</p>
+<main class="layout" id="app">
+  <section class="hero" id="hero" aria-label="Summary"></section>
+  <section class="stackwrap" id="stackwrap" aria-label="Review fixes">
+    <nav class="dots" id="dots" aria-label="Progress"></nav>
+    <div class="stack" id="stack"></div>
+    <div class="stepnav" id="stepnav"></div>
+  </section>
+  <section class="plan" id="plan" aria-label="Your plan"></section>
+</main>
+<details class="more" id="more"><summary>More</summary><div class="morebody" id="morebody"></div></details>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script type="application/json" id="data">/*DATA*/</script>
+<script>/*JS*/</script>
+</body></html>

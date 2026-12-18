@@ -1,0 +1,231 @@
+{
+ "schema": "cc-retrospect.changes.v1",
+ "comment": "Generic change catalogue. detect exit 0 = applied. Shell steps run via sh -c with env HOME, CODEX_HOME, PY (python), CCR_DIR (cc_retrospect package dir).",
+ "findings": [
+  {
+   "id": "safety-destructive",
+   "label": "Destructive commands",
+   "category": "safety",
+   "cmd": "\\brm -rf\\b|git reset --hard|git clean -[a-z]*f|git add (-A|\\.)( |$)|push (-f|--force)"
+  },
+  {
+   "id": "poll-sleep",
+   "label": "Sleep and wait loops",
+   "category": "polling",
+   "keys": "^(sleep|until|pgrep|watch)$"
+  },
+  {
+   "id": "poll-agents",
+   "label": "Stdin and agent polls",
+   "category": "polling",
+   "keys": "^(write_stdin|wait|wait_agent|list_agents|followup_task|send_message)$"
+  },
+  {
+   "id": "reads-dumps",
+   "label": "Whole-file dumps",
+   "category": "reads",
+   "keys": "^(sed -.*|nl|cat|head|tail)$"
+  },
+  {
+   "id": "repeat-git-status",
+   "label": "git status repeats",
+   "category": "repeats",
+   "keys": "^git status$"
+  },
+  {
+   "id": "repeat-inline-script",
+   "label": "Inline script heredocs",
+   "category": "repeats",
+   "keys": "^(python3|python|node) -\\(stdin\\)$"
+  },
+  {
+   "id": "repeat-plan",
+   "label": "Plan-only calls",
+   "category": "repeats",
+   "keys": "^update_plan$"
+  },
+  {
+   "id": "config-git",
+   "label": "Slow git reads",
+   "category": "config",
+   "keys": "^git (diff|log|show|stash|branch|rev-parse)$"
+  }
+ ],
+ "changes": [
+  {
+   "id": "guard-claude",
+   "label": "Guard hooks (Claude)",
+   "mechanism": "hook",
+   "harness": [
+    "claude"
+   ],
+   "risk": "low",
+   "evidence": "estimate",
+   "saves": {
+    "poll-sleep": 0.8,
+    "reads-dumps": 0.3,
+    "repeat-inline-script": 0.3,
+    "repeat-git-status": 0.3,
+    "safety-destructive": 0.9
+   },
+   "targets": [
+    "~/.claude/settings.json"
+   ],
+   "detect": "jq -e \"[.hooks.PreToolUse[]?.hooks[]?.command] | any(contains(\\\"guard.py\\\"))\" \"$HOME/.claude/settings.json\"",
+   "apply": [
+    "[ -f \"$HOME/.claude/settings.json\" ] || { mkdir -p \"$HOME/.claude\"; echo \"{}\" > \"$HOME/.claude/settings.json\"; }",
+    "f=\"$HOME/.claude/settings.json\"\njq --arg c \"$PY $CCR_DIR/guard.py\" '\n  def add($m): if any(.hooks.PreToolUse[]?; .matcher==$m and any(.hooks[]?; .command|contains(\"guard.py\"))) then . else .hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{matcher:$m,hooks:[{type:\"command\",command:$c}]}]) end;\n  add(\"Bash\") | add(\"Edit|Write|MultiEdit|NotebookEdit\")' \"$f\" > \"$f.tmp\" && mv \"$f.tmp\" \"$f\"\n"
+   ],
+   "undo": []
+  },
+  {
+   "id": "guard-codex",
+   "label": "Guard hooks (Codex)",
+   "mechanism": "hook",
+   "harness": [
+    "codex"
+   ],
+   "risk": "low",
+   "evidence": "estimate",
+   "saves": {
+    "poll-sleep": 0.8,
+    "reads-dumps": 0.3,
+    "repeat-inline-script": 0.3,
+    "repeat-git-status": 0.3,
+    "safety-destructive": 0.9
+   },
+   "targets": [
+    "~/.codex/hooks.json"
+   ],
+   "detect": "jq -e \"[.hooks.PreToolUse[]?.hooks[]?.command] | any(contains(\\\"guard.py\\\"))\" \"$HOME/.codex/hooks.json\"",
+   "apply": [
+    "[ -f \"$HOME/.codex/hooks.json\" ] || { mkdir -p \"$HOME/.codex\"; echo \"{}\" > \"$HOME/.codex/hooks.json\"; }",
+    "f=\"$HOME/.codex/hooks.json\"\njq --arg c \"$PY $CCR_DIR/guard.py\" '\n  def add($m): if any(.hooks.PreToolUse[]?; .matcher==$m and any(.hooks[]?; .command|contains(\"guard.py\"))) then . else .hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{matcher:$m,hooks:[{type:\"command\",command:$c,timeout:10,statusMessage:\"cc-retrospect guard\"}]}]) end;\n  add(\"Bash\") | add(\"apply_patch\")' \"$f\" > \"$f.tmp\" && mv \"$f.tmp\" \"$f\"\n"
+   ],
+   "undo": []
+  },
+  {
+   "id": "guard-codex-home",
+   "label": "Guard hooks (CODEX_HOME)",
+   "mechanism": "hook",
+   "harness": [
+    "codex"
+   ],
+   "risk": "low",
+   "evidence": "unverified",
+   "saves": {},
+   "targets": [
+    "$CODEX_HOME/hooks.json"
+   ],
+   "detect": "jq -e \"[.hooks.PreToolUse[]?.hooks[]?.command] | any(contains(\\\"guard.py\\\"))\" \"${CODEX_HOME:-$HOME/.codex}/hooks.json\"",
+   "apply": [
+    "f=\"${CODEX_HOME:-$HOME/.codex}/hooks.json\"\n[ -f \"$f\" ] || { mkdir -p \"$(dirname \"$f\")\"; echo \"{}\" > \"$f\"; }\njq --arg c \"$PY $CCR_DIR/guard.py\" '\n  def add($m): if any(.hooks.PreToolUse[]?; .matcher==$m and any(.hooks[]?; .command|contains(\"guard.py\"))) then . else .hooks.PreToolUse = ((.hooks.PreToolUse // []) + [{matcher:$m,hooks:[{type:\"command\",command:$c,timeout:10,statusMessage:\"cc-retrospect guard\"}]}]) end;\n  add(\"Bash\") | add(\"apply_patch\")' \"$f\" > \"$f.tmp\" && mv \"$f.tmp\" \"$f\"\n"
+   ],
+   "undo": []
+  },
+  {
+   "id": "rules-generator",
+   "label": "Codex AGENTS.md parity",
+   "mechanism": "rule",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "risk": "low",
+   "evidence": "unverified",
+   "saves": {},
+   "targets": [
+    "$CODEX_HOME/AGENTS.md"
+   ],
+   "detect": "test -s \"${CODEX_HOME:-$HOME/.codex}/AGENTS.md\"",
+   "apply": [
+    "echo \"manual: run cc-retrospect parity to preview AGENTS.md generated from CLAUDE.md\" >&2; exit 3"
+   ],
+   "undo": []
+  },
+  {
+   "id": "git-fsmonitor",
+   "label": "git fsmonitor+cache",
+   "mechanism": "config",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "risk": "none",
+   "evidence": "estimate",
+   "saves": {
+    "config-git": 0.2
+   },
+   "targets": [
+    "~/.gitconfig"
+   ],
+   "detect": "test \"$(git config --global core.fsmonitor)\" = true && test \"$(git config --global core.untrackedcache)\" = true",
+   "apply": [
+    "git config --global core.fsmonitor true",
+    "git config --global core.untrackedcache true"
+   ],
+   "undo": []
+  },
+  {
+   "id": "git-delta",
+   "label": "git delta pager",
+   "mechanism": "config",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "risk": "none",
+   "evidence": "unverified",
+   "saves": {},
+   "targets": [
+    "~/.gitconfig"
+   ],
+   "detect": "test \"$(git config --global core.pager)\" = delta",
+   "apply": [
+    "git config --global core.pager delta",
+    "git config --global interactive.diffFilter \"delta --color-only\""
+   ],
+   "undo": []
+  },
+  {
+   "id": "skills-parity",
+   "label": "Skills parity symlinks",
+   "mechanism": "skill",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "risk": "low",
+   "evidence": "unverified",
+   "saves": {},
+   "targets": [
+    "~/.claude/skills"
+   ],
+   "detect": "for d in \"${CODEX_HOME:-$HOME/.codex}\"/skills/*/; do [ -d \"$d\" ] || continue; [ -e \"$HOME/.claude/skills/$(basename \"$d\")\" ] || exit 1; done; exit 0",
+   "apply": [
+    "S=\"${CODEX_HOME:-$HOME/.codex}/skills\"\n[ -d \"$S\" ] || exit 0\nmkdir -p \"$HOME/.claude/skills\"\nfor d in \"$S\"/*/; do [ -d \"$d\" ] || continue; n=$(basename \"$d\"); [ -e \"$HOME/.claude/skills/$n\" ] || ln -s \"${d%/}\" \"$HOME/.claude/skills/$n\"; done\nexit 0"
+   ],
+   "undo": []
+  },
+  {
+   "id": "uv-frozen",
+   "label": "UV_FROZEN env",
+   "mechanism": "config",
+   "harness": [
+    "claude",
+    "codex"
+   ],
+   "risk": "low",
+   "evidence": "unverified",
+   "saves": {},
+   "targets": [
+    "~/.claude/settings.json"
+   ],
+   "detect": "jq -e \".env.UV_FROZEN\" \"$HOME/.claude/settings.json\"",
+   "apply": [
+    "f=\"$HOME/.claude/settings.json\"; mkdir -p \"$HOME/.claude\"; [ -f \"$f\" ] || echo \"{}\" > \"$f\"\njq '.env.UV_FROZEN = \"1\"' \"$f\" > \"$f.tmp\" && mv \"$f.tmp\" \"$f\"\n"
+   ],
+   "undo": []
+  }
+ ]
+}

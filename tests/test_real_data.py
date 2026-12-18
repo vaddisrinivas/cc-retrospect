@@ -7,6 +7,7 @@ fixtures. Skip if no session data exists.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -18,7 +19,11 @@ REAL_CLAUDE_DIR = Path.home() / ".claude"
 REAL_DATA_DIR = Path.home() / ".cc-retrospect"
 HAS_REAL_DATA = (REAL_CLAUDE_DIR / "projects").is_dir() and any((REAL_CLAUDE_DIR / "projects").iterdir())
 
-pytestmark = pytest.mark.skipif(not HAS_REAL_DATA, reason="No real Claude Code session data on this machine")
+pytestmark = [
+    pytest.mark.real_data,
+    pytest.mark.skipif(not HAS_REAL_DATA, reason="No real Claude Code session data on this machine"),
+    pytest.mark.skipif(os.environ.get("CC_RETROSPECT_REAL_DATA") != "1", reason="set CC_RETROSPECT_REAL_DATA=1 to run against real local data"),
+]
 
 
 class TestRealDataLoading:
@@ -114,9 +119,9 @@ class TestRealAnalyzers:
 class TestRealDispatchCommands:
     """Run dispatch commands as subprocesses and verify they don't crash."""
 
-    def _dispatch(self, cmd, timeout=30):
+    def _dispatch(self, cmd, timeout=30, *args):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts" / "dispatch.py"), cmd],
+            [sys.executable, str(ROOT / "scripts" / "dispatch.py"), cmd, *args],
             capture_output=True, text=True, timeout=timeout,
         )
         return result
@@ -186,7 +191,7 @@ class TestRealDispatchCommands:
         assert r.returncode == 0
 
     def test_report(self):
-        r = self._dispatch("report", timeout=60)
+        r = self._dispatch("report", 60, "--no-serve")
         assert r.returncode == 0
         assert "Report saved to" in r.stdout
 

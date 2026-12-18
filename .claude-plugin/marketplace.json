@@ -1,17 +1,33 @@
 {
   "name": "cc-retrospect",
   "owner": {
-    "name": "vaddisrinivas"
+    "name": "cc-retrospect"
   },
   "metadata": {
-    "description": "Proactive Claude Code guardian: intercepts waste in real-time, nudges compact, injects tips, tracks costs. Dashboard with tool call browser, chain patterns, STYLE.md sync, and Magic Create script generator. Pure Python, extensible.",
-    "version": "3.2.0"
+    "description": "Find waste in Claude Code and Codex sessions: token usage, cost, polling, repeated reads. One local report, one-click fixes with verified backups and undo.",
+    "version": "4.0.0",
+    "homepage": "https://vaddisrinivas.github.io/cc-retrospect/"
   },
   "plugins": [
     {
       "name": "cc-retrospect",
       "source": "./",
-      "description": "Real-time waste interception, auto-compact, session health tracking, tool call browser, Magic Create script generator, and optimization tips for Claude Code."
+      "description": "Find waste in Claude Code and Codex sessions: token usage, cost, polling, repeated reads. One local report, one-click fixes with verified backups and undo.",
+      "homepage": "https://vaddisrinivas.github.io/cc-retrospect/",
+      "repository": "https://github.com/vaddisrinivas/cc-retrospect",
+      "keywords": [
+        "claude-code",
+        "codex",
+        "ai-coding-agent",
+        "token-usage",
+        "cost-tracking",
+        "agent-efficiency",
+        "hooks",
+        "claude-md",
+        "agents-md",
+        "waste",
+        "report"
+      ]
     }
   ]
 }

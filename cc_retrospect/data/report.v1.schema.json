@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cc-retrospect.report.v1",
+  "title": "cc-retrospect.report.v1",
+  "description": "One run of the cc-retrospect pipeline: what the harnesses did, what wastes time/tokens/money/effort, which changes fix it, and their state. Producer: pipeline.build_report. Consumer: report renderer. All est_* values are estimates and must say how they were computed in method.",
+  "type": "object",
+  "required": ["version", "generated_at", "window", "harnesses", "metrics", "findings", "changes", "method"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {"const": "1.0.0"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "window": {"type": "object", "required": ["from", "to"], "properties": {"from": {"type": "string", "format": "date"}, "to": {"type": "string", "format": "date"}}},
+    "harnesses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "calls", "sessions", "est_hours", "est_tokens", "est_usd"],
+        "properties": {
+          "id": {"enum": ["claude", "codex"]},
+          "version": {"type": "string"},
+          "calls": {"type": "integer"},
+          "sessions": {"type": "integer"},
+          "est_hours": {"type": "number"},
+          "est_tokens": {"type": "number"},
+          "est_usd": {"type": "number"},
+          "daily": {"type": "array", "items": {"type": "object", "required": ["date", "calls", "est_hours", "est_tokens"], "properties": {"date": {"type": "string"}, "calls": {"type": "integer"}, "est_hours": {"type": "number"}, "est_tokens": {"type": "number"}}}},
+          "categories": {"type": "array", "items": {"$ref": "#/$defs/kv"}}
+        }
+      }
+    },
+    "metrics": {
+      "description": "Headline before vs projected-after for the four user-facing axes.",
+      "type": "object",
+      "required": ["hours", "tokens", "usd", "actions"],
+      "properties": {
+        "hours": {"$ref": "#/$defs/beforeAfter"},
+        "tokens": {"$ref": "#/$defs/beforeAfter"},
+        "usd": {"$ref": "#/$defs/beforeAfter"},
+        "actions": {"$ref": "#/$defs/beforeAfter", "description": "effort: number of tool calls / manual steps"}
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "category", "harness", "calls", "est_hours", "est_tokens", "est_usd"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
+          "label": {"type": "string", "maxLength": 24, "description": "very short; the report is visual"},
+          "icon": {"type": "string", "description": "icon key, e.g. hourglass, book, repeat, shield, gear, wrench"},
+          "category": {"enum": ["polling", "reads", "repeats", "safety", "config", "tools", "context"]},
+          "harness": {"enum": ["claude", "codex", "both"]},
+          "calls": {"type": "integer"},
+          "est_hours": {"type": "number"},
+          "est_tokens": {"type": "number"},
+          "est_usd": {"type": "number"},
+          "daily": {"type": "array", "items": {"type": "object", "required": ["date", "value"], "properties": {"date": {"type": "string"}, "value": {"type": "number"}}}},
+          "top": {"type": "array", "items": {"$ref": "#/$defs/kv"}, "description": "drilldown: top commands/files/repos"}
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "mechanism", "harness", "finding_ids", "targets", "saving", "status"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z0-9_-]+$"},
+          "label": {"type": "string", "maxLength": 24},
+          "mechanism": {"enum": ["hook", "rule", "config", "tool", "mcp", "skill"]},
+          "harness": {"type": "array", "items": {"enum": ["claude", "codex"]}},
+          "finding_ids": {"type": "array", "items": {"type": "string"}},
+          "targets": {"type": "array", "items": {"type": "string"}, "description": "files/commands touched, home-relative (~/...)"},
+          "saving": {"type": "object", "required": ["hours", "tokens", "usd", "actions"], "properties": {"hours": {"type": "number"}, "tokens": {"type": "number"}, "usd": {"type": "number"}, "actions": {"type": "number"}}},
+          "risk": {"enum": ["none", "low", "medium", "high"]},
+          "status": {"enum": ["proposed", "applied", "reverted", "failed", "manual", "conflict"]},
+          "reason": {"type": "string"},
+          "undoable": {"type": "boolean"},
+          "evidence": {"enum": ["measured", "estimate", "unverified"]}
+        }
+      }
+    },
+    "parity": {
+      "type": "object",
+      "properties": {
+        "rules_same": {"type": "boolean"},
+        "hooks_same": {"type": "boolean"},
+        "mcp_same": {"type": "boolean"},
+        "skills_only_claude": {"type": "array", "items": {"type": "string"}},
+        "skills_only_codex": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "context": {
+      "type": "object",
+      "description": "startup context cost per harness",
+      "properties": {"claude_base_tokens": {"type": "number"}, "claude_user_tokens": {"type": "number"}, "codex_agents_md_bytes": {"type": "number"}}
+    },
+    "extras": {
+      "type": "object",
+      "description": "optional, loosely typed add-ons (diary calendar data); consumers must ignore unknown keys",
+      "properties": {
+        "diary": {
+          "type": "object",
+          "properties": {
+            "days": {"type": "object", "additionalProperties": {"type": "object"}},
+            "weeks": {"type": "object", "additionalProperties": {"type": "object"}},
+            "months": {"type": "object", "additionalProperties": {"type": "object"}}
+          }
+        }
+      }
+    },
+    "method": {
+      "type": "object",
+      "required": ["time", "tokens", "usd"],
+      "properties": {"time": {"type": "string"}, "tokens": {"type": "string"}, "usd": {"type": "string"}, "actions": {"type": "string"}}
+    }
+  },
+  "$defs": {
+    "kv": {"type": "object", "required": ["label", "value"], "properties": {"label": {"type": "string"}, "value": {"type": "number"}}},
+    "beforeAfter": {"type": "object", "required": ["before", "after"], "properties": {"before": {"type": "number"}, "after": {"type": "number"}, "unit": {"type": "string"}}}
+  }
+}

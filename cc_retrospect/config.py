@@ -32,14 +32,29 @@ class ModelPricing(BaseModel):
         "claude-haiku-5-5": PricingConfig(input_per_mtok=0.10, output_per_mtok=0.50, cache_create_per_mtok=0.125, cache_read_per_mtok=0.01),
     }
     # OpenAI Codex/GPT models, standard tier, USD per 1M tokens.
-    # Source: https://developers.openai.com/api/docs/pricing (fetched 2026-12-16).
-    # Models not listed there (e.g. gpt-5.3-codex-spark, gpt-5.6-*) are left out on purpose:
-    # an unknown price costs 0.0 for Codex sessions rather than a guess. OpenAI has no cache-write fee.
+    # Source: https://developers.openai.com/api/docs/pricing (fetched 2026-12-18), short-context rates.
+    # Models with no public API price (gpt-5.3-codex-spark; the bare id "gpt-6") are left out on purpose:
+    # an unknown price costs 0.0 for Codex sessions rather than a guess. Cache writes are priced 0.0
+    # (gpt-5.6-sol's model page lists $6.25/M cache writes; Codex logs don't separate them).
     openai_models: dict[str, PricingConfig] = {
         "gpt-5.5": PricingConfig(input_per_mtok=5.0, output_per_mtok=30.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.50),
         "gpt-5.4": PricingConfig(input_per_mtok=2.5, output_per_mtok=15.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.25),
         "gpt-5.4-mini": PricingConfig(input_per_mtok=0.75, output_per_mtok=4.5, cache_create_per_mtok=0.0, cache_read_per_mtok=0.075),
         "gpt-5.3-codex": PricingConfig(input_per_mtok=1.75, output_per_mtok=14.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.175),
+        "gpt-5.6": PricingConfig(input_per_mtok=5.0, output_per_mtok=30.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.5),  # alias of gpt-5.6-sol
+        "gpt-5.6-sol": PricingConfig(input_per_mtok=5.0, output_per_mtok=30.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.5),
+        "gpt-5.6-terra": PricingConfig(input_per_mtok=2.0, output_per_mtok=12.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.2),
+        "gpt-5.6-luna": PricingConfig(input_per_mtok=0.2, output_per_mtok=1.2, cache_create_per_mtok=0.0, cache_read_per_mtok=0.02),
+        "gpt-6-sol": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.2),
+        "gpt-6-luna": PricingConfig(input_per_mtok=0.1, output_per_mtok=0.5, cache_create_per_mtok=0.0, cache_read_per_mtok=0.01),
+        "gpt-6-astra": PricingConfig(input_per_mtok=10.0, output_per_mtok=50.0, cache_create_per_mtok=0.0, cache_read_per_mtok=1.0),
+        "gpt-6.1-sol": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.1),
+        "gpt-6.2-sol": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.1),
+        "gpt-6.1-terra": PricingConfig(input_per_mtok=1.0, output_per_mtok=5.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.05),
+        "gpt-6.2-astra": PricingConfig(input_per_mtok=8.0, output_per_mtok=40.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.4),
+        "gpt-6.3-astra": PricingConfig(input_per_mtok=8.0, output_per_mtok=40.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.4),
+        "gpt-5.4-nano": PricingConfig(input_per_mtok=0.2, output_per_mtok=1.25, cache_create_per_mtok=0.0, cache_read_per_mtok=0.02),
+        "gpt-5.1": PricingConfig(input_per_mtok=1.25, output_per_mtok=10.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.125),
         "gpt-5.2": PricingConfig(input_per_mtok=1.75, output_per_mtok=14.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.175),
     }
 

@@ -97,6 +97,9 @@ PARSE_V = 2  # bump when parsing/pricing changes so cached rows are re-parsed
 _NO_MODEL = ("", "unknown", "<synthetic>")
 
 
+_TOKEN_FIELDS = ("input_tokens", "output_tokens", "cache_creation_tokens", "cache_read_tokens")
+
+
 def extract_usage(entry: dict, project: str) -> UsageRecord | None:
     if entry.get("type") != "assistant":
         return None
@@ -157,6 +160,7 @@ def analyze_session(jsonl_path: Path, project: str, config: Config) -> SessionSu
     unpriced = 0
     last_model = ""
     pending_unmodeled: list[UsageRecord] = []
+    seen_usage: dict[str, UsageRecord] = {}  # message.id -> max usage counted so far
     model_costs: dict[str, float] = defaultdict(float)
     tool_counts: Counter = Counter()
     frust_words: Counter = Counter()
@@ -195,6 +199,22 @@ def analyze_session(jsonl_path: Path, project: str, config: Config) -> SessionSu
             if not cwd: cwd = entry.get("cwd", "")
             if not git_branch: git_branch = entry.get("gitBranch", "")
             rec = extract_usage(entry, project)
+            mid = (entry.get("message") or {}).get("id") if rec else None
+            if rec and mid:
+                # Claude Code writes one line per content block, each repeating the message's usage:
+                # count each message once, adding only growth beyond what was already counted.
+                prev = seen_usage.get(mid)
+                if prev is None:
+                    seen_usage[mid] = rec.model_copy()
+                else:
+                    grew = False
+                    for f in _TOKEN_FIELDS:
+                        new, old = getattr(rec, f), getattr(prev, f)
+                        setattr(rec, f, max(new - old, 0))
+                        if new > old:
+                            setattr(prev, f, new); grew = True
+                    if not grew:
+                        rec = None
             if rec:
                 total_input += rec.input_tokens; total_output += rec.output_tokens
                 total_cache_create += rec.cache_creation_tokens; total_cache_read += rec.cache_read_tokens

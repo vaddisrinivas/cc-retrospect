@@ -89,7 +89,7 @@ def _q(cfg, sql):
 def test_build_counts_and_flags(cfg):
     res = build(cfg)
     assert (res["files"], res["parsed"], res["sessions"], res["calls"]) == (2, 2, 2, 12)
-    assert _q(cfg, "SELECT value FROM meta WHERE key='schema_version'") == [("3",)]
+    assert _q(cfg, "SELECT value FROM meta WHERE key='schema_version'") == [("4",)]
     agg = "SELECT agent, SUM(is_poll), SUM(is_read), SUM(is_reread), SUM(is_dump), SUM(failed) FROM calls GROUP BY agent"
     assert dict((r[0], r[1:]) for r in _q(cfg, agg)) == {"claude": (1, 3, 1, 2, 2), "codex": (1, 3, 1, 2, 2)}
     # the exec-cell read (sed -n '1,260p') is visible; ls is a read without a path
@@ -143,3 +143,33 @@ def test_warehouse_file_is_private(cfg):
     assert oct(os.stat(cfg.data_dir / "warehouse.sqlite").st_mode & 0o777) == "0o600"
     build(cfg)  # refresh path (copy of the 0600 file) stays private
     assert oct(os.stat(cfg.data_dir / "warehouse.sqlite").st_mode & 0o777) == "0o600"
+
+
+def test_claude_message_counted_once_across_files(cfg, tmp_path):
+    """A resumed session / sub-agent file repeats earlier message ids: usage is counted by the first file only."""
+    src = tmp_path / "claude" / "projects" / "proj" / f"{SID}.jsonl"
+    rows = [json.loads(line) for line in src.read_text().splitlines()]
+    dup = tmp_path / "claude" / "projects" / "proj" / "22222222-2222-4222-8222-222222222222.jsonl"
+    extra = {"type": "assistant", "timestamp": "2026-01-05T11:00:00Z", "sessionId": SID, "message": {
+        "id": "m-new", "model": "claude-sonnet-4-5", "usage": {"input_tokens": 10, "output_tokens": 5},
+        "content": [{"type": "text", "text": "hi"}]}}
+    _w(dup, rows + [extra])
+    build(cfg)
+    q = "SELECT SUM(cost_usd), COUNT(*) FROM sessions WHERE agent='claude'"
+    (both, n), = _q(cfg, q)
+    dup.unlink()
+    (cfg.data_dir / "warehouse.sqlite").unlink()
+    build(cfg)
+    (alone, _), = _q(cfg, q)
+    only_new = 10 / 1e6 * 3 + 5 / 1e6 * 15  # one new message: 10 in + 5 out at Sonnet prices
+    assert n == 2 and abs((both - alone) - only_new) < 1e-9
+
+
+def test_unpriced_tokens_stored(cfg, tmp_path):
+    p = tmp_path / "codex" / "sessions" / "2026" / "01" / "07" / "rollout-2026-01-07T09-00-00-aaaaaaaa-0000-4000-8000-000000000002.jsonl"
+    tc = {"timestamp": "2026-01-07T09:00:02Z", "type": "event_msg", "payload": {"type": "token_count", "info": {
+        "total_token_usage": {"input_tokens": 1000, "cached_input_tokens": 0, "output_tokens": 100}}}}
+    _w(p, [{"timestamp": "2026-01-07T09:00:00Z", "type": "session_meta", "payload": {"id": "dd", "cwd": "/p"}},
+           {"timestamp": "2026-01-07T09:00:01Z", "type": "turn_context", "payload": {"model": "gpt-9-nopublicprice"}}, tc])
+    build(cfg)
+    assert _q(cfg, "SELECT unpriced_tokens, total_tokens, cost_usd FROM sessions WHERE model='gpt-9-nopublicprice'") == [(1100, 1100, 0.0)]

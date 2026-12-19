@@ -1,4 +1,4 @@
--- title: Experiment arms: mean cost per session (USD)
+-- title: Experiment arms: mean cost per session (USD; excludes unpriced models)
 -- label: measured
 -- min_n: 20
 SELECT e.arm AS label, AVG(s.cost_usd) AS value, COUNT(*) AS n

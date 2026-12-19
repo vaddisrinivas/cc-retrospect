@@ -18,16 +18,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from cc_retrospect.parsers import (
-    analyze_codex_session, analyze_session, codex_session_key, iter_codex_sessions, iter_jsonl,
+    ForkReplay, analyze_codex_session, analyze_session, codex_session_key, iter_codex_sessions, iter_jsonl,
     iter_project_sessions,
 )
 
-SCHEMA_VERSION = 3  # 2: parent_hash, replay skipped; 3: Codex session key for .zst rollouts
+SCHEMA_VERSION = 4  # 2: parent_hash, replay skipped; 3: Codex session key for .zst; 4: msgs dedupe, unpriced_tokens
 DDL = """
 CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE files(path_hash TEXT PRIMARY KEY, mtime_ns INTEGER, size INTEGER, session_id_hash TEXT);
 CREATE TABLE sessions(session_id_hash TEXT PRIMARY KEY, agent TEXT, model TEXT, n_calls INTEGER,
-  cost_usd REAL, started_week TEXT, is_subagent INTEGER, parent_hash TEXT);
+  cost_usd REAL, started_week TEXT, is_subagent INTEGER, parent_hash TEXT, unpriced_tokens INTEGER,
+  total_tokens INTEGER);
+CREATE TABLE msgs(msg_hash TEXT PRIMARY KEY, session_id_hash TEXT);
+CREATE INDEX msgs_session ON msgs(session_id_hash);
 CREATE TABLE calls(session_id_hash TEXT, seq INTEGER, agent TEXT, tool TEXT, shape TEXT, is_poll INTEGER,
   is_read INTEGER, read_path_hash TEXT, is_reread INTEGER, is_dump INTEGER, failed INTEGER,
   out_tokens_est INTEGER, ctx_tokens INTEGER, t_rel_s INTEGER, is_subagent INTEGER, sig TEXT);
@@ -290,9 +293,11 @@ _CODEX_SHELL = {"exec_command", "shell", "shell_command", "local_shell"}
 
 
 def parse_codex(path: Path, H) -> tuple[_Rows, str, bool, str]:
-    r, model, ctx, pend, sub, parent, replay_until = _Rows(H, "codex", False), "unknown", None, {}, False, "", 0
+    r, model, ctx, pend, sub, parent = _Rows(H, "codex", False), "unknown", None, {}, False, ""
+    fork = ForkReplay()
     for idx, e in enumerate(iter_jsonl(path)):
         ts, pl = _ts(e.get("timestamp")), e.get("payload")
+        fork.tick(e.get("timestamp") or "")
         r.tick(ts)
         if not isinstance(pl, dict):
             continue
@@ -302,7 +307,7 @@ def parse_codex(path: Path, H) -> tuple[_Rows, str, bool, str]:
             r.sub = sub = isinstance(src, dict)
             spawn = ((src.get("subagent") or {}).get("thread_spawn") or {}) if isinstance(src, dict) else {}
             parent = str(pl.get("parent_thread_id") or spawn.get("parent_thread_id") or "")
-            replay_until = int(pl.get("subagent_history_start_ordinal") or 0)  # rows before it replay the parent
+            fork.meta(pl, e.get("timestamp") or "")
         elif t == "turn_context":
             model = str(pl.get("model") or model)
         elif t == "event_msg" and pt == "token_count":
@@ -310,7 +315,7 @@ def parse_codex(path: Path, H) -> tuple[_Rows, str, bool, str]:
             last = info.get("last_token_usage") if isinstance(info, dict) else None
             if isinstance(last, dict) and last.get("input_tokens"):
                 ctx = int(last["input_tokens"])
-        elif idx < replay_until and t in ("event_msg", "response_item") and pt != "token_count":
+        elif fork.replaying(idx) and t in ("event_msg", "response_item") and pt != "token_count":
             continue
         elif t == "event_msg" and pt == "exec_command_end":
             row = pend.get(str(pl.get("call_id")))
@@ -357,14 +362,31 @@ _CALL_COLS = ("seq", "tool", "shape", "is_poll", "is_read", "read_path_hash", "i
               "out_tokens_est", "ctx_tokens", "t_rel_s", "is_subagent", "sig")
 
 
-def _store(con, H, agent: str, sid: str, r: _Rows, model: str, cost: float, sub: bool, parent: str = "") -> str:
+def _store(con, H, agent: str, sid: str, r: _Rows, model: str, cost: float, sub: bool, parent: str = "",
+           unpriced: int = 0, total_tokens: int = 0) -> str:
     sh = H("session", sid)
     con.execute("DELETE FROM calls WHERE session_id_hash=?", (sh,))
-    con.execute("INSERT OR REPLACE INTO sessions VALUES(?,?,?,?,?,?,?,?)",
-                (sh, agent, model, len(r.rows), round(cost, 6), _week(r.t0), int(sub), H("session", parent) if parent else None))
+    con.execute("INSERT OR REPLACE INTO sessions VALUES(?,?,?,?,?,?,?,?,?,?)",
+                (sh, agent, model, len(r.rows), round(cost, 6), _week(r.t0), int(sub), H("session", parent) if parent else None, int(unpriced), int(total_tokens)))
     con.executemany(f"INSERT INTO calls VALUES({','.join('?' * (len(_CALL_COLS) + 2))})",
                     [(sh, row["seq"], agent, *[row[k] for k in _CALL_COLS[1:]]) for row in r.rows])
     return sh
+
+
+def _tokens(s) -> int:
+    return sum(getattr(s, f, 0) or 0 for f in ("total_input_tokens", "total_output_tokens",
+                                               "total_cache_creation_tokens", "total_cache_read_tokens"))
+
+
+def _claimer(con, H, sh: str):
+    """Global dedupe of Claude usage by message id: the first transcript to claim an id counts it."""
+    con.execute("DELETE FROM msgs WHERE session_id_hash=?", (sh,))
+
+    def claim(mid: str) -> bool:
+        h = H("msg", mid)
+        con.execute("INSERT OR IGNORE INTO msgs VALUES(?,?)", (h, sh))
+        return con.execute("SELECT session_id_hash FROM msgs WHERE msg_hash=?", (h,)).fetchone()[0] == sh
+    return claim
 
 
 def build(config) -> dict:
@@ -402,12 +424,14 @@ def build(config) -> dict:
             continue
         if agent == "claude":
             r, model = parse_claude(p, H)
-            s, sid, sub = analyze_session(p, "", config), p.stem, "subagents" in p.parts
+            sid, sub = p.stem, "subagents" in p.parts
+            s = analyze_session(p, "", config, claim=_claimer(con, H, H("session", sid)))
             parent = p.parent.parent.name if p.parent.name == "subagents" else ""
         else:
             r, model, sub, parent = parse_codex(p, H)
             s, sid = analyze_codex_session(p, config), codex_session_key(p)
-        sh = _store(con, H, agent, sid, r, model, getattr(s, "total_cost", 0.0) or 0.0, sub, parent)
+        sh = _store(con, H, agent, sid, r, model, getattr(s, "total_cost", 0.0) or 0.0, sub, parent,
+                    getattr(s, "unpriced_tokens", 0) or 0, _tokens(s))
         con.execute("INSERT OR REPLACE INTO files VALUES(?,?,?,?)", (fh, st.st_mtime_ns, st.st_size, sh))
         parsed += 1
     con.commit()

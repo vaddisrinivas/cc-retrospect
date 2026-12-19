@@ -1,4 +1,4 @@
--- title: Share of total cost from the 10 costliest sessions (sub-agents rolled into their parent)
+-- title: Share of total cost from the 10 costliest sessions (sub-agents rolled into their parent; costs exclude unpriced models)
 -- label: measured
 -- min_n: 30
 WITH RECURSIVE root(id, root_id, depth) AS (

@@ -190,5 +190,5 @@ class TestDispatcher:
                     "cost", "habits", "health", "tips", "report", "compare", "waste", "hints",
                     "savings", "model", "digest", "weekly", "status", "doctor", "export", "trends", "learn",
                     "reset", "config", "uninstall", "all", "dashboard", "chains", "toolcalls",
-                    "apply", "undo", "schedule", "parity", "guard"}
+                    "apply", "undo", "schedule", "parity", "guard", "warehouse", "findings"}
         assert expected == set(dispatch._DISPATCH.keys())

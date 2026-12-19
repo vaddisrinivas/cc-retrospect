@@ -22,6 +22,7 @@ Usage:
     python3 dispatch.py schedule [print|install --yes]
     python3 dispatch.py parity [--write] [--source P] [--target P]
     echo '{...}' | python3 dispatch.py guard      # opt-in PreToolUse guard
+    python3 dispatch.py warehouse | findings [--json]
     python3 dispatch.py doctor
     python3 dispatch.py weekly
     python3 dispatch.py [--help] [--version]
@@ -52,6 +53,7 @@ from cc_retrospect.core import (
 )
 from cc_retrospect.commands import (
     run_handsfree_report, run_apply, run_undo, run_schedule, run_parity, run_guard,
+    run_warehouse, run_findings,
 )
 
 _DISPATCH = {
@@ -93,6 +95,8 @@ _DISPATCH = {
     "schedule": run_schedule,
     "parity": run_parity,
     "guard": run_guard,
+    "warehouse": run_warehouse,
+    "findings": run_findings,
 }
 
 _HOOKS = {"stop_hook", "session_start_hook", "pre_tool_use", "post_tool_use", "pre_compact", "post_compact", "user_prompt", "guard"}

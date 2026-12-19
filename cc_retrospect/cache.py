@@ -33,6 +33,9 @@ def _is_valid_session_id(session_id: str) -> bool:
     return bool(re.match(r'^[a-zA-Z0-9_-]{1,128}$', session_id))
 
 
+HOOK_PARSE_V = -1  # marks provisional rows written by the stop hook
+
+
 def load_all_sessions(config: Config, project_filter: str | None = None, harness: str = "all") -> list[SessionSummary]:
     """harness: "all" | "claude" | "codex". Cache lines without a harness field load as claude."""
     from cc_retrospect.parsers import iter_project_sessions, iter_codex_sessions, analyze_codex_session, codex_session_key
@@ -43,6 +46,7 @@ def load_all_sessions(config: Config, project_filter: str | None = None, harness
     cache_path = config.data_dir / "sessions.jsonl"
     cached: dict[tuple[str, str], SessionSummary] = {}
     dirty = False  # duplicates or stale-parser rows on disk: rewrite compacted
+    stale = False  # rows from an older parser may hold message-id claims the sidecar no longer matches
     if cache_path.exists():
         for entry in iter_jsonl(cache_path):
             try:
@@ -51,22 +55,45 @@ def load_all_sessions(config: Config, project_filter: str | None = None, harness
                 logger.debug("Skipping malformed cache entry: %s", e)
                 dirty = True
                 continue
+            if s.parse_v == HOOK_PARSE_V:
+                dirty = True  # stop-hook row (one file, no cross-file dedupe): drop so this load re-parses it
+                continue
             if s.parse_v < PARSE_V or not s.src:
-                dirty = True  # written by an older parser: drop so it is re-parsed
+                dirty = stale = True  # written by an older parser: drop so it is re-parsed
                 continue
             if (s.harness, s.src) in cached:
                 dirty = True
             cached[(s.harness, s.src)] = s
+    # Claude message id -> owning transcript (resumed and sub-agent files repeat ids; the first file owns them),
+    # persisted beside the cache so incremental loads dedupe against cached sessions. A file re-parsed later
+    # still counts its own ids. No sidecar, or a stale cache: re-parse every Claude file.
+    ids_path = config.data_dir / "claimed_msgs.txt"
+    owner: dict[str, str] = {}
+    if ids_path.exists() and not stale:
+        owner = dict(ln.split(" ", 1) for ln in ids_path.read_text(encoding="utf-8").splitlines() if " " in ln)
+    ids_mode = "a" if owner else "w"
+    if not owner:
+        dirty = dirty or any(h == "claude" for h, _ in cached)
+        cached = {k: v for k, v in cached.items() if k[0] != "claude"}
+    new_ids: list[str] = []
+
+    def claimer(src: str):
+        def claim(mid: str) -> bool:
+            if mid not in owner:
+                owner[mid] = src; new_ids.append(f"{mid} {src}")
+            return owner[mid] == src
+        return claim
+
     sessions, new_summaries = [], []
     claude_paths = iter_project_sessions(config.claude_dir) if harness in ("all", "claude") else ()
     for proj_name, jsonl_path in claude_paths:
-        if project_filter and project_filter.lower() not in display_project(proj_name).lower():
-            continue
         summary = cached.get(("claude", jsonl_path.stem))
         if summary is None:
-            summary = analyze_session(jsonl_path, proj_name, config)
+            summary = analyze_session(jsonl_path, proj_name, config, claim=claimer(jsonl_path.stem))
             cached[("claude", summary.src)] = summary
             new_summaries.append(summary)
+        if project_filter and project_filter.lower() not in display_project(proj_name).lower():
+            continue  # parsed first: the id dedupe depends on file order, not on the filter
         sessions.append(summary)
     codex_paths = iter_codex_sessions(config.codex_sessions_dir) if harness in ("all", "codex") else ()
     for jsonl_path in codex_paths:
@@ -91,6 +118,11 @@ def load_all_sessions(config: Config, project_filter: str | None = None, harness
         config.data_dir.mkdir(parents=True, exist_ok=True)
         with open(cache_path, "a", encoding="utf-8") as f:
             for s in new_summaries: f.write(s.model_dump_json() + "\n")
+    if new_ids:
+        config.data_dir.mkdir(parents=True, exist_ok=True)
+        with open(ids_path, ids_mode, encoding="utf-8") as f:
+            f.write("\n".join(new_ids) + "\n")
+        os.chmod(ids_path, 0o600)  # message ids + file stems: same privacy as sessions.jsonl
     return sessions
 
 

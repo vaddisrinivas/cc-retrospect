@@ -697,7 +697,7 @@ class TestDispatchRouting:
             "dashboard",
             "chains",
             "toolcalls",
-            "apply", "undo", "schedule", "parity", "guard",
+            "apply", "undo", "schedule", "parity", "guard", "warehouse", "findings",
         }
         assert expected == set(dispatch._DISPATCH.keys())
 

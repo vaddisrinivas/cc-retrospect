@@ -138,3 +138,26 @@ class TestSessionSummarySerialize:
         assert restored.total_cost == summary.total_cost
         assert restored.tool_counts == summary.tool_counts
         assert restored.frustration_count == summary.frustration_count
+
+
+def test_usage_counted_once_per_message_id(tmp_path):
+    """Claude Code writes one line per content block, each repeating the message's usage."""
+    import json
+    from cc_retrospect.core import analyze_session, default_config
+
+    def line(mid, out, block):
+        return json.dumps({"type": "assistant", "sessionId": "s1", "timestamp": "2026-12-01T00:00:00Z",
+                           "message": {"id": mid, "model": "claude-sonnet-5-5", "content": [block],
+                                       "usage": {"input_tokens": 10, "output_tokens": out,
+                                                 "cache_read_input_tokens": 1000,
+                                                 "cache_creation_input_tokens": 100}}})
+    text = {"type": "text", "text": "hi"}
+    tool = {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "ls"}}
+    p = tmp_path / "s.jsonl"
+    # msg A: 3 block lines with identical usage; msg B: 2 lines, output grows 5 -> 40
+    p.write_text("\n".join([line("A", 20, text), line("A", 20, tool), line("A", 20, text),
+                            line("B", 5, text), line("B", 40, tool)]) + "\n")
+    s = analyze_session(p, "proj", default_config())
+    assert s.total_input_tokens == 20
+    assert s.total_output_tokens == 60
+    assert s.total_cache_read_tokens == 2000

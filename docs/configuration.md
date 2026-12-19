@@ -54,6 +54,10 @@ HARNESS__CODEX_HOME=
 
 Guard rules: H1 single-file shell reads, H2 sleep/polling loops (deny), H3 repeated inline scripts, H4 `rm -rf` (ask; Codex has no ask, so deny), H5 GNU-only flags on macOS, H6 repeated `git status`. A loop breaker denies the Nth identical consecutive command.
 
+Codex exec cells: a JS cell that calls `tools.exec_command({cmd: "..."})` gets the same shell rules (h1, h2, h4, h5, h8, h3/h6 state, loop breaker) on every embedded `cmd` (string, template literal or argv array); denials are prefixed with the rule, e.g. `[h1]`. Unparseable source is allowed.
+
+Experiment arms (opt-in, needs `GUARD__ENABLED=true`): `EXPERIMENT__ENABLED=true` assigns each session, on its first hook call, an on/off flag per arm in `EXPERIMENT__ARMS` (default `reminders,caveman,rtk`; arms not listed stay off), seeded by the session id, and appends one line `{"v":1,"session_id","ts","arm":{"reminders","caveman","rtk"}}` to `<data_dir>/experiments.jsonl` (never twice per session). `reminders`: the short rules text is injected every `EXPERIMENT__REMINDER_EVERY` (default 30) tool calls. `caveman`: the first call adds "Reply tersely: short bullets, no filler, keep code/paths exact." `rtk`: a plain `ls|find|rg|grep|git|cat` command (no pipes, redirects, `&&`) is rewritten to `rtk <cmd>` when `rtk` is on PATH. Disabled = no behaviour change.
+
 Each rule takes `true` (its own mode: H1 warn, H2 deny, H3 warn, H4 ask, H5 warn, H6 warn), `false` (off) or a mode: `warn` adds a note, `ask` asks the user (Codex has no ask, so deny), `deny` blocks the call, `off` skips the rule. An unknown mode string is rejected at load.
 
 Adaptive escalations: when a change is applied but its finding still costs at least 5 hours, the report offers a stricter step (risk `medium`, evidence `estimate`): `guard-strict-reads` (H1 to deny), `guard-strict-heredoc` (H3 to deny) and `guard-strict-polls` (H2 to deny). Each sets `GUARD__ENABLED=true` and the rule to `deny` in `~/.cc-retrospect/config.env` (written through a symlink if that file is one; the target is backed up and `undo` restores it byte for byte). Denied calls block the agent, so undo if it gets in the way. Codex stdin and agent polls (`write_stdin`, `wait`) are not covered: the Codex hook is wired for Bash and `apply_patch` only.
@@ -200,6 +204,24 @@ Checked against the code (2026-12): these keys load but no code path uses them y
 | `GUARD__H4` | `true` |
 | `GUARD__H5` | `true` |
 | `GUARD__H6` | `true` |
+| `GUARD__H7` | `true` |
+| `GUARD__H8` | `true` |
+| `GUARD__H9` | `true` |
+| `GUARD__FAIL_HINT` | `true` |
+| `GUARD__EARLY_WARN` | `true` |
+| `GUARD__CTX_NUDGE` | `true` |
+| `GUARD__COST_ALERT` | `true` |
+| `GUARD__DONE_PROOF` | `true` |
+| `GUARD__CORRECTION` | `true` |
+| `GUARD__HANDOFF` | `true` |
+| `GUARD__POLL_MS` | `300000` |
+| `GUARD__EARLY_CALL` | `40` |
+| `GUARD__CTX_TOKENS` | `150000` |
+| `GUARD__COST_EVERY` | `25` |
+| `GUARD__COST_ALERTS` | `25,75,150` |
+| `EXPERIMENT__ENABLED` | `false` |
+| `EXPERIMENT__ARMS` | `reminders,caveman,rtk` |
+| `EXPERIMENT__REMINDER_EVERY` | `30` |
 | `APPLY__AUTO_LOW_RISK` | `false` |
 | `SCHEDULE__CADENCE` | `weekly` |
 | `SCHEDULE__WEEKDAY` | `1` |

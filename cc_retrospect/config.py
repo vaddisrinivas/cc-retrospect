@@ -32,14 +32,29 @@ class ModelPricing(BaseModel):
         "claude-haiku-5-5": PricingConfig(input_per_mtok=0.10, output_per_mtok=0.50, cache_create_per_mtok=0.125, cache_read_per_mtok=0.01),
     }
     # OpenAI Codex/GPT models, standard tier, USD per 1M tokens.
-    # Source: https://developers.openai.com/api/docs/pricing (fetched 2026-12-16).
-    # Models not listed there (e.g. gpt-5.3-codex-spark, gpt-5.6-*) are left out on purpose:
-    # an unknown price costs 0.0 for Codex sessions rather than a guess. OpenAI has no cache-write fee.
+    # Source: https://developers.openai.com/api/docs/pricing (fetched 2026-12-18), short-context rates.
+    # Models with no public API price (gpt-5.3-codex-spark; the bare id "gpt-6") are left out on purpose:
+    # an unknown price costs 0.0 for Codex sessions rather than a guess. Cache writes are priced 0.0
+    # (gpt-5.6-sol's model page lists $6.25/M cache writes; Codex logs don't separate them).
     openai_models: dict[str, PricingConfig] = {
         "gpt-5.5": PricingConfig(input_per_mtok=5.0, output_per_mtok=30.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.50),
         "gpt-5.4": PricingConfig(input_per_mtok=2.5, output_per_mtok=15.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.25),
         "gpt-5.4-mini": PricingConfig(input_per_mtok=0.75, output_per_mtok=4.5, cache_create_per_mtok=0.0, cache_read_per_mtok=0.075),
         "gpt-5.3-codex": PricingConfig(input_per_mtok=1.75, output_per_mtok=14.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.175),
+        "gpt-5.6": PricingConfig(input_per_mtok=5.0, output_per_mtok=30.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.5),  # alias of gpt-5.6-sol
+        "gpt-5.6-sol": PricingConfig(input_per_mtok=5.0, output_per_mtok=30.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.5),
+        "gpt-5.6-terra": PricingConfig(input_per_mtok=2.0, output_per_mtok=12.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.2),
+        "gpt-5.6-luna": PricingConfig(input_per_mtok=0.2, output_per_mtok=1.2, cache_create_per_mtok=0.0, cache_read_per_mtok=0.02),
+        "gpt-6-sol": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.2),
+        "gpt-6-luna": PricingConfig(input_per_mtok=0.1, output_per_mtok=0.5, cache_create_per_mtok=0.0, cache_read_per_mtok=0.01),
+        "gpt-6-astra": PricingConfig(input_per_mtok=10.0, output_per_mtok=50.0, cache_create_per_mtok=0.0, cache_read_per_mtok=1.0),
+        "gpt-6.1-sol": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.1),
+        "gpt-6.2-sol": PricingConfig(input_per_mtok=2.0, output_per_mtok=10.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.1),
+        "gpt-6.1-terra": PricingConfig(input_per_mtok=1.0, output_per_mtok=5.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.05),
+        "gpt-6.2-astra": PricingConfig(input_per_mtok=8.0, output_per_mtok=40.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.4),
+        "gpt-6.3-astra": PricingConfig(input_per_mtok=8.0, output_per_mtok=40.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.4),
+        "gpt-5.4-nano": PricingConfig(input_per_mtok=0.2, output_per_mtok=1.25, cache_create_per_mtok=0.0, cache_read_per_mtok=0.02),
+        "gpt-5.1": PricingConfig(input_per_mtok=1.25, output_per_mtok=10.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.125),
         "gpt-5.2": PricingConfig(input_per_mtok=1.75, output_per_mtok=14.0, cache_create_per_mtok=0.0, cache_read_per_mtok=0.175),
     }
 
@@ -188,11 +203,31 @@ GuardMode = bool | Literal["warn", "ask", "deny", "off"]
 
 
 class GuardConfig(BaseModel):
-    """Opt-in PreToolUse guard (GUARD__ENABLED). Each rule h1..h6 is a bool (true = its default mode, false = off)
-    or a mode: warn | ask | deny | off."""
+    """Opt-in hook guard (GUARD__ENABLED). Each rule is a bool (true = its default mode, false = off) or a mode:
+    warn | ask | deny | off. Default modes: h1 h2 h7 h8 done_proof deny, h4 ask, the rest warn. Pre rules: h1 wide reads (deny), h2 sleep/pgrep polling (deny), h3 repeated inline script,
+    h4 destructive commands (ask), h5 GNU-only flags, h6 git status spam, h7 Codex/Claude polling (deny),
+    h8 identical retry right after a failure (deny), h9 sub-agent brief gets the rules block + default model (warn = rewrite).
+    Post/session rules (warn = inject context; deny = block where the event can block): fail_hint, early_warn,
+    ctx_nudge, cost_alert, done_proof (Stop; default deny), correction (UserPromptSubmit), handoff (PreCompact/SessionStart)."""
     enabled: bool = False
     h1: GuardMode = True; h2: GuardMode = True; h3: GuardMode = True
     h4: GuardMode = True; h5: GuardMode = True; h6: GuardMode = True
+    h7: GuardMode = True; h8: GuardMode = True; h9: GuardMode = True
+    fail_hint: GuardMode = True; early_warn: GuardMode = True; ctx_nudge: GuardMode = True
+    cost_alert: GuardMode = True; done_proof: GuardMode = True; correction: GuardMode = True
+    handoff: GuardMode = True
+    poll_ms: int = 300_000  # h7: minimum blocking poll (write_stdin yield_time_ms, wait_agent timeout_ms)
+    early_call: int = 40  # early_warn fires at this call number when the session already polled and edited
+    ctx_tokens: int = 150_000  # ctx_nudge threshold (input + cache read + cache creation of the last message)
+    cost_every: int = 25  # cost_alert: recompute session cost every N calls
+    cost_alerts: str = "25,75,150"  # cost_alert: comma-separated session dollar thresholds, each alerts once
+
+
+class ExperimentConfig(BaseModel):
+    """Opt-in per-session A/B arms (cc_retrospect/experiment.py); logged to <data_dir>/experiments.jsonl."""
+    enabled: bool = False
+    arms: str = "reminders,caveman,rtk"  # comma-separated subset; arms not listed stay off
+    reminder_every: int = 30  # reminders arm: inject the short rules text every N calls
 
 
 class ApplyConfig(BaseModel):
@@ -235,6 +270,7 @@ class Config(BaseSettings):
     style: StyleConfig = StyleConfig()
     magic_create: MagicCreateConfig = MagicCreateConfig()
     guard: GuardConfig = GuardConfig()
+    experiment: ExperimentConfig = ExperimentConfig()
     apply: ApplyConfig = ApplyConfig()
     schedule: ScheduleConfig = ScheduleConfig()
     harness: HarnessConfig = HarnessConfig()

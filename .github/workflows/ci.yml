@@ -61,7 +61,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install ruff
+          pip install ruff==0.15.9
           pip install -e ".[test]"
 
       - name: Ruff check

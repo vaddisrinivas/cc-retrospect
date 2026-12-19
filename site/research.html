@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://cc-retrospect.thetechcruise.com/img/og.png">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Hungry Harnesses: Demystifying the Vibe-Code Setup for 2027","description":"612,050 tool calls from daily use of Claude Code and Codex: where agents wait, re-read and repeat, and which cheap fixes help.","author":{"@type":"Organization","name":"cc-retrospect"},"wordCount":552,"datePublished":"2026-12-17","inLanguage":"en","url":"https://cc-retrospect.thetechcruise.com/research.html","image":"https://cc-retrospect.thetechcruise.com/img/og.png","isPartOf":{"@type":"WebSite","name":"cc-retrospect","url":"https://cc-retrospect.thetechcruise.com/"},"keywords":"Claude Code, Codex, AI coding agents, token usage, agent efficiency, hooks, CLAUDE.md, AGENTS.md"}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Hungry Harnesses: Demystifying the Vibe-Code Setup for 2027","description":"612,050 tool calls from daily use of Claude Code and Codex: where agents wait, re-read and repeat, and which cheap fixes help.","author":{"@type":"Organization","name":"cc-retrospect"},"wordCount":1581,"datePublished":"2026-12-17","dateModified":"2026-12-18","inLanguage":"en","url":"https://cc-retrospect.thetechcruise.com/research.html","image":"https://cc-retrospect.thetechcruise.com/img/og.png","isPartOf":{"@type":"WebSite","name":"cc-retrospect","url":"https://cc-retrospect.thetechcruise.com/"},"keywords":"Claude Code, Codex, AI coding agents, token usage, agent efficiency, hooks, CLAUDE.md, AGENTS.md"}
 </script>
 </head>
 <body>
@@ -29,7 +29,7 @@
 <nav class="main" aria-label="Main"><a href="./#saves">How it saves</a><a href="./#views">Views</a><a href="./#faq">FAQ</a><a href="research.html" aria-current="page">Research</a><a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a></nav></div></header>
 <main id="main">
 <article class="paper clean">
-<p class="eyebrow">Research, 17 December 2026</p>
+<p class="eyebrow">Research, 17 December 2026 · updated 18 December 2026</p>
 <h1>Hungry Harnesses</h1>
 <p class="lead">From our own daily use of Claude Code and Codex, February to December 2026: 612,050 tool calls (n=1).</p>
 
@@ -37,26 +37,47 @@
 <div class="finds">
 <div class="find"><div class="big">13.7%</div><div class="fx"><h3>Waiting</h3><p>of calls were polling or waiting <span class="chip m">measured</span>. That is about 30% of agent time <span class="chip e">estimate</span>.</p>
 <svg viewBox="0 0 400 40" role="img" aria-labelledby="f1" width="400" height="40"><title id="f1">Waiting share</title><desc>13.7 percent of calls and about 30 percent of agent time are waiting.</desc><rect class="cb3" x="0" y="2" width="300" height="14" rx="4"/><rect class="cb" x="0" y="2" width="41.1" height="14" rx="4"/><rect class="cb3" x="0" y="22" width="300" height="14" rx="4"/><rect class="cb2" x="0" y="22" width="90" height="14" rx="4"/><text class="cm" x="308" y="14">calls</text><text class="cm" x="308" y="34">time</text></svg></div></div>
-<div class="find"><div class="big">53.9%</div><div class="fx"><h3>Reading</h3><p>of reads of a known file were re-reads <span class="chip e">estimate</span>. Whole-file dumps were the most common shell command we saw <span class="chip m">measured</span>.</p>
+<div class="find"><div class="big">53.9%</div><div class="fx"><h3>Reading</h3><p>of reads of a known file were re-reads <span class="chip e">estimate</span>. This counts Claude Code reads only; Codex reads inside script cells were not parsed at the time. After a parser fix, a 50-session Codex sample shows 5.2 re-reads per 100 calls <span class="chip e">sample</span>. Whole-file dumps were the most common shell command we saw <span class="chip m">measured</span>. This 53.9% counts any read of an already-read path, shell reads included; the <code>cc-retrospect findings</code> command uses a stricter rule (same file read again with no edit in between), so its figure will differ.</p>
 <svg viewBox="0 0 40 40" role="img" aria-labelledby="f2" width="64" height="64"><title id="f2">Re-read share</title><desc>53.9 percent of reads are re-reads.</desc><circle cx="20" cy="20" r="15.9155" fill="none" class="dn0" stroke-width="6"/><circle cx="20" cy="20" r="15.9155" fill="none" class="dn1" stroke-width="6" stroke-dasharray="53.9 46.1" transform="rotate(-90 20 20)"/></svg></div></div>
 <div class="find"><div class="big">~12k</div><div class="fx"><h3>Context</h3><p>of ~46k input tokens on a trivial call came from our own rules, memory and skills <span class="chip e">estimate</span>.</p>
 <svg viewBox="0 0 400 20" role="img" aria-labelledby="f3" width="400" height="20"><title id="f3">Context share</title><desc>About 12,365 of 45,912 tokens come from the user layer.</desc><rect class="cb3" x="0" y="2" width="300" height="14" rx="4"/><rect class="cb" x="0" y="2" width="80.8" height="14" rx="4"/></svg></div></div>
 </div></section>
 
+<section id="more"><h2>Also measured</h2>
+<div class="finds">
+<div class="find"><div class="big">2.1%</div><div class="fx"><h3>Compression</h3><p>An input compressor (rtk) cut total command output by 2.1% across 114,435 paired commands <span class="chip m">measured</span>. Median output went from 178 to 176 tokens (ratio 0.979); 96% of commands were unchanged. It helps on <code>ls</code> (0.736) and <code>find</code> (0.727), less on <code>rg</code> (0.915). Shell results are 8.7% of Claude Code cost and 26.2% of Codex cost, so the realistic bill saving is 0.1 to 1.2% <span class="chip e">estimate</span>.</p>
+<p>TOON instead of JSON for JSON tool results: Claude, 2,516 results, 7.8% fewer tokens (5.3% from minifying alone); Codex, 20% sample of 4,740 results, 9.3% (8.4% minified). About 0.02% of spend <span class="chip e">estimate</span>, characters / 4. See <a href="#ref-tr">reference</a> on why fewer tokens is not lower cost.</p></div></div>
+<div class="find"><div class="big">59%</div><div class="fx"><h3>Cost concentration</h3><p>The 10 costliest Claude Code sessions were 59% of Claude Code spend <span class="chip m">measured</span>. In the six costliest, sub-agents were 55 to 83% of the cost. Sub-agent reads overlapped the parent's reads only 5.2%, so the cost is spawn count, not duplicated reading <span class="chip m">measured</span>.</p></div></div>
+<div class="find"><div class="big">~0</div><div class="fx"><h3>Context vs failures</h3><p>Claude tool failure rate below vs at or above 150k context, hook blocks excluded <span class="chip m">measured</span>, observational:</p>
+<table>
+<tr><th>Model</th><th>Below 150k</th><th>At or above</th><th>Within session</th></tr>
+<tr><td>Sonnet 4.6</td><td>2.67%</td><td>3.03%</td><td>+0.4 pp</td></tr>
+<tr><td>Haiku 5.5</td><td>–</td><td>–</td><td>+1.8 pp</td></tr>
+<tr><td>Opus 4.8</td><td>–</td><td>–</td><td>-0.2 pp</td></tr>
+<tr><td>Opus 5.5</td><td>2.65%</td><td>2.07%</td><td>-0.5 pp</td></tr>
+<tr><td>Sonnet 5.5</td><td>4.73%</td><td>2.76%</td><td>-2.0 pp</td></tr>
+</table>
+<p>Newer models did not fail more in long context in our data, unlike lab studies. Long sessions may be selected healthy ones (selection bias). Only 348 calls exist before June, so we cannot compare eras.</p></div></div>
+</div></section>
+
 <section id="works"><h2>What works</h2>
-<p>Prose rules did not stick; pre-tool hooks did (5 of 5 blocked). We turned the mechanical rules into six hooks (68 tests pass). Default mode in brackets:</p>
+<p>Prose rules did not stick; pre-tool hooks did (5 of 5 blocked). We turned the mechanical rules into nine hooks. Default mode in brackets:</p>
 <ul class="guards">
-<li><b>H1</b> Single-file <code>sed -n</code>, <code>nl</code> or <code>cat</code> read (warn)</li>
+<li><b>H1</b> <code>sed -n</code> range over 120 lines or ending in <code>$</code>, or <code>cat</code> of a file over 200 lines (deny)</li>
 <li><b>H2</b> <code>sleep</code> of 5 s or more, sleep loops, <code>pgrep -f</code> (deny)</li>
 <li><b>H3</b> Second identical inline python or node script (warn)</li>
 <li><b>H4</b> <code>rm -rf</code>, <code>git reset --hard</code>, <code>git clean -f</code>, force push (ask)</li>
 <li><b>H5</b> GNU-only command forms on macOS (warn)</li>
-<li><b>H6</b> <code>git status</code> repeated more than 3 times (warn)</li>
-</ul></section>
+<li><b>H6</b> <code>git status</code> more than 3 times (warn)</li>
+<li><b>H7</b> Polling: empty Codex <code>write_stdin</code> or <code>wait_agent</code> under 300 s, second consecutive empty poll (deny)</li>
+<li><b>H8</b> Identical retry right after a failure (deny once)</li>
+<li><b>H9</b> Sub-agent calls get a rules prefix and default to a mid-tier model (rewrite)</li>
+</ul>
+<p>After-call hooks add failure hints, an early warning at call 40, a split nudge at 150k context and cost alerts. A handoff file is written before compaction and re-injected after. A done-claim check runs at stop, and a user correction triggers a re-plan.</p></section>
 
 <section id="do"><h2>Do this in 2027</h2>
 <ol>
-<li><strong>Measure before adopting a tool.</strong> A compression wrapper claimed 2.1 to 2.7% savings and measured about 0.1% for us.</li>
+<li><strong>Measure before adopting a tool.</strong> A compression wrapper cut command output 2.1%, which is 0.1 to 1.2% of the bill for us (see Compression).</li>
 <li><strong>Block polling in code,</strong> not prose.</li>
 <li><strong>Use ranged reads,</strong> not whole-file dumps.</li>
 <li><strong>Keep one short rules source</strong> and generate both agents' files from it.</li>
@@ -66,6 +87,7 @@
 <section class="loop" id="install"><p><strong>cc-retrospect does this loop for you: analyze, report, apply with backup, undo.</strong></p>
 <div class="cta"><div class="inst"><pre id="cmd1" tabindex="0" aria-label="Install commands"><code><span>1 </span>/plugin marketplace add vaddisrinivas/cc-retrospect
 <span>2 </span>/plugin install cc-retrospect@cc-retrospect</code></pre><button class="copy" type="button" data-target="cmd1" aria-label="Copy install commands">Copy</button></div>
+<p>Run it yourself: <code>/cc-retrospect:warehouse</code> then <code>/cc-retrospect:findings</code> reruns the poll, re-read, dump, cost-concentration, sub-agent and context findings on your own logs, locally. Waiting time, context-layer size and the compression what-ifs were one-off measurements and are not in it yet.</p>
 <div class="row" style="margin:0"><a class="btn gh" href="https://github.com/vaddisrinivas/cc-retrospect">Star on GitHub</a></div></div></section>
 
 <section id="method"><details><summary>How we measured, and what we corrected</summary>
@@ -89,7 +111,26 @@
 <li>Polling: 14.5% in our first draft, 13.7% (84,066 calls) on re-count.</li>
 <li>Waiting hours (930 of 2,655) depend on the gap cap (795.8 at 600 s); the share does not.</li>
 <li>"186 of 3,347 groups cover 90% of calls" and "48% vs 8% poll after failure" did not reproduce. We dropped both.</li>
+<li>Re-reads: the 53.9% is Claude Code only. Codex reads inside script cells were not parsed; a 50-session Codex sample after the fix shows 5.2 re-reads per 100 calls.</li>
+<li>Codex failure rates are under-counted: script cells have no exit codes (about 0.8% logged vs about 5% true). We make no Codex failure-rate claim.</li>
 </ul>
+<h3>Beliefs tested against papers</h3>
+<p>Each row is a belief we checked in our logs and the paper closest to it. Papers were matched by a small model and checked against arXiv; 128 of 226 matched. Papers measure different things (task success, billing models), so "mixed" is common.</p>
+<div class="tw"><table>
+<tr><th>Belief</th><th>Our result</th><th>Paper</th><th>Paper says</th></tr>
+<tr><td>Sub-agents lower cost per call</td><td>refuted</td><td>Saad et al., Training-Free Delegation</td><td>mixed: lower total cost on SWE tasks; per-call not measured</td></tr>
+<tr><td>Tool failures rise as context fills</td><td>refuted</td><td>Zeng et al., LOCA-bench</td><td>mixed: reliability often drops; task success, not per-call failures</td></tr>
+<tr><td>Long sessions fail more per call</td><td>null</td><td>Khanal et al., Beyond pass@1</td><td>mixed: pass@1 falls on long tasks; task-level</td></tr>
+<tr><td>Tool-output compression cuts total spend by most of the bill</td><td>refuted</td><td>Weinberger et al., Token Reduction Is Not Cost Reduction</td><td>supports: 38% fewer tokens, 7% higher billed cost</td></tr>
+<tr><td>Cheaper-model routing saves a lot and keeps quality</td><td>bounded</td><td>Dekoninck et al., Routing and Cascading</td><td>mixed: pays only if cheap-tier acceptance is high</td></tr>
+<tr><td>Mid-session reminders change agent behaviour</td><td>null</td><td>Wu et al., Remember When It Matters</td><td>refutes: a reminder agent raised a benchmark score</td></tr>
+<tr><td>Small sequence models predict next tool well</td><td>refuted</td><td>Weytjens et al., David vs. Goliath</td><td>mixed: small models often win, clearly on two logs</td></tr>
+<tr><td>Agent-vs-agent differences are robust</td><td>bounded</td><td>Cassee et al., Garden of Forking Paths</td><td>supports: 6 of 3,072 analysis choices reproduced results</td></tr>
+<tr><td>Session cost grows faster than linearly with calls</td><td>supported</td><td>Dadhich et al., Agentic Context Management</td><td>supports: full-history resend grows quadratically</td></tr>
+<tr><td>Persistent memory cuts tokens</td><td>bounded</td><td>Borro et al., Memori</td><td>mixed: about 5% of full-context tokens; no no-memory baseline</td></tr>
+<tr><td>A code index cuts tokens</td><td>bounded</td><td>Vogel et al., Codebase-Memory</td><td>mixed: about a tenth of tokens, answer quality 83% vs 92%</td></tr>
+<tr><td>Cache expiry after idle gaps is a real cost</td><td>supported</td><td>Khailo et al., Keeping the Cache Warm Pays</td><td>mixed: evicted prefixes cost up to 12.5x to rebuild</td></tr>
+</table></div>
 <h3>References</h3>
 <ol class="refs">
 <li>Tsuchida et al. <a href="https://arxiv.org/abs/2611.04367">Do Coding Agents Follow AGENTS.md?</a></li>
@@ -102,6 +143,18 @@
 <li>HumanLayer. <a href="https://humanlayer.dev/blog/writing-a-good-claude-md">Writing a good CLAUDE.md</a></li>
 <li>Vercel. <a href="https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals">AGENTS.md outperforms skills in our agent evals</a></li>
 <li>Thoughtworks. <a href="https://www.thoughtworks.com/en-sg/radar/techniques/agent-instruction-bloat">Agent instruction bloat</a></li>
+<li id="ref-tr">Weinberger et al. (2026). <a href="https://arxiv.org/pdf/2607.12161">Token Reduction Is Not Cost Reduction</a></li>
+<li>Saad et al. (2026). <a href="https://arxiv.org/pdf/2612.02273">Does Training-Free Delegation Improve Cost Efficiency in Multi-Agent Software Engineering Systems?</a></li>
+<li>Zeng et al. (2026). <a href="https://arxiv.org/html/2602.07962">LOCA-bench: Benchmarking Language Agents Under Controllable and Extreme Context Growth</a></li>
+<li>Khanal et al. (2026). <a href="https://arxiv.org/pdf/2603.29231">Beyond pass@1: A Reliability Science Framework for Long-Horizon LLM Agents</a></li>
+<li>Dekoninck et al. (2024). <a href="https://arxiv.org/html/2410.10347v3">A Unified Approach to Routing and Cascading for LLMs</a></li>
+<li>Wu et al. (2026). <a href="https://arxiv.org/pdf/2607.08716">Remember When It Matters: Proactive Memory Agent for Long-Horizon Agents</a></li>
+<li>Weytjens et al. (2026). <a href="https://arxiv.org/pdf/2606.15868">David vs. Goliath in Next Activity Prediction: Argmax vs. LSTM, Transformer, and LLM</a></li>
+<li>Cassee et al. (2025). <a href="https://arxiv.org/pdf/2512.08910">Exploring the Garden of Forking Paths in Empirical Software Engineering Research: A Multiverse Analysis</a></li>
+<li>Dadhich et al. (2026). <a href="https://arxiv.org/pdf/2607.21503">Agentic Context Management</a></li>
+<li>Borro et al. (2026). <a href="https://arxiv.org/abs/2603.19935">Memori: A Persistent Memory Layer for Efficient, Context-Aware LLM Agents</a></li>
+<li>Vogel et al. (2026). <a href="https://arxiv.org/abs/2603.27277">Codebase-Memory: Tree-Sitter-Based Knowledge Graphs for LLM Code Exploration via MCP</a></li>
+<li>Khailo et al. (2026). <a href="https://arxiv.org/abs/2607.19214">Keeping the Cache Warm Pays: Keepalive Economics for Agentic Workloads</a></li>
 </ol>
 </details></section>
 </article>

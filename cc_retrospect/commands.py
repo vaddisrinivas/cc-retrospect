@@ -724,3 +724,23 @@ def run_guard(payload: dict | None = None, *, config: Config | None = None) -> i
     if out:
         print(json.dumps({"hookSpecificOutput": out}))
     return 0
+
+
+def run_warehouse(payload: dict | None = None, *, config: Config | None = None) -> int:
+    """Build or refresh <data_dir>/warehouse.sqlite from Claude and Codex transcripts (hashed, no raw text)."""
+    from cc_retrospect import warehouse
+    res = warehouse.build(config or load_config())
+    print(f"warehouse: {res['parsed']}/{res['files']} files parsed, {res['sessions']} sessions, {res['calls']} calls -> {res['path']}")
+    return 0
+
+
+def run_findings(payload: dict | None = None, *, config: Config | None = None) -> int:
+    """Run data/findings/*.sql against the warehouse and print rates with bootstrap CIs."""
+    from cc_retrospect import findings
+    try:
+        result = findings.run(config or load_config())
+    except FileNotFoundError as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(result.render_json() if (payload or {}).get("json") else result.render_markdown())
+    return 0

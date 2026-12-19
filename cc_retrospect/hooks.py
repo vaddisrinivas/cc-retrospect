@@ -196,7 +196,10 @@ def run_stop_hook(payload: dict, *, config: Config | None = None) -> int:
          if pdir.is_dir() and (pdir / f"{session_id}.jsonl").exists()), None
     )
     if not jsonl_path: return 0
+    # One transcript, so no cross-file dedupe here. The row is marked provisional: load_all_sessions drops it
+    # and re-parses with the global message-id claim, so a resumed session's repeated messages are not double-counted.
     summary = analyze_session(jsonl_path, jsonl_path.parent.name, config)
+    summary.parse_v = -1
     config.data_dir.mkdir(parents=True, exist_ok=True)
     # Fast dedup using a sidecar index file instead of scanning the whole JSONL
     cache_path = config.data_dir / "sessions.jsonl"

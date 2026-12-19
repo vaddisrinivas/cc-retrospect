@@ -121,7 +121,7 @@ def _guard(tmp_path, **g):
     return lambda cmd: guard.check({"tool_name": "Bash", "tool_input": {"command": cmd}, "session_id": uuid.uuid4().hex}, cfg) or {}
 
 
-@pytest.mark.parametrize("val,want", [(True, "warn"), (False, "off"), ("deny", "deny"), ("warn", "warn"), ("ask", "ask"), ("off", "off")])
+@pytest.mark.parametrize("val,want", [(True, "deny"), (False, "off"), ("deny", "deny"), ("warn", "warn"), ("ask", "ask"), ("off", "off")])
 def test_guard_modes_parse(tmp_path, val, want):
     cfg = Config(data_dir=tmp_path, guard={"h1": val}, _env_file=None)
     assert guard.settings(cfg)["h1"] == want
@@ -140,9 +140,12 @@ def test_guard_rejects_unknown_mode(tmp_path):
 
 
 def test_deny_really_denies(tmp_path):
-    assert _guard(tmp_path, h1="deny")("cat foo.py")["permissionDecision"] == "deny"
-    assert "permissionDecision" not in _guard(tmp_path)("cat foo.py")  # default = warn
-    assert _guard(tmp_path, h1=False)("cat foo.py") == {}
+    big = tmp_path / "big.py"
+    big.write_text("x\n" * 300)
+    assert _guard(tmp_path, h1="deny")(f"cat {big}")["permissionDecision"] == "deny"
+    assert _guard(tmp_path)(f"cat {big}")["permissionDecision"] == "deny"  # default = deny
+    assert "permissionDecision" not in _guard(tmp_path, h1="warn")(f"cat {big}")
+    assert _guard(tmp_path, h1=False)(f"cat {big}") == {}
 
 
 # --- apply / undo through a symlinked config.env ---

@@ -89,7 +89,7 @@ def _q(cfg, sql):
 def test_build_counts_and_flags(cfg):
     res = build(cfg)
     assert (res["files"], res["parsed"], res["sessions"], res["calls"]) == (2, 2, 2, 12)
-    assert _q(cfg, "SELECT value FROM meta WHERE key='schema_version'") == [("4",)]
+    assert _q(cfg, "SELECT value FROM meta WHERE key='schema_version'") == [("5",)]
     agg = "SELECT agent, SUM(is_poll), SUM(is_read), SUM(is_reread), SUM(is_dump), SUM(failed) FROM calls GROUP BY agent"
     assert dict((r[0], r[1:]) for r in _q(cfg, agg)) == {"claude": (1, 3, 1, 2, 2), "codex": (1, 3, 1, 2, 2)}
     # the exec-cell read (sed -n '1,260p') is visible; ls is a read without a path

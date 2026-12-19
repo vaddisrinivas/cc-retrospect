@@ -54,6 +54,8 @@ HARNESS__CODEX_HOME=
 
 Guard rules: H1 single-file shell reads, H2 sleep/polling loops (deny), H3 repeated inline scripts, H4 `rm -rf` (ask; Codex has no ask, so deny), H5 GNU-only flags on macOS, H6 repeated `git status`. A loop breaker denies the Nth identical consecutive command.
 
+Batch hint (PostToolUse, warn only, never blocks): after `GUARD__BATCH_RUN` (default 3) consecutive read-only calls (Read/Grep/Glob/LS, or shell commands made only of rg, grep, ls, cat, head, tail, wc, find, git log/show/diff/status, sed -n, nl, stat, file, tree, fd with no redirect, tee, `sed -i` or `find -delete/-exec`; Codex exec cells included) it adds one reminder per run to batch independent reads. Calls issued in parallel in one Claude message are not counted as a run. `GUARD__BATCH_HINT=off` disables it.
+
 Codex exec cells: a JS cell that calls `tools.exec_command({cmd: "..."})` gets the same shell rules (h1, h2, h4, h5, h8, h3/h6 state, loop breaker) on every embedded `cmd` (string, template literal or argv array); denials are prefixed with the rule, e.g. `[h1]`. Unparseable source is allowed.
 
 Experiment arms (opt-in, needs `GUARD__ENABLED=true`): `EXPERIMENT__ENABLED=true` assigns each session, on its first hook call, an on/off flag per arm in `EXPERIMENT__ARMS` (default `reminders,caveman,rtk`; arms not listed stay off), seeded by the session id, and appends one line `{"v":1,"session_id","ts","arm":{"reminders","caveman","rtk"}}` to `<data_dir>/experiments.jsonl` (never twice per session). `reminders`: the short rules text is injected every `EXPERIMENT__REMINDER_EVERY` (default 30) tool calls. `caveman`: the first call adds "Reply tersely: short bullets, no filler, keep code/paths exact." `rtk`: a plain `ls|find|rg|grep|git|cat` command (no pipes, redirects, `&&`) is rewritten to `rtk <cmd>` when `rtk` is on PATH. Disabled = no behaviour change.
@@ -214,11 +216,13 @@ Checked against the code (2026-12): these keys load but no code path uses them y
 | `GUARD__DONE_PROOF` | `true` |
 | `GUARD__CORRECTION` | `true` |
 | `GUARD__HANDOFF` | `true` |
+| `GUARD__BATCH_HINT` | `true` |
 | `GUARD__POLL_MS` | `300000` |
 | `GUARD__EARLY_CALL` | `40` |
 | `GUARD__CTX_TOKENS` | `150000` |
 | `GUARD__COST_EVERY` | `25` |
 | `GUARD__COST_ALERTS` | `25,75,150` |
+| `GUARD__BATCH_RUN` | `3` |
 | `EXPERIMENT__ENABLED` | `false` |
 | `EXPERIMENT__ARMS` | `reminders,caveman,rtk` |
 | `EXPERIMENT__REMINDER_EVERY` | `30` |

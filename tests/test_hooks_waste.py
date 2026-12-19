@@ -27,7 +27,7 @@ def pre(tmp_path):
 @pytest.fixture
 def post(tmp_path):
     def _post(d, cfg=None, sid="s1"):
-        c = guard.settings(SimpleNamespace(guard={"enabled": True, **(cfg or {})}))
+        c = guard.settings(SimpleNamespace(guard={"enabled": True, "batch_hint": "off", **(cfg or {})}))
         return posthook.run({"session_id": sid, **d}, c, tmp_path, Config().pricing)
     return _post
 

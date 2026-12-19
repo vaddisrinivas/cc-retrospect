@@ -24,10 +24,10 @@ LOOP = re.compile(r"\b(until|while)\b.*?\bdo\b", re.S)
 # Pre rules h1-h9 (h7 polling, h8 retry-after-fail, h9 sub-agent briefs); the rest live in posthook.py
 DEFAULT = {"h1": "deny", "h2": "deny", "h3": "warn", "h4": "ask", "h5": "warn", "h6": "warn", "h7": "deny",
            "h8": "deny", "h9": "warn", "fail_hint": "warn", "early_warn": "warn", "ctx_nudge": "warn",
-           "cost_alert": "warn", "done_proof": "deny", "correction": "warn", "handoff": "warn"}
+           "cost_alert": "warn", "done_proof": "deny", "correction": "warn", "handoff": "warn", "batch_hint": "warn"}
 MODES = ("warn", "ask", "deny", "off")
 DEFAULTS = {"enabled": False, "loop_breaker": "block", "n": 3, **DEFAULT, "poll_ms": 300_000, "early_call": 40,
-            "ctx_tokens": 150_000, "cost_every": 25, "cost_alerts": "25,75,150"}
+            "ctx_tokens": 150_000, "cost_every": 25, "cost_alerts": "25,75,150", "batch_run": 3}
 POLL_TOOLS = {"write_stdin", "wait_agent", "wait", "BashOutput", "TaskOutput"}
 POLL_MSG = ("Polling is blocked: use one blocking poll, yield_time_ms {ms} (wait_agent timeout_ms {ms}). "
             "In a JS exec cell set the pragma // @exec: {{\"yield_time_ms\":120000}} or background + done-file.")

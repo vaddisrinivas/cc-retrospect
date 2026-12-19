@@ -93,7 +93,7 @@ def iter_project_sessions(claude_dir: Path) -> Iterator[tuple[str, Path]]:
                                 yield project_dir.name, sub
 
 
-PARSE_V = 2  # bump when parsing/pricing changes so cached rows are re-parsed
+PARSE_V = 3  # bump when parsing/pricing changes so cached rows are re-parsed
 _NO_MODEL = ("", "unknown", "<synthetic>")
 
 
@@ -328,8 +328,9 @@ def iter_codex_sessions(sessions_dir: Path) -> Iterator[Path]:
 
 def codex_session_key(path: Path) -> str:
     """Rollout stem ends in the session uuid (rollout-<ts>-<uuid>); fall back to the stem."""
-    m = re.search(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$", path.stem)
-    return m.group(1) if m else path.stem
+    stem = Path(path.name.removesuffix(".zst")).stem  # rollout-*.jsonl.zst: strip both suffixes
+    m = re.search(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$", stem)
+    return m.group(1) if m else stem
 
 
 def _codex_pricing(model: str, pricing: ModelPricing):
@@ -384,7 +385,8 @@ def analyze_codex_session(path: Path, config: Config | None = None) -> SessionSu
     keywords = [k.lower() for k in config.thresholds.frustration_keywords]
     seen = False
 
-    for entry in iter_jsonl(path):
+    replay_until = 0  # forked/sub-agent rollouts start with a replay of the parent's history: not this session's work
+    for idx, entry in enumerate(iter_jsonl(path)):
         if not isinstance(entry, dict):
             continue
         payload = entry.get("payload")
@@ -398,6 +400,7 @@ def analyze_codex_session(path: Path, config: Config | None = None) -> SessionSu
         etype, ptype = entry.get("type"), payload.get("type")
 
         if etype == "session_meta":
+            replay_until = int(payload.get("subagent_history_start_ordinal") or 0)
             session_id = session_id or str(payload.get("id", ""))
             cwd = cwd or str(payload.get("cwd", "") or "")
             g = payload.get("git")
@@ -411,6 +414,13 @@ def analyze_codex_session(path: Path, config: Config | None = None) -> SessionSu
                     if _codex_pricing(model, config.pricing) is None: unpriced += e[0] + e[2]
                 early = []
             cwd = cwd or str(payload.get("cwd", "") or "")
+        elif idx < replay_until and etype in ("event_msg", "response_item"):
+            if ptype == "token_count":  # keep the counter baseline so the child's own deltas start from it
+                info = payload.get("info")
+                tot = info.get("total_token_usage") if isinstance(info, dict) else None
+                if isinstance(tot, dict):
+                    prev = (int(tot.get("input_tokens", 0) or 0), int(tot.get("cached_input_tokens", 0) or 0),
+                            int(tot.get("output_tokens", 0) or 0))
         elif etype == "event_msg":
             if ptype == "user_message":
                 user_count += 1

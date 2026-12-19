@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -74,3 +78,15 @@ def test_guard_rtk_arm_updates_input(tmp_path, monkeypatch):
     assert o["permissionDecision"] == "allow" and o["updatedInput"] == {"command": "rtk rg foo", "timeout": 5}
     monkeypatch.setattr(X, "assign", lambda *a: {"reminders": False, "caveman": False, "rtk": False})
     assert guard.check({"session_id": "s2", "tool_name": "Bash", "tool_input": {"command": "rg foo"}}, cfg(tmp_path)) is None
+
+
+@pytest.mark.skipif(not shutil.which("rtk"), reason="rtk not installed")
+def test_rtk_arm_real_binary(tmp_path, monkeypatch):
+    (tmp_path / "a.txt").write_text("hello\n")
+    monkeypatch.setattr(X, "assign", lambda *a: {"reminders": False, "caveman": False, "rtk": True})
+    for cmd in ("ls", "cat a.txt", "grep hello a.txt", "rg hello .", "find . -name a.txt"):
+        o = guard.check({"session_id": "s", "tool_name": "Bash", "tool_input": {"command": cmd}}, cfg(tmp_path))
+        new = o["updatedInput"]["command"]
+        assert new == f"rtk {cmd}"
+        r = subprocess.run(new, shell=True, cwd=tmp_path, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=30)
+        assert r.returncode == 0 and r.stdout.strip(), (new, r.stderr)

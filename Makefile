@@ -1,3 +1,5 @@
+PY ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+
 .PHONY: test privacy lint format smoke install dev clean help
 
 test:
@@ -14,8 +16,8 @@ format:
 	.venv/bin/ruff format cc_retrospect/ scripts/ tests/
 
 smoke:
-	python3 scripts/dispatch.py status
-	python3 scripts/dispatch.py config
+	$(PY) scripts/dispatch.py status
+	$(PY) scripts/dispatch.py config
 
 install:
 	uv pip install -e . || pip install -e .

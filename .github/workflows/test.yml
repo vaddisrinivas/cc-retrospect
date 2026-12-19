@@ -31,7 +31,7 @@ jobs:
 
       - name: Lint with ruff
         run: |
-          pip install ruff
+          pip install ruff==0.15.9
           ruff check cc_retrospect/ scripts/ tests/
 
       - name: Run pytest

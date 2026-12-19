@@ -140,6 +140,8 @@ Change ids: `guard-claude`, `guard-codex`, `guard-codex-home`, `rules-generator`
 | `/cc-retrospect:config` | Show config values |
 | `/cc-retrospect:hints` | Show hint settings |
 | `/cc-retrospect:all` | All analyzers as combined JSON |
+| `/cc-retrospect:warehouse` | Build the local tool-call warehouse (sqlite, redacted, 0600) |
+| `/cc-retrospect:findings` | Run the research findings on it, with confidence intervals; `--json` |
 | `/cc-retrospect:reset` | Clear cache, force re-scan |
 | `/cc-retrospect:uninstall` | Remove hooks |
 | `/cc-retrospect:dashboard` | Deprecated alias of `report` |
@@ -159,7 +161,11 @@ The `/cc-retrospect` skill adds Claude reasoning on top of the same data. Full f
 
 ### Guard (opt-in, default off)
 
-Set `GUARD__ENABLED=true` in `~/.cc-retrospect/config.env`. Rules: H1 single-file shell reads, H2 sleep and polling (deny), H3 repeated inline scripts, H4 `rm -rf` (ask; deny on Codex), H5 GNU-only flags on macOS, H6 repeated `git status`, plus a loop breaker. Toggle each with `GUARD__H1` to `GUARD__H6`.
+Set `GUARD__ENABLED=true` in `~/.cc-retrospect/config.env`. Rules: H1 wide `sed -n` ranges and `cat` of large files (deny), H2 sleep and polling (deny), H3 repeated inline scripts, H4 `rm -rf` (ask; deny on Codex), H5 GNU-only flags on macOS, H6 repeated `git status`, H7 Codex polling (empty `write_stdin`, short `wait_agent`; deny), H8 identical retry after a failure (deny once), H9 rules prefix and default model for sub-agents, plus a loop breaker. Commands inside Codex JS exec cells are checked too. Toggle each with `GUARD__H1` to `GUARD__H9`. After-call hooks add failure hints, an early warning, a split nudge at 150k context, cost alerts, a handoff file across compaction and a done-claim check. Opt-in `EXPERIMENT__*` arms randomize reminders, terse replies and rtk per session; see [docs/configuration.md](docs/configuration.md).
+
+### Reproduce the research
+
+`/cc-retrospect:warehouse` then `/cc-retrospect:findings` rerun the analysis behind the [research page](https://cc-retrospect.thetechcruise.com/research.html) on your own logs, locally: poll share, re-reads, whole-file dumps, cost concentration, sub-agent share, failures by context size, retry after failure and unpriced share. Commands are stored as allow-listed shapes (command plus flags), paths as salted hashes; nothing leaves the machine. Claude Code keeps transcripts 30 days by default (`cleanupPeriodDays`), so raise that to analyse longer periods. The page's waiting-time share, context-layer size and compression what-ifs came from separate one-off measurements and are not in `findings` yet.
 
 ## Configuration
 

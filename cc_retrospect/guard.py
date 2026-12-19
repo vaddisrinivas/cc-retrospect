@@ -273,22 +273,50 @@ def evaluate(d: dict, cfg: dict, data_dir) -> dict | None:
     st["cwd"] = str(d.get("cwd") or "")
     if base in AGENT_TOOLS:
         return _h9(d, cfg)
+    cmds, note = [cmd] if cmd else [], None
     if base in POLL_TOOLS or base == "exec":
         out = _h7(d, cfg, st, base)
+        if base != "exec" or (out and out.get("permissionDecision")):
+            _save(sfile, st)
+            return out
+        note, cmds = out, exec_cmds(d.get("tool_input"))  # exec cell: same shell rules on every embedded cmd
+    else:
+        st.pop("last_poll", None)  # "consecutive" polls only
+        if (base not in SHELL_TOOLS and not tool.endswith("exec_command")) or not cmd:
+            return None
+    cell = base == "exec"
+    deny, ask, notes = None, None, [note["additionalContext"]] if note else []
+    for c in cmds:
+        dn, ak, nt = _shell(c, cfg, st, gdir, sid, cell)
+        deny, ask, notes = deny or dn, ask or ak, notes + nt
+    try:
         _save(sfile, st)
-        return out
-    st.pop("last_poll", None)  # "consecutive" polls only
-    if (base not in SHELL_TOOLS and not tool.endswith("exec_command")) or not cmd:
-        return None
+    except OSError as e:
+        _log_err(gdir, "state", e)
+    if ask and "turn_id" in d and not deny:
+        deny, ask = ask, None
+    if deny:
+        return {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": deny}
+    if ask:
+        return {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": ask}
+    if notes:
+        return {"hookEventName": "PreToolUse", "additionalContext": " ".join(notes)}
+    return None
+
+
+def _shell(cmd: str, cfg: dict, st: dict, gdir: Path, sid: str, cell: bool = False):
+    """Shell rules h1-h8 + loop breaker on one command -> (deny msg, ask msg, notes). In exec cells messages name the rule."""
     mode, n = cfg.get("loop_breaker", "block"), int(cfg.get("n", 3))
-    codex = "turn_id" in d
     notes, deny, ask = [], None, None
+
+    def tag(name, msg):
+        return f"[{name}] {msg}" if cell else msg
     h = hashlib.md5(cmd.encode()).hexdigest()
     if cfg.get("h8", "deny") != "off" and st.get("last_failed") == h:
         st.pop("last_failed")  # deny once: the agent is told, a deliberate retry may follow
         msg = "This exact command just failed: read the error, state the cause, change the command before retrying."
         if cfg.get("h8", "deny") in ("deny", "ask"):
-            deny = msg
+            deny = tag("h8", msg)
         else:
             notes.append(f"[h8] {msg}")
     if mode != "off":
@@ -314,24 +342,40 @@ def evaluate(d: dict, cfg: dict, data_dir) -> dict | None:
         if not msg:
             continue
         if rmode == "deny" and not deny:
-            deny = msg
+            deny = tag(name, msg)
         elif rmode == "ask" and not ask:
-            ask = msg
+            ask = tag(name, msg)
         else:
             notes.append(f"[{name}] {msg}")
-    try:
-        _save(sfile, st)
-    except OSError as e:
-        _log_err(gdir, "state", e)
-    if ask and codex and not deny:
-        deny, ask = ask, None
-    if deny:
-        return {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": deny}
-    if ask:
-        return {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": ask}
-    if notes:
-        return {"hookEventName": "PreToolUse", "additionalContext": " ".join(notes)}
-    return None
+    return deny, ask, notes
+
+
+_JSSTR = re.compile(r"""(['"`])((?:\\.|(?!\1).)*)\1""", re.S)
+_JSESC = {"n": "\n", "t": "\t", "r": "\r"}
+
+
+def _jsstr(m) -> str:
+    return re.sub(r"\\(.)", lambda e: _JSESC.get(e.group(1), e.group(1)), m.group(2))
+
+
+def exec_cmds(src) -> list[str]:
+    """Every cmd passed to tools.exec_command({cmd: "..."|'...'|`...`|[argv]}) in a Codex JS exec cell source."""
+    if isinstance(src, dict):
+        src = " ".join(str(v) for v in src.values())
+    if not isinstance(src, str):
+        return []
+    out = []
+    for call in re.split(r"(?=tools\.exec_command\()", src)[1:]:
+        m = re.search(r"\b(?:cmd|command)\s*:\s*(\[[^\]]*\]|(['\"`])(?:\\.|(?!\2).)*\2)", call, re.S)
+        if not m:
+            continue
+        strs = [_jsstr(x) for x in _JSSTR.finditer(m.group(1))]
+        if not strs:
+            continue
+        c = (strs[-1] if len(strs) >= 3 and strs[1] in ("-c", "-lc") else " ".join(strs)) if m.group(1)[0] == "[" else strs[0]
+        if c.strip():
+            out.append(c.strip())
+    return out
 
 
 def check(payload: dict, config) -> dict | None:
@@ -340,7 +384,16 @@ def check(payload: dict, config) -> dict | None:
     if not cfg.get("enabled"):
         return None
     try:
-        return evaluate(payload, cfg, config.data_dir)
+        out = evaluate(payload, cfg, config.data_dir)
+        from cc_retrospect import experiment as X
+        exp = X.settings(config)
+        if exp["enabled"] and not (out or {}).get("permissionDecision"):
+            sid = "".join(c for c in str(payload.get("session_id", "x")) if c.isalnum() or c in "-_")[:80]
+            ui = X.assign(config.data_dir, sid, exp)["rtk"] and X.rtk_rewrite(payload)
+            if ui:
+                out = {**(out or {}), "hookEventName": "PreToolUse", "permissionDecision": "allow", "updatedInput": ui,
+                       "permissionDecisionReason": "cc-retrospect experiment: rtk arm"}
+        return out
     except Exception as e:  # guard is advisory: never break the host tool call
         _log_err(Path(config.data_dir) / "guard", "evaluate", e)
         return None

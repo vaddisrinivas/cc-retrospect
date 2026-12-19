@@ -272,3 +272,80 @@ def test_cli_emits_json(tmp_path):
     assert r.returncode == 0 and "Correction" in json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
     assert run_cli(tmp_path, r.stdout and json.dumps({"hook_event_name": "UserPromptSubmit", "prompt": "no"}),
                    {"CC_RETROSPECT_GUARD__ENABLED": "false"}).stdout == ""
+
+
+# ---- Codex exec cells: shell rules on every embedded cmd ------------------------------------------------------
+def cell(*cmds, q='"'):
+    return "const r = [];\n" + "\n".join(f"r.push(await tools.exec_command({{cmd: {q}{c}{q}, yield_time_ms: 1000}}));" for c in cmds)
+
+
+def test_exec_cell_wide_sed_denied_with_rule_name(pre, tmp_path):
+    f = tmp_path / "big.txt"
+    f.write_text("x\n" * 500)
+    o = pre("exec", cell(f"sed -n '1,400p' {f}"), turn_id="t")
+    assert dec(o) == "deny" and "[h1]" in o["permissionDecisionReason"]
+
+
+def test_exec_cell_sleep_denied_and_quote_styles(pre):
+    assert "[h2]" in pre("exec", cell("sleep 30"), turn_id="t")["permissionDecisionReason"]
+    assert "[h2]" in pre("exec", cell("sleep 30", q="`"), turn_id="t")["permissionDecisionReason"]
+    assert dec(pre("exec", "await tools.exec_command({cmd: 'sleep 30'})", turn_id="t")) == "deny"
+    assert dec(pre("exec", 'await tools.exec_command({cmd: ["bash","-lc","sleep 30"]})', turn_id="t")) == "deny"
+
+
+def test_exec_cell_benign_and_malformed_allowed(pre):
+    assert pre("exec", cell("rg -n foo src", "ls"), turn_id="t") == {}
+    for bad in ("tools.exec_command({cmd: 'sleep", "tools.exec_command(", "", {"x": 1}, None):
+        assert pre("exec", bad, sid="m", turn_id="t") == {}
+
+
+def test_exec_cell_state_h8_and_h6(pre, post):
+    post({"hook_event_name": "PostToolUseFailure", "tool_name": "exec_command", "tool_input": {"cmd": "make x"}, "error": "e"})
+    assert "[h8]" in pre("exec", cell("make x"), turn_id="t")["permissionDecisionReason"]
+    outs = [pre("exec", cell(f"git status -{'s' * (i + 1)}"), sid="g", turn_id=f"t{i}") for i in range(4)]
+    assert "[h6]" in outs[-1]["additionalContext"] and outs[0] == {}
+
+
+def test_exec_cell_h4_ask_becomes_deny_on_codex(pre):
+    assert dec(pre("exec", cell("rm -rf /tmp/x"), turn_id="t")) == "deny"
+
+
+# ---- real entry points, subprocess, stdin JSON -------------------------------------------------------------
+def hook(tmp_path, script, payload, **env):
+    r = run_script(tmp_path, script, json.dumps(payload), env)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout) if r.stdout.strip() else None
+
+
+def run_script(tmp_path, script, payload, env_extra=None):
+    env = {"HOME": str(tmp_path), "PATH": "/usr/bin:/bin", "CC_RETROSPECT_GUARD__ENABLED": "true",
+           "CC_RETROSPECT_DATA_DIR": str(tmp_path / "d"), **(env_extra or {})}
+    return subprocess.run([sys.executable, str(ROOT / "cc_retrospect" / script)], input=payload, text=True,
+                          capture_output=True, env=env, cwd=tmp_path)
+
+
+def test_cli_guard_exec_cell_sed_deny(tmp_path):
+    f = tmp_path / "big.txt"
+    f.write_text("x\n" * 500)
+    o = hook(tmp_path, "guard.py", {"session_id": "e", "turn_id": "t", "tool_name": "exec", "tool_input": cell(f"sed -n '1,400p' {f}")})
+    assert o["hookSpecificOutput"]["permissionDecision"] == "deny" and "[h1]" in o["hookSpecificOutput"]["permissionDecisionReason"]
+
+
+def test_cli_posthook_lifecycle(tmp_path):
+    ph = lambda d: hook(tmp_path, "posthook.py", {"session_id": "L", **d})  # noqa: E731
+    tr = tmp_path / "t.jsonl"
+    tr.write_text(_line("m1", 10, 5, 140_000, 20_000))
+    ph({"tool_name": "write_stdin", "tool_input": {"chars": "", "yield_time_ms": 1}, "tool_response": "ok"})
+    ph({"tool_name": "Edit", "tool_input": {"file_path": "/p/a.py"}, "tool_response": {}})
+    outs = [ph({"tool_name": "Grep", "tool_input": {}, "tool_response": {}, "transcript_path": str(tr)}) for _ in range(38)]
+    got = " ".join(ctx(o) for o in outs if o)
+    assert "67%" in ctx(outs[-1]) and "Context >150k" in got  # (a) 40th call early warning, (b) split nudge
+    t2 = tmp_path / "c.jsonl"
+    t2.write_text(_line("m1", 10_000_000, 0, 0, 0))
+    o = hook(tmp_path, "posthook.py", {"session_id": "C", "tool_name": "Grep", "tool_input": {}, "transcript_path": str(t2)},
+             CC_RETROSPECT_GUARD__COST_EVERY="1")
+    assert "Session at $30" in ctx(o)  # (c) 10M input tokens at sonnet $3/M crosses $25
+    assert ph({"hook_event_name": "PreCompact"}) is None and (tmp_path / "d" / "handoff" / "L.md").is_file()
+    assert "/p/a.py" in ctx(ph({"hook_event_name": "SessionStart", "source": "compact"}))  # (d)
+    o = ph({"hook_event_name": "Stop", "last_assistant_message": "All done, fixed."})
+    assert o["decision"] == "block" and "Show proof" in o["reason"]  # (e)

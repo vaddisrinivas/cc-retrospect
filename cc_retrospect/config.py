@@ -223,6 +223,13 @@ class GuardConfig(BaseModel):
     cost_alerts: str = "25,75,150"  # cost_alert: comma-separated session dollar thresholds, each alerts once
 
 
+class ExperimentConfig(BaseModel):
+    """Opt-in per-session A/B arms (cc_retrospect/experiment.py); logged to <data_dir>/experiments.jsonl."""
+    enabled: bool = False
+    arms: str = "reminders,caveman,rtk"  # comma-separated subset; arms not listed stay off
+    reminder_every: int = 30  # reminders arm: inject the short rules text every N calls
+
+
 class ApplyConfig(BaseModel):
     auto_low_risk: bool = False
 
@@ -263,6 +270,7 @@ class Config(BaseSettings):
     style: StyleConfig = StyleConfig()
     magic_create: MagicCreateConfig = MagicCreateConfig()
     guard: GuardConfig = GuardConfig()
+    experiment: ExperimentConfig = ExperimentConfig()
     apply: ApplyConfig = ApplyConfig()
     schedule: ScheduleConfig = ScheduleConfig()
     harness: HarnessConfig = HarnessConfig()

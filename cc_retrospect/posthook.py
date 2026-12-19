@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from cc_retrospect import experiment as X  # noqa: E402
 from cc_retrospect import guard as G  # noqa: E402
 
 SHAPES = Path(__file__).parent / "data" / "failure_shapes.json"
@@ -216,7 +217,19 @@ def handoff_md(sid: str, st: dict) -> str:
             f"## Files edited\n{bullets('edited')}\n\n## Files read\n{bullets('read')}\n")
 
 
-def run(d: dict, cfg: dict, data_dir, pricing=None) -> dict | None:
+def _experiment_ctx(d: dict, exp: dict, st: dict, data_dir, sid: str, event: str) -> list[str]:
+    """Experiment arms (opt-in): caveman line on the session's first call, short rules text every `every` tool calls."""
+    from cc_retrospect import experiment as X
+    arm, out = X.assign(data_dir, sid, exp), []
+    if arm["caveman"] and not st.get("cav"):
+        st["cav"] = True
+        out.append(X.CAVEMAN)
+    if arm["reminders"] and event.startswith("PostToolUse") and st.get("n", 0) and st["n"] % exp["every"] == 0:
+        out.append(X.reminder())
+    return out
+
+
+def run(d: dict, cfg: dict, data_dir, pricing=None, exp: dict | None = None) -> dict | None:
     """Return the full hook stdout object for payload d (event from hook_event_name; Codex default PostToolUse)."""
     event = d.get("hook_event_name") or "PostToolUse"
     sid = "".join(c for c in str(d.get("session_id", "x")) if c.isalnum() or c in "-_")[:80]
@@ -251,6 +264,8 @@ def run(d: dict, cfg: dict, data_dir, pricing=None) -> dict | None:
                 if mode in ("deny", "ask"):
                     return {"decision": "block", "reason": msg}
                 return {"hookSpecificOutput": {"hookEventName": "Stop", "additionalContext": msg}}
+    if exp and exp.get("enabled") and event in ("PostToolUse", "PostToolUseFailure", "UserPromptSubmit", "SessionStart"):
+        ctx += _experiment_ctx(d, exp, st, data_dir, sid, event)
     G._save(sfile, st)
     if ctx:
         name = event if event in ("PostToolUseFailure", "UserPromptSubmit", "SessionStart") else "PostToolUse"
@@ -266,7 +281,7 @@ def main() -> int:
         config = load_config()
         cfg = G.settings(config)
         if cfg.get("enabled"):
-            out = run(json.load(sys.stdin), cfg, config.data_dir, config.pricing)
+            out = run(json.load(sys.stdin), cfg, config.data_dir, config.pricing, X.settings(config))
             if out:
                 print(json.dumps(out))
     except Exception as e:  # noqa: BLE001 - a hook must never break the host tool

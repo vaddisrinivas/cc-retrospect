@@ -17,12 +17,13 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from cc_retrospect.readonly import is_readonly_cmds
 from cc_retrospect.parsers import (
     ForkReplay, analyze_codex_session, analyze_session, codex_session_key, iter_codex_sessions, iter_jsonl,
     iter_project_sessions,
 )
 
-SCHEMA_VERSION = 4  # 2: parent_hash, replay skipped; 3: Codex session key for .zst; 4: msgs dedupe, unpriced_tokens
+SCHEMA_VERSION = 5  # 2: parent_hash, replay skipped; 3: Codex session key for .zst; 4: msgs dedupe, unpriced_tokens; 5: is_readonly
 DDL = """
 CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE files(path_hash TEXT PRIMARY KEY, mtime_ns INTEGER, size INTEGER, session_id_hash TEXT);
@@ -33,7 +34,8 @@ CREATE TABLE msgs(msg_hash TEXT PRIMARY KEY, session_id_hash TEXT);
 CREATE INDEX msgs_session ON msgs(session_id_hash);
 CREATE TABLE calls(session_id_hash TEXT, seq INTEGER, agent TEXT, tool TEXT, shape TEXT, is_poll INTEGER,
   is_read INTEGER, read_path_hash TEXT, is_reread INTEGER, is_dump INTEGER, failed INTEGER,
-  out_tokens_est INTEGER, ctx_tokens INTEGER, t_rel_s INTEGER, is_subagent INTEGER, sig TEXT);
+  out_tokens_est INTEGER, ctx_tokens INTEGER, t_rel_s INTEGER, is_subagent INTEGER, sig TEXT,
+  is_readonly INTEGER);
 CREATE INDEX calls_session ON calls(session_id_hash, seq);
 """
 
@@ -194,13 +196,14 @@ class _Rows:
             self.t0 = ts
 
     def add(self, tool: str, shape: str, sig_src: str, ts: float | None, ctx: int | None, *, poll=False,
-            read=False, path: str | None = None, dump=False, sub: bool | None = None) -> dict:
+            read=False, path: str | None = None, dump=False, sub: bool | None = None, ro=False) -> dict:
         ph = self.H("path", path) if path else None
         row = dict(seq=len(self.rows), tool=tool if _TOOLRE.match(tool) else "other", shape=shape, is_poll=int(poll),
                    is_read=int(read), read_path_hash=ph, is_reread=int(bool(read and ph and ph in self.read)),
                    is_dump=int(dump), failed=0, out_tokens_est=0, ctx_tokens=ctx,
                    t_rel_s=int(ts - self.t0) if ts and self.t0 else None,
-                   is_subagent=int(self.sub if sub is None else sub), sig=self.H("sig", f"{tool}\0{sig_src}"))
+                   is_subagent=int(self.sub if sub is None else sub), sig=self.H("sig", f"{tool}\0{sig_src}"),
+                   is_readonly=int(ro))
         if read and ph:
             self.read.add(ph)
         self.rows.append(row)
@@ -216,7 +219,8 @@ class _Rows:
         read = bool(cmds) and all(k == "read" for k in kinds)
         pick = next((c for c, k in zip(cmds, kinds) if k == ("read" if read else "other")), cmds[0] if cmds else None)
         path, dump = _read_target(pick) if read and pick else (None, False)
-        return self.add(tool, shape_of(pick), sig_src, ts, ctx, poll=poll, read=read, path=path, dump=dump, **kw)
+        return self.add(tool, shape_of(pick), sig_src, ts, ctx, poll=poll, read=read, path=path, dump=dump,
+                        ro=is_readonly_cmds(cmds), **kw)
 
 
 def _ts(s) -> float | None:
@@ -272,9 +276,9 @@ def parse_claude(path: Path, H) -> tuple[_Rows, str]:
                 if name == "Bash":
                     row = r.shell(tool, [str(inp.get("command") or "")], sig, ts, ctx, sub=side)
                 elif name == "Read":
-                    row = r.add(tool, "Read", sig, ts, ctx, read=True, path=fp, dump=not (inp.get("offset") or inp.get("limit")), sub=side)
+                    row = r.add(tool, "Read", sig, ts, ctx, read=True, path=fp, dump=not (inp.get("offset") or inp.get("limit")), sub=side, ro=True)
                 elif name in ("Grep", "Glob", "LS"):
-                    row = r.add(tool, name, sig, ts, ctx, read=True, sub=side)
+                    row = r.add(tool, name, sig, ts, ctx, read=True, sub=side, ro=True)
                 else:
                     row = r.add(tool, tool if tool == "mcp" else name, sig, ts, ctx, poll=name in _CLAUDE_POLL, sub=side)
                     if name in _CLAUDE_EDIT:
@@ -359,7 +363,7 @@ def parse_codex(path: Path, H) -> tuple[_Rows, str, bool, str]:
 # --- build -----------------------------------------------------------------------
 
 _CALL_COLS = ("seq", "tool", "shape", "is_poll", "is_read", "read_path_hash", "is_reread", "is_dump", "failed",
-              "out_tokens_est", "ctx_tokens", "t_rel_s", "is_subagent", "sig")
+              "out_tokens_est", "ctx_tokens", "t_rel_s", "is_subagent", "sig", "is_readonly")
 
 
 def _store(con, H, agent: str, sid: str, r: _Rows, model: str, cost: float, sub: bool, parent: str = "",

@@ -127,3 +127,4 @@ article.clean details h3{font-size:1rem;margin:1rem 0 .4rem}
 article.clean .tight,article.clean .refs{font-size:.92rem;padding-left:1.2rem;color:var(--mut)}
 article.clean .tight li,article.clean .refs li{margin-bottom:.3rem}
 @media(max-width:520px){.find{grid-template-columns:1fr;gap:.4rem}}
+.infographic{max-width:540px;margin:1.5rem auto}.infographic figcaption{font-size:.9rem;color:var(--mut);margin-top:.5rem;text-align:center}

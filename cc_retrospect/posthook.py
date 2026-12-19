@@ -18,6 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from cc_retrospect import experiment as X  # noqa: E402
 from cc_retrospect import guard as G  # noqa: E402
+from cc_retrospect.readonly import TOOLS as RO_TOOLS  # noqa: E402
+from cc_retrospect.readonly import is_readonly_cmd, is_readonly_cmds  # noqa: E402
 
 SHAPES = Path(__file__).parent / "data" / "failure_shapes.json"
 PROOF_HINT = ("screenshot", "browser", "computer", "playwright")
@@ -154,6 +156,51 @@ def _push(st: dict, key: str, items: list[str], cap: int = 40) -> None:
     del cur[:-cap]
 
 
+BATCH_MSG = ("{n} read-only calls in a row: batch independent reads into one call (parallel tool calls / one exec cell / "
+             "one shell line with ;) - but keep a search and the read of its result sequential.")
+
+
+def _distinct_messages(path, n: int) -> int | None:
+    """Distinct assistant message ids among the last n tool_use blocks in the transcript tail (None = unknown).
+    Parallel tool calls share one message id and arrive as separate PostToolUse events."""
+    ids: list[str] = []
+    for line in _tail_lines(path):
+        try:
+            o = json.loads(line)
+        except ValueError:
+            continue
+        m = o.get("message") if o.get("type") == "assistant" else None
+        if isinstance(m, dict) and isinstance(m.get("content"), list):
+            ids += [m.get("id") or o.get("uuid", "")] * sum(1 for b in m["content"] if isinstance(b, dict) and b.get("type") == "tool_use")
+    return len(set(ids[-n:])) if len(ids) >= n else None
+
+
+def _read_only(d: dict, base: str, tool: str, cmd: str) -> bool:
+    if base in RO_TOOLS:
+        return True
+    if base == "exec":
+        return is_readonly_cmds(G.exec_cmds(d.get("tool_input")))
+    return (base in G.SHELL_TOOLS or tool.endswith("exec_command")) and is_readonly_cmd(cmd)
+
+
+def batch_hint(d: dict, cfg: dict, st: dict, base: str, tool: str, cmd: str) -> list[str]:
+    """Count consecutive read-only calls; hint once per run at batch_run, unless they were parallel calls of one message."""
+    if cfg.get("batch_hint") == "off":
+        return []
+    if not _read_only(d, base, tool, cmd):
+        st["ro_run"], st["ro_hinted"] = 0, False
+        return []
+    st["ro_run"] = st.get("ro_run", 0) + 1
+    need = max(2, int(cfg.get("batch_run", 3)))
+    if st["ro_run"] < need or st.get("ro_hinted"):
+        return []
+    tp = d.get("transcript_path")
+    if tp and (_distinct_messages(tp, need) or need) < need:
+        return []  # already batched by the model
+    st["ro_hinted"] = True
+    return [BATCH_MSG.format(n=st["ro_run"])]
+
+
 def post_tool(d: dict, cfg: dict, st: dict, event: str, pricing) -> list[str]:
     tool = d.get("tool_name") or ""
     base = re.split(r"[.:/]|__", tool)[-1]
@@ -175,7 +222,7 @@ def post_tool(d: dict, cfg: dict, st: dict, event: str, pricing) -> list[str]:
                 st["plan"] = str(it.get("content") or it.get("step") or "")[:200]
     if base in G.POLL_TOOLS or (cmd and (G.h2(cmd, {}) or re.search(r"\bsleep\s+\d", cmd))):
         st["polls"] = st.get("polls", 0) + 1
-    out: list[str] = []
+    out: list[str] = batch_hint(d, cfg, st, base, tool, cmd)
     bad, text = failure(d, event, cmd)
     if bad:
         if cmd:

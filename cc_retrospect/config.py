@@ -208,7 +208,8 @@ class GuardConfig(BaseModel):
     h4 destructive commands (ask), h5 GNU-only flags, h6 git status spam, h7 Codex/Claude polling (deny),
     h8 identical retry right after a failure (deny), h9 sub-agent brief gets the rules block + default model (warn = rewrite).
     Post/session rules (warn = inject context; deny = block where the event can block): fail_hint, early_warn,
-    ctx_nudge, cost_alert, done_proof (Stop; default deny), correction (UserPromptSubmit), handoff (PreCompact/SessionStart)."""
+    ctx_nudge, cost_alert, done_proof (Stop; default deny), correction (UserPromptSubmit), handoff (PreCompact/SessionStart),
+    batch_hint (warn only: one hint per run of batch_run read-only calls; never blocks)."""
     enabled: bool = False
     h1: GuardMode = True; h2: GuardMode = True; h3: GuardMode = True
     h4: GuardMode = True; h5: GuardMode = True; h6: GuardMode = True
@@ -216,11 +217,13 @@ class GuardConfig(BaseModel):
     fail_hint: GuardMode = True; early_warn: GuardMode = True; ctx_nudge: GuardMode = True
     cost_alert: GuardMode = True; done_proof: GuardMode = True; correction: GuardMode = True
     handoff: GuardMode = True
+    batch_hint: GuardMode = True  # PostToolUse: hint once per run of batch_run read-only calls (warn | off)
     poll_ms: int = 300_000  # h7: minimum blocking poll (write_stdin yield_time_ms, wait_agent timeout_ms)
     early_call: int = 40  # early_warn fires at this call number when the session already polled and edited
     ctx_tokens: int = 150_000  # ctx_nudge threshold (input + cache read + cache creation of the last message)
     cost_every: int = 25  # cost_alert: recompute session cost every N calls
     cost_alerts: str = "25,75,150"  # cost_alert: comma-separated session dollar thresholds, each alerts once
+    batch_run: int = 3  # batch_hint fires at this many consecutive read-only calls
 
 
 class ExperimentConfig(BaseModel):

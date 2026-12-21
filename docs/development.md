@@ -49,8 +49,8 @@ echo '{}' | python3 scripts/dispatch.py stop_hook
 Tag and push to trigger the release workflow:
 
 ```bash
-git tag v4.0.0
-git push origin v4.0.0
+git tag v4.1.0
+git push origin v4.1.0
 ```
 
 This runs tests, builds the package, and creates a GitHub release with artifacts.

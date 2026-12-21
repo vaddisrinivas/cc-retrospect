@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Find waste in Claude Code and Codex sessions: token usage, cost, polling, repeated reads. One local report, one-click fixes with verified backups and undo.",
-    "version": "4.0.0",
+    "version": "4.1.0",
     "homepage": "https://cc-retrospect.thetechcruise.com/"
   },
   "plugins": [

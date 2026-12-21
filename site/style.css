@@ -88,6 +88,8 @@ section.bento{padding:1.2rem 0;border:0}
 .cta .copy{background:#fff;color:#1e1b6e;border-color:#fff}
 .cta .btn.gh{background:#fff;color:#111;border-color:#fff}
 .cta a:not(.btn){color:#fff}
+.cta :not(pre)>code{background:transparent;color:inherit;border:1px solid currentColor}
+@media(prefers-color-scheme:dark){.cta .inst{background:rgba(255,255,255,.5);border-color:rgba(16,17,42,.2)}.cta .inst pre{color:var(--acc-fg)}.cta .inst pre span{color:#3730a3}}
 .cta :focus-visible{outline-color:#fff}
 .faq details{margin-bottom:.5rem}
 .faq summary{padding:.6rem 0}

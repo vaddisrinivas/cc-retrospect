@@ -24,9 +24,10 @@ def load_findings(sql_dir: Path | None = None) -> list[dict]:
     out = []
     for p in sorted((sql_dir or SQL_DIR).glob("*.sql")):
         text = p.read_text()
-        meta = dict(re.findall(r"^--\s*(title|label|min_n):\s*(.+?)\s*$", text, re.M))
+        meta = dict(re.findall(r"^--\s*(title|label|min_n|max_rows):\s*(.+?)\s*$", text, re.M))
         out.append({"id": p.stem, "title": meta.get("title", p.stem), "label": meta.get("label", "measured"),
-                    "min_n": int(meta.get("min_n", 30)), "sql": text})
+                    "min_n": int(meta.get("min_n", 30)),
+                    "max_rows": int(meta.get("max_rows", MAX_ROWS)), "sql": text})
     return out
 
 
@@ -85,7 +86,7 @@ def run(config) -> AnalysisResult:
             continue
         cur = con.execute(f["sql"])
         rate, rows = cur.description[1][0] == "k", cur.fetchall()
-        body = [_fmt(rate, r, f["min_n"]) for r in rows[:MAX_ROWS]] or [("", "no data")]
+        body = [_fmt(rate, r, f["min_n"]) for r in rows[:f["max_rows"]]] or [("", "no data")]
         sections.append(Section(header=f"{f['title']} ({f['label']})", rows=body))
     con.close()
     return AnalysisResult(title="Findings (local warehouse)", sections=sections)

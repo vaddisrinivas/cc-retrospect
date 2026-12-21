@@ -12,6 +12,7 @@ D = dict(
     wait=13.7, reread=53.9, rtk=2.1, bill=(0.1, 1.2), top10=59,
     hdi=(-2.8, -1.8), sonnet=-2.3, opus=-0.15, astra=0.6,
     batch_real=(2, 4), batch_cap=(12, 14),
+    hk_rr=(57.7, 28.7), hk_poll=(2.9, 1.0), hk_day=(235, 122),
 )
 BG, FG, MUT, LINE, CARD, ACC, WARN, GRAY = "#fbfbfa", "#17181c", "#51545e", "#e3e3e0", "#ffffff", "#4338ca", "#b45309", "#c2c2bd"
 FONT = "-apple-system, Segoe UI, Inter, Helvetica, Arial, sans-serif"
@@ -90,6 +91,17 @@ def v_batch(x, y):
           + t(x+s(d)+8, y+39, f"ceiling {c}\u2013{d}%", 22, MUT))
     return r + t(x, y+68, "share of round trips, scale 0 to 24%", 22, MUT)
 
+def _pair(x, y, a, b, top, la, lb):
+    s = lambda v: W * v / top
+    return (bar(x, y, W, 14, a / top, GRAY) + t(x + s(a) + 8 if s(a) < W - 120 else x + W - 4, y + 13, la, 22, MUT, 400, "start" if s(a) < W - 120 else "end")
+            + bar(x, y + 26, W, 14, b / top) + t(x + s(b) + 8, y + 39, lb, 22, ACC, 700))
+def v_hk_rr(x, y):
+    a, b = D["hk_rr"]
+    return _pair(x, y, a, b, 100, f"year {a}", f"hooks on {b}") + t(x, y + 68, "re-reads per 100 reads, Claude Code", 22, MUT)
+def v_hk_cost(x, y):
+    a, b = D["hk_day"]
+    return _pair(x, y, a, b, 400, f"Dec ${a}/day", f"hooks on ${b}/day") + t(x, y + 68, "Claude Code spend per day", 22, MUT)
+
 def infographic():
     b = t(40, 74, "Hungry Harnesses", 64, ACC, 800)
     b += t(40, 118, f'{D["calls"]} AI coding-agent tool calls', 30, FG, 700)
@@ -101,16 +113,19 @@ def infographic():
      ("MEASURED", True, f'{D["top10"]}%', "of Claude Code spend sat in the 10 costliest sessions. Sub-agents: 55\u201383% of the top six.", v_top),
      ("MEASURED · BAYESIAN MODEL", True, "−2.3 pp", "Sonnet 5.5 fails less at 150k+ context: 5.10% to 2.82%.", v_ctx),
      ("ESTIMATE", False, "2\u20134%", "realistic round-trip saving from batching read-only runs (17\u201318% of calls sit in runs).", v_batch),
+     ("MEASURED · HOOKS ON*", True, "\u221250%", "re-reads vs the year before. Polling \u221266%, dumps \u221246%.", v_hk_rr),
+     ("ESTIMATE · NOT CREDITED*", False, "\u221248%", "Claude Code spend per day; cost per call \u221262%. Weekend, other work.", v_hk_cost),
     ]
     for i, (tg, m, n, tx, v) in enumerate(P):
         b += panel(40 + (i % 2) * 520, 170 + (i // 2) * 318, tg, m, n, tx, v)
-    b += f'<rect x="40" y="1136" width="1000" height="118" rx="16" fill="#eef0ff" stroke="{LINE}" stroke-width="2"/>'
-    b += lines(64, 1174, "Also: ~12k of 46k input tokens on a trivial call are rules, memory and skills (estimate). A per-command run-time lookup caught ~3% of long calls.", 26, 76, FG, 32)
-    b += t(64, 1238, "What works: deterministic pre-tool hooks. Prose rules did not stick.", 26, ACC, 700)
-    b += t(40, 1286, D["cta"].capitalize().replace("/cc-retrospect:warehouse","/cc-retrospect:warehouse").replace("Measure","Measure"), 26, FG, 400)
-    b += t(40, 1330, "cc-retrospect · " + D["url"], 26, ACC, 700)
-    return svg(1080, 1350, "Hungry Harnesses: what 612,050 AI coding agent tool calls show",
-               "Six findings from 612,050 Claude Code and Codex tool calls by one developer: waiting 13.7%, re-reads 53.9%, compression 2.1%, top-10 sessions 59% of spend, Sonnet 5.5 failure rate -2.3 pp at long context, batching saves 2-4%.", b)
+    b += f'<rect x="40" y="1454" width="1000" height="118" rx="16" fill="#eef0ff" stroke="{LINE}" stroke-width="2"/>'
+    b += lines(64, 1492, "Also: ~12k of 46k input tokens on a trivial call are rules, memory and skills (estimate). A per-command run-time lookup caught ~3% of long calls.", 26, 76, FG, 32)
+    b += t(64, 1556, "What works: deterministic pre-tool hooks. Prose rules did not stick.", 26, ACC, 700)
+    b += t(40, 1604, D["cta"].capitalize().replace("/cc-retrospect:warehouse","/cc-retrospect:warehouse").replace("Measure","Measure"), 26, FG, 400)
+    b += t(40, 1648, "cc-retrospect · " + D["url"], 26, ACC, 700)
+    b += t(40, 1694, "* Hooks on about two days (Dec 18\u201320, 2026), 11\u201317 sessions; observational.", 22, MUT)
+    return svg(1080, 1720, "Hungry Harnesses: what 612,050 AI coding agent tool calls show",
+               "Six findings from 612,050 Claude Code and Codex tool calls by one developer: waiting 13.7%, re-reads 53.9%, compression 2.1%, top-10 sessions 59% of spend, Sonnet 5.5 failure rate -2.3 pp at long context, batching saves 2-4%; with the hooks on (about two days) re-reads halved and spend per day fell 48%, not credited to the hooks.", b)
 
 def og():
     b = f'<rect x="0" y="0" width="12" height="630" fill="{ACC}"/>'

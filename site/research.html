@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://cc-retrospect.thetechcruise.com/img/research-og.png">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Hungry Harnesses: Demystifying the Vibe-Code Setup for 2027","description":"612,050 tool calls from daily use of Claude Code and Codex: where agents wait, re-read and repeat, and which cheap fixes help.","author":{"@type":"Organization","name":"cc-retrospect"},"wordCount":2015,"datePublished":"2026-12-17","dateModified":"2026-12-20","inLanguage":"en","url":"https://cc-retrospect.thetechcruise.com/research.html","image":"https://cc-retrospect.thetechcruise.com/img/og.png","isPartOf":{"@type":"WebSite","name":"cc-retrospect","url":"https://cc-retrospect.thetechcruise.com/"},"keywords":"Claude Code, Codex, AI coding agents, token usage, agent efficiency, hooks, CLAUDE.md, AGENTS.md"}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Hungry Harnesses: Demystifying the Vibe-Code Setup for 2027","description":"612,050 tool calls from daily use of Claude Code and Codex: where agents wait, re-read and repeat, and which cheap fixes help.","author":{"@type":"Organization","name":"cc-retrospect"},"wordCount":2215,"datePublished":"2026-12-17","dateModified":"2026-12-21","inLanguage":"en","url":"https://cc-retrospect.thetechcruise.com/research.html","image":"https://cc-retrospect.thetechcruise.com/img/og.png","isPartOf":{"@type":"WebSite","name":"cc-retrospect","url":"https://cc-retrospect.thetechcruise.com/"},"keywords":"Claude Code, Codex, AI coding agents, token usage, agent efficiency, hooks, CLAUDE.md, AGENTS.md"}
 </script>
 </head>
 <body>
@@ -29,7 +29,7 @@
 <nav class="main" aria-label="Main"><a href="./#saves">How it saves</a><a href="./#views">Views</a><a href="./#faq">FAQ</a><a href="research.html" aria-current="page">Research</a><a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a></nav></div></header>
 <main id="main">
 <article class="paper clean">
-<p class="eyebrow">Research, 17 December 2026 · updated 20 December 2026</p>
+<p class="eyebrow">Research, 17 December 2026 · updated 21 December 2026</p>
 <h1>Hungry Harnesses</h1>
 <p class="lead">From our own daily use of Claude Code and Codex, February to December 2026: 612,050 tool calls (n=1).</p>
 <figure class="infographic"><a href="img/research-infographic.png"><img src="img/research-infographic.svg" width="1080" height="1350" alt="Infographic: 13.7% of calls were waiting; 53.9% of known-file reads were re-reads; rtk cut output 2.1% (bill 0.1 to 1.2%); 10 costliest sessions were 59% of Claude Code spend; Sonnet 5.5 fails 2.3 points less at 150k+ context; batching read-only runs saves 2 to 4% of round trips." loading="lazy"></a><figcaption>Share it: <a href="img/research-infographic.png" download>PNG, 1080 x 1350</a> · <a href="img/research-infographic.svg" download>SVG</a></figcaption></figure>
@@ -80,6 +80,18 @@
 </ul>
 <p>After-call hooks add failure hints, an early warning at call 40, a split nudge at 150k context cost alerts, and a hint when three or more read-only calls in a row could be batched. A handoff file is written before compaction and re-injected after. A done-claim check runs at stop, and a user correction triggers a re-plan.</p></section>
 
+<section id="after"><h2>Two days with the hooks on</h2>
+<p>We compared Claude Code sessions with 20 or more calls in the 21 days before the hooks (122 sessions, 36,230 calls) with the 2.2 days they were on (17 sessions, 3,518 calls). Ranges are 95% bootstrap intervals by session <span class="chip m">measured</span>, observational, before and after only.</p>
+<div class="tw"><table>
+<tr><th>Per 100 calls</th><th>Before</th><th>Hooks on</th><th>Change</th></tr>
+<tr><td>Polling and waiting calls</td><td>3.3 [2.7–3.8]</td><td>1.0 [0.6–1.6]</td><td>−69%, ranges apart</td></tr>
+<tr><td>Re-reads (per 100 reads)</td><td>7.5 [6.3–8.7]</td><td>5.6 [2.4–8.4]</td><td>−26%, ranges overlap</td></tr>
+<tr><td>Whole-file dumps</td><td>5.5 [4.6–6.4]</td><td>3.9 [2.7–7.4]</td><td>−29%, ranges overlap</td></tr>
+<tr><td>Calls in batchable read-only runs</td><td>2.7</td><td>2.9</td><td>flat</td></tr>
+<tr><td>Failed calls, hook blocks included</td><td>2.4</td><td>6.7</td><td>up, mostly our own blocks</td></tr>
+</table></div>
+<p>Only the polling drop is clear. Re-reads and dumps moved the right way inside the noise. The batching hint, as text, changed nothing. Blocks the model must work around showed up as failures, so most rules should warn and only polling should block. Cost per call fell 61%, but the hooks-on window was a weekend with different work, so we do not credit the hooks with it <span class="chip e">estimate</span>. Extrapolated, the polling drop is about 40 fewer wait calls a day at our volume, about 14,000 a year.</p>
+</section>
 <section id="do"><h2>Do this in 2027</h2>
 <ol>
 <li><strong>Measure before adopting a tool.</strong> A compression wrapper cut command output 2.1%, which is 0.1 to 1.2% of the bill for us (see Compression).</li>

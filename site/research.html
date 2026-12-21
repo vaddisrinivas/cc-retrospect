@@ -29,7 +29,7 @@
 <nav class="main" aria-label="Main"><a href="./#saves">How it saves</a><a href="./#views">Views</a><a href="./#faq">FAQ</a><a href="research.html" aria-current="page">Research</a><a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a></nav></div></header>
 <main id="main">
 <article class="paper clean">
-<p class="eyebrow">Research, 17 December 2026 · updated 18 December 2026</p>
+<p class="eyebrow">Research, 17 December 2026 · updated 20 December 2026</p>
 <h1>Hungry Harnesses</h1>
 <p class="lead">From our own daily use of Claude Code and Codex, February to December 2026: 612,050 tool calls (n=1).</p>
 <figure class="infographic"><a href="img/research-infographic.png"><img src="img/research-infographic.svg" width="1080" height="1350" alt="Infographic: 13.7% of calls were waiting; 53.9% of known-file reads were re-reads; rtk cut output 2.1% (bill 0.1 to 1.2%); 10 costliest sessions were 59% of Claude Code spend; Sonnet 5.5 fails 2.3 points less at 150k+ context; batching read-only runs saves 2 to 4% of round trips." loading="lazy"></a><figcaption>Share it: <a href="img/research-infographic.png" download>PNG, 1080 x 1350</a> · <a href="img/research-infographic.svg" download>SVG</a></figcaption></figure>
@@ -93,7 +93,7 @@
 <section class="loop" id="install"><p><strong>cc-retrospect does this loop for you: analyze, report, apply with backup, undo.</strong></p>
 <div class="cta"><div class="inst"><pre id="cmd1" tabindex="0" aria-label="Install commands"><code><span>1 </span>/plugin marketplace add vaddisrinivas/cc-retrospect
 <span>2 </span>/plugin install cc-retrospect@cc-retrospect</code></pre><button class="copy" type="button" data-target="cmd1" aria-label="Copy install commands">Copy</button></div>
-<p>Run it yourself: <code>/cc-retrospect:warehouse</code> then <code>/cc-retrospect:findings</code> reruns the poll, re-read, dump, cost-concentration, sub-agent, context and read-batching findings on your own logs, locally. Waiting time, context-layer size and the compression what-ifs were one-off measurements and are not in it yet.</p>
+<p>Run it yourself: <code>/cc-retrospect:warehouse</code> then <code>/cc-retrospect:findings</code> reruns the poll, re-read, dump, cost-concentration, sub-agent, context, read-batching and rtk follow-up-read findings on your own logs, locally. Waiting time, context-layer size and the compression what-ifs were one-off measurements and are not in it yet.</p>
 <div class="row" style="margin:0"><a class="btn gh" href="https://github.com/vaddisrinivas/cc-retrospect">Star on GitHub</a></div></div></section>
 
 <section id="method"><details><summary>How we measured, and what we corrected</summary>

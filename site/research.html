@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://cc-retrospect.thetechcruise.com/img/research-og.png">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"TechArticle","headline":"Hungry Harnesses: Demystifying the Vibe-Code Setup for 2027","description":"612,050 tool calls from daily use of Claude Code and Codex: where agents wait, re-read and repeat, and which cheap fixes help.","author":{"@type":"Organization","name":"cc-retrospect"},"wordCount":2215,"datePublished":"2026-12-17","dateModified":"2026-12-21","inLanguage":"en","url":"https://cc-retrospect.thetechcruise.com/research.html","image":"https://cc-retrospect.thetechcruise.com/img/og.png","isPartOf":{"@type":"WebSite","name":"cc-retrospect","url":"https://cc-retrospect.thetechcruise.com/"},"keywords":"Claude Code, Codex, AI coding agents, token usage, agent efficiency, hooks, CLAUDE.md, AGENTS.md"}
+{"@context":"https://schema.org","@type":"TechArticle","headline":"Hungry Harnesses: Demystifying the Vibe-Code Setup for 2027","description":"612,050 tool calls from daily use of Claude Code and Codex: where agents wait, re-read and repeat, and which cheap fixes help.","author":{"@type":"Organization","name":"cc-retrospect"},"wordCount":2320,"datePublished":"2026-12-17","dateModified":"2026-12-21","inLanguage":"en","url":"https://cc-retrospect.thetechcruise.com/research.html","image":"https://cc-retrospect.thetechcruise.com/img/og.png","isPartOf":{"@type":"WebSite","name":"cc-retrospect","url":"https://cc-retrospect.thetechcruise.com/"},"keywords":"Claude Code, Codex, AI coding agents, token usage, agent efficiency, hooks, CLAUDE.md, AGENTS.md"}
 </script>
 </head>
 <body>
@@ -31,8 +31,8 @@
 <article class="paper clean">
 <p class="eyebrow">Research, 17 December 2026 · updated 21 December 2026</p>
 <h1>Hungry Harnesses</h1>
-<p class="lead">From our own daily use of Claude Code and Codex, February to December 2026: 612,050 tool calls (n=1).</p>
-<figure class="infographic"><a href="img/research-infographic.png"><img src="img/research-infographic.svg" width="1080" height="1350" alt="Infographic: 13.7% of calls were waiting; 53.9% of known-file reads were re-reads; rtk cut output 2.1% (bill 0.1 to 1.2%); 10 costliest sessions were 59% of Claude Code spend; Sonnet 5.5 fails 2.3 points less at 150k+ context; batching read-only runs saves 2 to 4% of round trips." loading="lazy"></a><figcaption>Share it: <a href="img/research-infographic.png" download>PNG, 1080 x 1350</a> · <a href="img/research-infographic.svg" download>SVG</a></figcaption></figure>
+<p class="lead">From our own daily use of Claude Code and Codex, February to December 2026: 612,050 tool calls (n=1). With our hooks on<a href="#fn-hooks" class="fnref">*</a>, re-reads halved.</p>
+<figure class="infographic"><a href="img/research-infographic.png"><img src="img/research-infographic.svg" width="1080" height="1720" alt="Infographic: 13.7% of calls were waiting; 53.9% of known-file reads were re-reads; rtk cut output 2.1% (bill 0.1 to 1.2%); 10 costliest sessions were 59% of Claude Code spend; Sonnet 5.5 fails 2.3 points less at 150k+ context; batching read-only runs saves 2 to 4% of round trips; with the hooks on, re-reads halved and spend per day fell 48%, not credited to the hooks." loading="lazy"></a><figcaption>Share it: <a href="img/research-infographic.png" download>PNG, 1080 x 1350</a> · <a href="img/research-infographic.svg" download>SVG</a></figcaption></figure>
 
 <section id="findings"><h2>Three findings</h2>
 <div class="finds">
@@ -80,17 +80,18 @@
 </ul>
 <p>After-call hooks add failure hints, an early warning at call 40, a split nudge at 150k context cost alerts, and a hint when three or more read-only calls in a row could be batched. A handoff file is written before compaction and re-injected after. A done-claim check runs at stop, and a user correction triggers a re-plan.</p></section>
 
-<section id="after"><h2>Two days with the hooks on</h2>
-<p>We compared Claude Code sessions with 20 or more calls in the 21 days before the hooks (122 sessions, 36,230 calls) with the 2.2 days they were on (17 sessions, 3,518 calls). Ranges are 95% bootstrap intervals by session <span class="chip m">measured</span>, observational, before and after only.</p>
+<section id="after"><h2>With the hooks on<a href="#fn-hooks" class="fnref">*</a></h2>
+<p>Same classifier on every Claude Code session with 20 or more calls: the year before the hooks (279 sessions, 212,099 calls, February to 18 December) against the hooks-on window. Brackets are 95% bootstrap intervals by session; "clear" means they do not overlap. Failures count hook blocks; † not credited to the hooks <span class="chip m">measured</span>, observational.</p>
 <div class="tw"><table>
-<tr><th>Per 100 calls</th><th>Before</th><th>Hooks on</th><th>Change</th></tr>
-<tr><td>Polling and waiting calls</td><td>3.3 [2.7–3.8]</td><td>1.0 [0.6–1.6]</td><td>−69%, ranges apart</td></tr>
-<tr><td>Re-reads (per 100 reads)</td><td>7.5 [6.3–8.7]</td><td>5.6 [2.4–8.4]</td><td>−26%, ranges overlap</td></tr>
-<tr><td>Whole-file dumps</td><td>5.5 [4.6–6.4]</td><td>3.9 [2.7–7.4]</td><td>−29%, ranges overlap</td></tr>
-<tr><td>Calls in batchable read-only runs</td><td>2.7</td><td>2.9</td><td>flat</td></tr>
-<tr><td>Failed calls, hook blocks included</td><td>2.4</td><td>6.7</td><td>up, mostly our own blocks</td></tr>
+<tr><th>Claude Code</th><th>Year before</th><th>Dec</th><th>Hooks on</th><th>vs year</th></tr>
+<tr><td>Re-reads / 100 reads</td><td>57.7 [53.8–61.1]</td><td>53.9</td><td>28.7 [8.2–33.2]</td><td>−50%, clear</td></tr>
+<tr><td>Polling / 100 calls</td><td>2.9 [1.8–4.2]</td><td>3.7</td><td>1.0 [0.6–4.3]</td><td>−66%, noisy</td></tr>
+<tr><td>Dumps / 100 calls</td><td>9.7 [8.3–11.6]</td><td>5.8</td><td>5.2 [4.1–12.8]</td><td>−46%, noisy</td></tr>
+<tr><td>Failed / 100 calls</td><td>not logged</td><td>3.8</td><td>9.5</td><td>up: our blocks</td></tr>
+<tr><td>Spend per day</td><td>not logged</td><td>$235</td><td>$122</td><td>−48%†</td></tr>
+<tr><td>Spend / 100 calls</td><td>not logged</td><td>$8.36</td><td>$3.21</td><td>−62%†</td></tr>
 </table></div>
-<p>Only the polling drop is clear. Re-reads and dumps moved the right way inside the noise. The batching hint, as text, changed nothing. Blocks the model must work around showed up as failures, so most rules should warn and only polling should block. Cost per call fell 61%, but the hooks-on window was a weekend with different work, so we do not credit the hooks with it <span class="chip e">estimate</span>. Extrapolated, the polling drop is about 40 fewer wait calls a day at our volume, about 14,000 a year.</p>
+<p>Re-reads halved and the drop clears the noise. Polling and dumps moved the right way inside it; dumps had already fallen through the year as rules improved (−10% against December alone). Blocks the model must work around showed up as failures, so most rules should warn and only polling should block. Spend fell too, but the window held a weekend and different work, so we do not credit the hooks with it <span class="chip e">estimate</span>. At our December volume of about 1,740 Claude Code calls a day, the polling drop alone is about 33 fewer wait calls a day, around 12,000 a year; if the spend per call held, it would be about $90 a day, an upper bound we cannot attribute <span class="chip e">estimate</span>.</p>
 </section>
 <section id="do"><h2>Do this in 2027</h2>
 <ol>
@@ -175,6 +176,8 @@
 <li>Khailo et al. (2026). <a href="https://arxiv.org/abs/2607.19214">Keeping the Cache Warm Pays: Keepalive Economics for Agentic Workloads</a></li>
 </ol>
 </details></section>
+<p id="fn-hooks" class="fn">* Hooks on: 18 December 2026, 17:44, to 20 December (about two days); 11 sessions with 20+ calls in the call archive, 17 in local transcripts for failures and spend. Exit codes and spend were only logged locally from December. Observational: one short window, a weekend, different work.</p>
+
 </article>
 </main>
 <footer><div class="wrap"><span>cc-retrospect is MIT licensed. Local-only.</span><span><a href="./">Home</a> · <a href="https://github.com/vaddisrinivas/cc-retrospect">GitHub</a> · <a href="https://github.com/vaddisrinivas/cc-retrospect/issues">Issues</a></span></div></footer>

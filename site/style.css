@@ -130,3 +130,4 @@ article.clean .tight,article.clean .refs{font-size:.92rem;padding-left:1.2rem;co
 article.clean .tight li,article.clean .refs li{margin-bottom:.3rem}
 @media(max-width:520px){.find{grid-template-columns:1fr;gap:.4rem}}
 .infographic{max-width:540px;margin:1.5rem auto}.infographic figcaption{font-size:.9rem;color:var(--mut);margin-top:.5rem;text-align:center}
+.fnref{text-decoration:none;font-weight:600;margin-left:.1em}.fn{color:var(--mut);font-size:.9rem;margin-top:2rem}
